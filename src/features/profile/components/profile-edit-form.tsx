@@ -101,7 +101,7 @@ function ProfileEditFields({
           error={fieldErrors.bio}
         />
         {update.error ? (
-          <p className="text-sm text-error" role="alert">
+          <p className="text-sm text-error-on-container" role="alert">
             {update.error.message}
           </p>
         ) : null}

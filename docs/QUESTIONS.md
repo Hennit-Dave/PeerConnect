@@ -82,6 +82,27 @@ Result: the app never stores, hashes, logs or puts a password in a URL.
 
 **For Dave, hosted project only (never applied by the agent, N-23):** set minimum password length to 8 and password requirements to `lower_upper_letters_digits_symbols` (same as local `supabase/config.jsonc`), and add `https://<production-host>/auth/callback` to the redirect URLs.
 
+### Eligibility as a blocking modal (R-08, decided by Dave in chat, 2026-12-01)
+
+```
+Decided by Dave in chat. Not to be reopened.
+```
+
+Dave: "The eligibility page should be attached to the create account page and not having its own page, it should be a pop up modal in whatever screen." He chose: the modal appears on the first screen after sign-in for anyone who has not confirmed (email sign-ups, Google, password resets), and it is server-blocked. The sign-up form has no eligibility step.
+
+**How it works.** `src/proxy.ts` rewrites a signed-in, unconfirmed user's request for any gated route to `/onboarding/eligibility`; the browser URL stays as asked, and only the modal over a plain backdrop is rendered, so none of the real screen's HTML or RSC payload is sent. A direct visit to `/onboarding/eligibility` redirects to `/`. Exempt routes: `/signup`, `/login`, `/guidelines`, `/auth/callback`. No database change.
+
+**Evidence (local stack, a new user per run, both `localhost:3000` and `127.0.0.1:3000`).**
+- Unconfirmed user on `/profile/<id>`, `/profile/edit`, `/` and an unbuilt route (`/requests`): URL unchanged, modal open, and distinctive profile text (name, bio, school) absent from the DOM and from the raw HTML fetched with the user's cookies and no JavaScript (0 leaks). An `RSC: 1` fetch of the gated routes returns the identical 8148-byte gate payload that names no page component. A confirmed user gets the real page (8366 bytes) and a 404 on `/requests`.
+- Escape (x3), backdrop clicks and Tab never get past the dialog; focus starts on the first checkbox; one box ticked shows an inline error and writes nothing; both ticked then Continue shows the real page at the same URL and a reload stays there.
+- After confirming, `age_eligibility_confirmed` is true and `policy_accepted_at` is set (set by the `now()` trigger, no client value). `supabase test db`: 32 of 32 pass, including `client cannot update policy_accepted_at`.
+- Direct `/onboarding/eligibility`: signed out, unconfirmed and confirmed all end at `/` (landing, modal, profile) with no loop. Exempt routes never show the modal to an unconfirmed user.
+- 20 consecutive navigations never signed the user out. A request with an expired access token gets the gate and a refreshed auth cookie on the rewrite response. Before this change every redirect in the proxy dropped those cookies; now redirects and the rewrite all carry them.
+- A new email sign-up and its confirmation link, then the first screen, shows the modal. A password reset for an unconfirmed user ends with the modal open at `/`.
+- Not run: Google sign-in (needs real Google credentials), so the Google path is unverified.
+
+**For Dave to decide (not changed):** three places still say eligibility is confirmed "at onboarding", which is no longer a page: `landing-audience.tsx` ("Eligibility is self-attested — confirmed by you at onboarding."), `guidelines-content.tsx` ("self-attested at onboarding") and the modal's own intro. The modal intro keeps the PRD wording as you asked. Also: before the page hydrates, a user sees only the plain backdrop for a moment, and without JavaScript the modal never opens (the server still withholds the real screen). The modal's Tab order wraps through the browser's own controls and back; it never reaches the page behind.
+
 ---
 
 ## Open
@@ -127,6 +148,8 @@ Options: A) Switch those to error-on-container too B) Define a darker text-red t
 Recommend: A — one token swap, no design change
 Meanwhile: Left as is; outside this pass
 ```
+
+**Resolved (2026-12-01):** A. The last four uses (`checkbox.tsx`, `profile-edit-form.tsx`, `subject-editor.tsx` x2) now use `error-on-container` (14.9:1 on the page surface, 14.5:1 on surface-container-low). The eligibility screen and modal already did. None of them sat on a coral or red fill, so the L-21 dark-text rule did not apply.
 
 ### Dev server does not hydrate at 127.0.0.1
 

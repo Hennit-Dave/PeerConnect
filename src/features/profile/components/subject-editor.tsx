@@ -111,12 +111,12 @@ export function SubjectEditor({ userId, role, title }: SubjectEditorProps) {
           Add subject
         </Button>
         {addSubject.error ? (
-          <p className="text-sm text-error" role="alert">
+          <p className="text-sm text-error-on-container" role="alert">
             {addSubject.error.message}
           </p>
         ) : null}
         {removeSubject.error ? (
-          <p className="text-sm text-error" role="alert">
+          <p className="text-sm text-error-on-container" role="alert">
             {removeSubject.error.message}
           </p>
         ) : null}

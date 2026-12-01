@@ -22,7 +22,7 @@ export function Checkbox({ label, error, id, className = '', ...rest }: Checkbox
         <span>{label}</span>
       </label>
       {error ? (
-        <span id={`${inputId}-error`} className="text-sm text-error" role="alert">
+        <span id={`${inputId}-error`} className="text-sm text-error-on-container" role="alert">
           {error}
         </span>
       ) : null}
