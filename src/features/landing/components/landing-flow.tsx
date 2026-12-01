@@ -27,7 +27,7 @@ export function LandingFlow() {
             The flow is fixed from help request to rating — peer to peer.
           </p>
         </div>
-        <ol className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <ol className="landing-reveal-group grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {STEPS.map((step, index) => (
             <li
               key={step.title}

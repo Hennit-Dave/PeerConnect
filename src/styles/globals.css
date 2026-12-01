@@ -162,11 +162,32 @@ body {
   opacity: 1;
 }
 
+/*
+ * Scroll-driven reveal. The range ends when the subject is fully inside the viewport, so
+ * anything fully on screen reads opacity 1. No animation-delay here: on a view timeline a
+ * delay turns into a scroll offset and siblings would appear one by one.
+ */
 @supports (animation-timeline: view()) {
   .landing-reveal {
     animation: landing-reveal var(--motion-duration-medium) var(--motion-easing-decelerate) both;
     animation-timeline: view();
-    animation-range: entry 0% cover 40%;
+    animation-range: entry 0% entry 100%;
+  }
+
+  /*
+   * A group reveals as one. Its first child owns the view timeline and every child follows
+   * it, so the whole row (or stack) reaches opacity 1 once the first card is fully on screen.
+   */
+  .landing-reveal-group {
+    timeline-scope: --landing-reveal-group;
+  }
+
+  .landing-reveal-group > .landing-reveal:first-child {
+    view-timeline: --landing-reveal-group block;
+  }
+
+  .landing-reveal-group > .landing-reveal {
+    animation-timeline: --landing-reveal-group;
   }
 }
 
@@ -175,28 +196,22 @@ body {
   animation: landing-float var(--motion-duration-ambient) var(--motion-easing-standard) infinite;
 }
 
-/* Stagger via nth-child — timing from --motion-stagger only (max 6 siblings). */
-.landing-reveal:nth-child(1),
+/* Time-based stagger for the floating pills — --motion-stagger only (max 6 siblings). */
 .landing-float-pill:nth-child(1) {
   animation-delay: calc(var(--motion-stagger) * 0);
 }
-.landing-reveal:nth-child(2),
 .landing-float-pill:nth-child(2) {
   animation-delay: calc(var(--motion-stagger) * 1);
 }
-.landing-reveal:nth-child(3),
 .landing-float-pill:nth-child(3) {
   animation-delay: calc(var(--motion-stagger) * 2);
 }
-.landing-reveal:nth-child(4),
 .landing-float-pill:nth-child(4) {
   animation-delay: calc(var(--motion-stagger) * 3);
 }
-.landing-reveal:nth-child(5),
 .landing-float-pill:nth-child(5) {
   animation-delay: calc(var(--motion-stagger) * 4);
 }
-.landing-reveal:nth-child(6),
 .landing-float-pill:nth-child(6) {
   animation-delay: calc(var(--motion-stagger) * 5);
 }
