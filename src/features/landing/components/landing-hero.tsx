@@ -32,7 +32,10 @@ export function LandingHero() {
             ))}
           </ul>
           <div className="relative md:pt-12">
-            <ul className="pointer-events-none absolute inset-0 z-20 hidden md:block" aria-hidden="true">
+            <ul
+              className="pointer-events-none absolute inset-0 z-20 hidden md:block"
+              aria-hidden="true"
+            >
               {FLOAT_PILLS.map((label, index) => (
                 <li
                   key={label}
