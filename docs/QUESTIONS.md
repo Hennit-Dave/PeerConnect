@@ -58,6 +58,30 @@ Meanwhile: Sign-in and sign-up unchanged
 - Add `https://<production-host>/auth/callback` to the Auth redirect URLs. The reset email redirects there.
 - Local `supabase/config.jsonc` has `minimum_password_length` 6, while the app validators require 8. Set the hosted value to 8 so the server enforces the same rule.
 
+### Password rules, trimming and the checklist (decided by Dave in chat, 2026-12-01)
+
+```
+Decided by Dave in chat. Not to be reopened.
+```
+
+- The sign-up checklist shows every unmet rule, in a fixed order (lowercase, uppercase, number, special character, length last), one per line. Each rule disappears the moment it is met, and the whole block disappears when all are met.
+- Passwords are trimmed with the same helper as every other field (`src/lib/text/trim-field.ts`), at three points: on blur, in the validator and in the value sent to Supabase. Trade-off, accepted: standard advice is not to alter a password. It is safe here only because sign-up, sign-in and set-new-password all use that one helper, so they always agree. A password with leading or trailing spaces set before this change would no longer sign in. Reversing is a one-line change at the password call sites.
+- "Special character" means any ASCII punctuation (`!"#$%&'()*+,-./:;<=>?@[\]^_`{|}~`), the set Supabase's `lower_upper_letters_digits_symbols` accepts. A space is not one. Sign-in only requires a non-empty password so older accounts still reach Supabase.
+
+### Password-handling audit (R-04, SEC-07, SEC-16), local stack only, 2026-12-01
+
+```
+Result: the app never stores, hashes, logs or puts a password in a URL.
+```
+
+- **Schema:** no column in `public` looks like `password`, `passwd` or `pwd`. `supabase/tests/database/no_password_columns.test.sql` fails if one appears (run: `supabase test db`, all 32 tests pass; checked it detects a rolled-back `password_hint` column).
+- **Hash:** Supabase Auth owns `auth.users.encrypted_password`. Measured over all 21 local users: prefix `$2a$10$`, length 60, which is bcrypt with cost factor 10. Salting: two users with the same password have different hashes and different 22-character salt segments. Supabase documents bcrypt but no setting for the cost, so this is a measurement.
+- **Logs:** no logging calls in `src/`, none in `next.config.ts` or `src/proxy.ts`, and `supabase/functions` does not exist yet. After a real sign-up, sign-in, reset and set-password with random throwaway passwords, the passwords were found 0 times in all 12 local Supabase containers, the Next dev log and the production server output. The reset token appeared once, in the Kong API gateway's access log (Supabase's own component, the request line when the email link is opened); the app's logs held 0.
+- **URLs:** across 198 requests, 22 redirects, 17 navigations and 7 referrers, the email and password appeared 0 times. With JavaScript disabled: sign-up cannot be submitted (the button is disabled), sign-in and forgot-password POST to the same page and show it again with no query string, and set-password renders no form.
+- **Sent values:** captured auth request bodies show the email and the password trimmed.
+
+**For Dave, hosted project only (never applied by the agent, N-23):** set minimum password length to 8 and password requirements to `lower_upper_letters_digits_symbols` (same as local `supabase/config.jsonc`), and add `https://<production-host>/auth/callback` to the redirect URLs.
+
 ---
 
 ## Open
@@ -90,4 +114,26 @@ I read: C-11, DS-10, DS-14
 Options: A) Move the error span outside the label and keep aria-describedby B) Leave as is
 Recommend: A — a cleaner accessible name; small change to a shared component used by every form
 Meanwhile: Left unchanged; out of scope for the login/signup pass
+```
+
+**Resolved (2026-12-01):** A. `Input` and `Textarea` now wrap only the label text; the error and any adornment sit outside it, linked by `aria-describedby`.
+
+### Remaining red error text fails AA
+
+```
+Blocked on: Nothing blocking. text-error (#EF4444) on the page surface measures 3.60:1; AA needs 4.5:1 for 14px text. The shared Input/Textarea and the four auth forms now use error-on-container (14.9:1). Still on text-error: eligibility-form, eligibility-screen, profile-edit-form, subject-editor, checkbox.
+I read: DS-07, DS-06
+Options: A) Switch those to error-on-container too B) Define a darker text-red token
+Recommend: A — one token swap, no design change
+Meanwhile: Left as is; outside this pass
+```
+
+### Dev server does not hydrate at 127.0.0.1
+
+```
+Blocked on: Nothing blocking. With `next dev`, the page at http://127.0.0.1:3000 never hydrates (no React on the inputs) and its HMR WebSocket is refused; http://localhost:3000 works. Next 16 blocks dev resources from origins not in allowedDevOrigins.
+I read: next.config.ts, SEC-13
+Options: A) Add allowedDevOrigins: ['127.0.0.1'] to next.config.ts (dev only) B) Always use localhost:3000 for interactive checks
+Recommend: B for now; A if you want 127.0.0.1 to work (next.config.ts is security-sensitive, so your call)
+Meanwhile: Interactive checks ran on localhost:3000 and on a production build at 127.0.0.1:3100
 ```
