@@ -64,7 +64,10 @@ function ProfileEditFields({
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-8 p-4">
       <div className="flex items-center justify-between gap-4">
         <h1 className="text-2xl font-semibold text-on-surface">Edit profile</h1>
-        <Link className="text-primary underline" href={`/profile/${userId}`}>
+        <Link
+          className="inline-flex min-h-11 items-center text-primary underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          href={`/profile/${userId}`}
+        >
           Cancel
         </Link>
       </div>

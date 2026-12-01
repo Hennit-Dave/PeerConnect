@@ -21,6 +21,13 @@ export async function proxy(request: NextRequest) {
   const { supabase, user, supabaseResponse } = await updateSession(request);
   const { pathname } = request.nextUrl;
 
+  // PKCE email/OAuth codes must hit the route handler (B-01), never /login via the `/` gate.
+  if (pathname !== '/auth/callback' && request.nextUrl.searchParams.has('code')) {
+    const url = request.nextUrl.clone();
+    url.pathname = '/auth/callback';
+    return NextResponse.redirect(url);
+  }
+
   if (!user) {
     if (pathname === '/' || (!isGateExempt(pathname) && pathname !== '/')) {
       if (pathname === '/') {

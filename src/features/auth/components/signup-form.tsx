@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 
+import { authAppOrigin } from '../app-origin';
 import { useGoogleSignIn } from '../hooks/use-google-sign-in';
 import { useSignUp } from '../hooks/use-sign-up';
 import { validateAuthForm } from '../schemas';
@@ -21,15 +22,22 @@ export function SignupForm() {
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const errors = validateAuthForm({ email, password });
+    // Read the live DOM values so password-manager autofill works on the first click.
+    const formData = new FormData(event.currentTarget);
+    const nextEmail = String(formData.get('email') ?? email);
+    const nextPassword = String(formData.get('password') ?? password);
+    setEmail(nextEmail);
+    setPassword(nextPassword);
+
+    const errors = validateAuthForm({ email: nextEmail, password: nextPassword });
     setFieldErrors(errors);
     if (Object.keys(errors).length > 0) return;
 
     try {
-      const emailRedirectTo = `${window.location.origin}/auth/callback`;
+      const emailRedirectTo = `${authAppOrigin()}/auth/callback`;
       await signUp.mutateAsync({
-        email: email.trim(),
-        password,
+        email: nextEmail.trim(),
+        password: nextPassword,
         emailRedirectTo,
       });
       setCheckEmail(true);
@@ -39,7 +47,7 @@ export function SignupForm() {
   }
 
   async function onGoogle() {
-    const redirectTo = `${window.location.origin}/auth/callback`;
+    const redirectTo = `${authAppOrigin()}/auth/callback`;
     const data = await google.mutateAsync({ redirectTo });
     if (data.url) {
       window.location.assign(data.url);
