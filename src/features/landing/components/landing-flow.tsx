@@ -31,8 +31,14 @@ export function LandingFlow() {
           {STEPS.map((step, index) => (
             <li
               key={step.title}
-              className="landing-reveal rounded-card border border-outline-variant bg-surface-container-lowest p-4"
+              className="landing-reveal group relative rounded-card border border-outline-variant bg-surface-container-lowest p-4 transition-transform duration-short ease-standard motion-safe:hover:-translate-y-1"
             >
+              {/* Hover ring: opacity only. The lift uses `translate`, which the reveal's
+                  `transform` keyframes do not override. Not interactive, so no focus stop. */}
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 rounded-card border-2 border-primary opacity-0 transition-opacity duration-short ease-standard group-hover:opacity-100"
+              />
               <p className="text-sm font-semibold text-primary">Step {index + 1}</p>
               <h3 className="mt-2 text-lg font-semibold text-on-surface">{step.title}</h3>
               <p className="mt-2 text-sm text-on-surface-variant">{step.body}</p>
