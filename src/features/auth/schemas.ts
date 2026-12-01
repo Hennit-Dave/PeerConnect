@@ -1,5 +1,7 @@
 import { trimField } from '@/lib/text/trim-field';
 
+import { unmetPasswordRules } from './password-rules';
+
 export type AuthFormInput = {
   email: string;
   password: string;
@@ -17,14 +19,22 @@ export function validateEmailField(email: string): string | undefined {
   return undefined;
 }
 
-export function validatePasswordField(rawPassword: string): string | undefined {
-  const password = trimField(rawPassword);
-  if (!password) return 'Enter a password.';
-  if (password.length < 8) return 'Use at least 8 characters.';
-  return undefined;
+/** Sign-in only needs something to send. Older passwords must still reach Supabase. */
+export function validateSignInForm(input: AuthFormInput): AuthFormErrors {
+  const errors: AuthFormErrors = {};
+  const email = validateEmailField(input.email);
+  if (email) errors.email = email;
+  if (!trimField(input.password)) errors.password = 'Enter your password.';
+  return errors;
 }
 
-export function validateAuthForm(input: AuthFormInput): AuthFormErrors {
+/** The first unmet sign-up rule, or `undefined` when the password meets all of them. */
+export function validatePasswordField(password: string): string | undefined {
+  if (!trimField(password)) return 'Enter a password.';
+  return unmetPasswordRules(password)[0]?.message;
+}
+
+export function validateSignUpForm(input: AuthFormInput): AuthFormErrors {
   const errors: AuthFormErrors = {};
   const email = validateEmailField(input.email);
   if (email) errors.email = email;
@@ -43,7 +53,7 @@ export type NewPasswordErrors = {
   confirm?: string;
 };
 
-/** Same password rule as sign-up, plus a matching confirmation. */
+/** Same password rules as sign-up, plus a matching confirmation. */
 export function validateNewPassword(input: NewPasswordInput): NewPasswordErrors {
   const errors: NewPasswordErrors = {};
   const password = validatePasswordField(input.password);

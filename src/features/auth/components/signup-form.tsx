@@ -10,7 +10,7 @@ import { trimField, trimOnBlur } from '@/lib/text/trim-field';
 import { authAppOrigin } from '../app-origin';
 import { useGoogleSignIn } from '../hooks/use-google-sign-in';
 import { useSignUp } from '../hooks/use-sign-up';
-import { validateAuthForm } from '../schemas';
+import { validateSignUpForm } from '../schemas';
 
 import { GoogleButton } from './google-button';
 
@@ -32,7 +32,7 @@ export function SignupForm() {
     setEmail(nextEmail);
     setPassword(nextPassword);
 
-    const errors = validateAuthForm({ email: nextEmail, password: nextPassword });
+    const errors = validateSignUpForm({ email: nextEmail, password: nextPassword });
     setFieldErrors(errors);
     if (Object.keys(errors).length > 0) return;
 

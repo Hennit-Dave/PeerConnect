@@ -21,7 +21,7 @@ export function useSignUp() {
         password,
         options: { emailRedirectTo },
       });
-      if (error) throw new Error(toAuthUserMessage(error.message));
+      if (error) throw new Error(toAuthUserMessage(error.code ?? error.message));
       return data;
     },
   });

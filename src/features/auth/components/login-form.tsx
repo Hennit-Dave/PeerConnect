@@ -11,7 +11,7 @@ import { trimField, trimOnBlur } from '@/lib/text/trim-field';
 import { authAppOrigin } from '../app-origin';
 import { useGoogleSignIn } from '../hooks/use-google-sign-in';
 import { useSignIn } from '../hooks/use-sign-in';
-import { validateAuthForm } from '../schemas';
+import { validateSignInForm } from '../schemas';
 
 import { GoogleButton } from './google-button';
 
@@ -41,7 +41,7 @@ export function LoginForm({ nextPath, forgotHref, hasLinkError }: LoginFormProps
     setEmail(nextEmail);
     setPassword(nextPassword);
 
-    const errors = validateAuthForm({ email: nextEmail, password: nextPassword });
+    const errors = validateSignInForm({ email: nextEmail, password: nextPassword });
     setFieldErrors(errors);
     if (Object.keys(errors).length > 0) return;
 

@@ -5,7 +5,9 @@ const MESSAGES: Record<string, string> = {
   over_email_send_rate_limit: 'Too many emails were requested. Wait a few minutes and try again.',
   'email rate limit exceeded': 'Too many emails were requested. Wait a few minutes and try again.',
   same_password: 'Choose a password you have not used before.',
-  weak_password: 'Choose a stronger password with at least 8 characters.',
+  weak_password:
+    'Use a password with a lowercase letter, an uppercase letter, a number, a special character and at least 8 characters.',
+  user_already_exists: 'An account with that email already exists. Sign in instead.',
   'Auth session missing!': 'This reset link has expired. Request a new one.',
   not_allowed: 'You cannot do that right now.',
 };
