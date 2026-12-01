@@ -1,15 +1,15 @@
-function requirePublicEnv(name: 'NEXT_PUBLIC_SUPABASE_URL' | 'NEXT_PUBLIC_SUPABASE_ANON_KEY'): string {
-  const value = process.env[name];
+export function getSupabaseUrl(): string {
+  const value = process.env.NEXT_PUBLIC_SUPABASE_URL;
   if (!value) {
-    throw new Error(`Missing environment variable: ${name}`);
+    throw new Error('Missing environment variable: NEXT_PUBLIC_SUPABASE_URL');
   }
   return value;
 }
 
-export function getSupabaseUrl(): string {
-  return requirePublicEnv('NEXT_PUBLIC_SUPABASE_URL');
-}
-
 export function getSupabaseAnonKey(): string {
-  return requirePublicEnv('NEXT_PUBLIC_SUPABASE_ANON_KEY');
+  const value = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!value) {
+    throw new Error('Missing environment variable: NEXT_PUBLIC_SUPABASE_ANON_KEY');
+  }
+  return value;
 }

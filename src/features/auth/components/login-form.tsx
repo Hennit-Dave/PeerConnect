@@ -1,21 +1,22 @@
 'use client';
 
 import Link from 'next/link';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { getSafeRedirectPath } from '@/lib/auth/safe-redirect';
 
 import { useGoogleSignIn } from '../hooks/use-google-sign-in';
 import { useSignIn } from '../hooks/use-sign-in';
 import { validateAuthForm } from '../schemas';
 
-export function LoginForm() {
+type LoginFormProps = {
+  nextPath: string;
+};
+
+export function LoginForm({ nextPath }: LoginFormProps) {
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const nextPath = getSafeRedirectPath(searchParams.get('next'), '/');
 
   const signIn = useSignIn();
   const google = useGoogleSignIn();
@@ -54,9 +55,7 @@ export function LoginForm() {
     <div className="mx-auto flex w-full max-w-md flex-col gap-6 p-4">
       <div className="flex flex-col gap-2">
         <h1 className="text-2xl font-semibold text-on-surface">Sign in</h1>
-        <p className="text-sm text-on-surface-variant">
-          Welcome back to PeerConnect.
-        </p>
+        <p className="text-sm text-on-surface-variant">Welcome back to PeerConnect.</p>
       </div>
 
       <form className="flex flex-col gap-4" onSubmit={onSubmit} noValidate>

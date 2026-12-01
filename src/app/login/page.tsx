@@ -1,13 +1,17 @@
-import { Suspense } from 'react';
-
 import { LoginForm } from '@/features/auth/components/login-form';
+import { getSafeRedirectPath } from '@/lib/auth/safe-redirect';
 
-export default function LoginPage() {
+type LoginPageProps = {
+  searchParams: Promise<{ next?: string }>;
+};
+
+export default async function LoginPage({ searchParams }: LoginPageProps) {
+  const params = await searchParams;
+  const nextPath = getSafeRedirectPath(params.next, '/');
+
   return (
     <main>
-      <Suspense fallback={<p className="p-4 text-on-surface-variant">Loading…</p>}>
-        <LoginForm />
-      </Suspense>
+      <LoginForm nextPath={nextPath} />
     </main>
   );
 }
