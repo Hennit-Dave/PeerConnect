@@ -1,0 +1,447 @@
+/**
+ * ============================================================================
+ * PeerConnect Design System — CSS Custom Properties
+ * ============================================================================
+ *
+ * Auto-generated from `DESIGN.md` design specification.
+ * Generated at: 2026-12-01T13:12:36.085Z
+ *
+ * CRITICAL COLOR ROLE GUIDELINES:
+ * ----------------------------------------------------------------------------
+ * 1. Action vs Brand Role Splitting:
+ *    - `var(--color-tertiary)` (#FB923C Coral): Primary CTA & Action buttons
+ *      (e.g., "Book Session", "Post Request").
+ *    - `var(--color-primary)` (#4F46E5 Indigo): Brand marks, links, focus rings,
+ *      and active navigation indicators. DO NOT use for buttons.
+ *
+ * 2. WCAG AA Contrast Safety:
+ *    - Always use `var(--color-on-tertiary)` (#111827) on tertiary fills.
+ *      White text on Coral fails WCAG AA (2.26:1).
+ *    - Always use `var(--color-on-error)` (#111827) on error fills.
+ *      White text on Error fails WCAG AA (3.76:1).
+ *
+ * 3. Container & Status Roles:
+ *    - `success` and `warning` implement M3 four-token container pairs.
+ * ============================================================================
+ */
+
+:root {
+
+  /* -------------------------------------------------------------------------- */
+  /* 1. PRIMARY COLOR ROLE (BRAND / TRUST / NAV) — Indigo */
+  /* -------------------------------------------------------------------------- */
+  /* Used for brand logos, hyperlinks, focus outlines, and active navigation */
+  --color-primary: #4F46E5; /* Brand marks, links, focus rings, active nav state */
+  --color-primary-rgb: 79, 70, 229;
+  --color-on-primary: #FFFFFF; /* Text/icons on filled primary */
+  --color-on-primary-rgb: 255, 255, 255;
+  --color-primary-container: #E3E2F3; /* Selected chip/tab backgrounds */
+  --color-primary-container-rgb: 227, 226, 243;
+  --color-on-primary-container: #131047; /* Text on primary-container */
+  --color-on-primary-container-rgb: 19, 16, 71;
+  --color-inverse-primary: #AAA6F2; /* Primary accents on dark toasts/snackbars */
+  --color-inverse-primary-rgb: 170, 166, 242;
+
+  /* -------------------------------------------------------------------------- */
+  /* 2. SECONDARY COLOR ROLE (LOW-EMPHASIS / SUBTLE) — Muted Indigo */
+  /* -------------------------------------------------------------------------- */
+  /* Used for low-emphasis action items, unselected chips, and secondary fills */
+  --color-secondary: #565383; /* Low-emphasis buttons, unselected chips */
+  --color-secondary-rgb: 86, 83, 131;
+  --color-on-secondary: #FFFFFF; /* Text/icons on filled secondary */
+  --color-on-secondary-rgb: 255, 255, 255;
+  --color-secondary-container: #E8E8ED; /* Subtle selected states */
+  --color-secondary-container-rgb: 232, 232, 237;
+  --color-on-secondary-container: #262537; /* Text on secondary-container */
+  --color-on-secondary-container-rgb: 38, 37, 55;
+
+  /* -------------------------------------------------------------------------- */
+  /* 3. TERTIARY COLOR ROLE (PRIMARY CTA / ACTION) — Coral */
+  /* -------------------------------------------------------------------------- */
+  /* CRITICAL: Dedicated to primary CTAs ("Book Session", "Post Request") */
+  --color-tertiary: #FB923C; /* CTA / accent action color (Book Session, Post Request) */
+  --color-tertiary-rgb: 251, 146, 60;
+  --color-on-tertiary: #111827; /* Dark text required — white on coral fails WCAG AA (2.26:1) | ⚠️ Accessibility: Dark text (#111827) required; white on coral is 2.26:1 (fails WCAG AA). */
+  --color-on-tertiary-rgb: 17, 24, 39;
+  --color-tertiary-container: #F5EAE0; /* Soft CTA-adjacent backgrounds, highlight cards */
+  --color-tertiary-container-rgb: 245, 234, 224;
+  --color-on-tertiary-container: #4F2808; /* Text on tertiary-container */
+  --color-on-tertiary-container-rgb: 79, 40, 8;
+
+  /* -------------------------------------------------------------------------- */
+  /* 4. ERROR COLOR ROLE — Red */
+  /* -------------------------------------------------------------------------- */
+  /* Destructive actions, cancellations, reporting, and critical alerts */
+  --color-error: #EF4444; /* Cancellations, report/block actions */
+  --color-error-rgb: 239, 68, 68;
+  --color-on-error: #111827; /* Dark text required — white on error fails WCAG AA (3.76:1); dark text passes at 4.71:1 (use bold/large-only if white is required) | ⚠️ Accessibility: Dark text (#111827) required; white on error is 3.76:1 (fails WCAG AA). */
+  --color-on-error-rgb: 17, 24, 39;
+  --color-error-container: #F4E1E1; /* Destructive-action confirmation banners */
+  --color-error-container-rgb: 244, 225, 225;
+  --color-on-error-container: #4A0C0C; /* Text on error-container */
+  --color-on-error-container-rgb: 74, 12, 12;
+
+  /* -------------------------------------------------------------------------- */
+  /* 5. SUCCESS COLOR ROLE (CUSTOM M3 EXTENSION) — Green */
+  /* -------------------------------------------------------------------------- */
+  /* Confirmed bookings, completed sessions, positive feedback toasts */
+  --color-success: #22C55E; /* Confirmed bookings, completed sessions (custom M3 extension role) */
+  --color-success-rgb: 34, 197, 94;
+  --color-on-success: #111827; /* Text/icons on filled success */
+  --color-on-success-rgb: 17, 24, 39;
+  --color-success-container: #E3F3E9; /* Confirmation banners, success toasts */
+  --color-success-container-rgb: 227, 243, 233;
+  --color-on-success-container: #114524; /* Text on success-container */
+  --color-on-success-container-rgb: 17, 69, 36;
+
+  /* -------------------------------------------------------------------------- */
+  /* 6. WARNING COLOR ROLE (CUSTOM M3 EXTENSION) — Amber */
+  /* -------------------------------------------------------------------------- */
+  /* Pending tutor requests, unconfirmed schedule slots, cautionary alerts */
+  --color-warning: #F59E0B; /* Pending requests, unconfirmed slots (custom M3 extension role) */
+  --color-warning-rgb: 245, 158, 11;
+  --color-on-warning: #111827; /* Text/icons on filled warning */
+  --color-on-warning-rgb: 17, 24, 39;
+  --color-warning-container: #F5EDE0; /* Pending-state banners */
+  --color-warning-container-rgb: 245, 237, 224;
+  --color-on-warning-container: #4D3409; /* Text on warning-container */
+  --color-on-warning-container-rgb: 77, 52, 9;
+
+  /* -------------------------------------------------------------------------- */
+  /* 7. SURFACE & NEUTRAL ROLES — Backgrounds, Borders & Overlays */
+  /* -------------------------------------------------------------------------- */
+  /* Tiered surface elevation containers, outlines, text colors & overlays */
+  --color-surface: #F9FAFB; /* Page background */
+  --color-surface-rgb: 249, 250, 251;
+  --color-on-surface: #111827; /* Body text */
+  --color-on-surface-rgb: 17, 24, 39;
+  --color-surface-variant: #E4E7EC;
+  --color-surface-variant-rgb: 228, 231, 236;
+  --color-on-surface-variant: #6B7280; /* Secondary text, timestamps */
+  --color-on-surface-variant-rgb: 107, 114, 128;
+  --color-surface-dim: #E0E4EB; /* Recessed sections */
+  --color-surface-dim-rgb: 224, 228, 235;
+  --color-surface-bright: #F9FAFB; /* Same as surface (already near-white) */
+  --color-surface-bright-rgb: 249, 250, 251;
+  --color-surface-container-lowest: #FFFFFF; /* Pure white insets (input fields) */
+  --color-surface-container-lowest-rgb: 255, 255, 255;
+  --color-surface-container-low: #F6F7F9; /* Subtle card backgrounds */
+  --color-surface-container-low-rgb: 246, 247, 249;
+  --color-surface-container: #F2F3F5; /* Default card fill on surface */
+  --color-surface-container-rgb: 242, 243, 245;
+  --color-surface-container-high: #EAECF0; /* Nested cards, hover states */
+  --color-surface-container-high-rgb: 234, 236, 240;
+  --color-surface-container-highest: #E4E7EC; /* Most-elevated flat surface */
+  --color-surface-container-highest-rgb: 228, 231, 236;
+  --color-background: #F9FAFB; /* Page background */
+  --color-background-rgb: 249, 250, 251;
+  --color-on-background: #111827; /* Body text */
+  --color-on-background-rgb: 17, 24, 39;
+  --color-outline: #7182A7; /* Input borders, dividers */
+  --color-outline-rgb: 113, 130, 167;
+  --color-outline-variant: #D1D6E0; /* Subtle/disabled borders */
+  --color-outline-variant-rgb: 209, 214, 224;
+  --color-inverse-surface: #212836; /* Dark toast/snackbar background */
+  --color-inverse-surface-rgb: 33, 40, 54;
+  --color-inverse-on-surface: #F9FAFB; /* Text on inverse-surface */
+  --color-inverse-on-surface-rgb: 249, 250, 251;
+  --color-surface-tint: #4F46E5; /* Elevation tint overlay reference */
+  --color-surface-tint-rgb: 79, 70, 229;
+
+  /* -------------------------------------------------------------------------- */
+  /* 8. BASE & ADDITIONAL COLORS */
+  /* -------------------------------------------------------------------------- */
+  --color-scrim: #000000; /* Modal overlays, elevation shadows */
+  --color-scrim-rgb: 0, 0, 0;
+  --color-shadow: #000000; /* Modal overlays, elevation shadows */
+  --color-shadow-rgb: 0, 0, 0;
+
+  /* -------------------------------------------------------------------------- */
+  /* 9. TYPOGRAPHY FAMILIES & SYSTEM ROLES — Manrope / Inter */
+  /* -------------------------------------------------------------------------- */
+  --font-sans: Manrope, Inter, ui-sans-serif, system-ui, sans-serif; /* Primary pick: Manrope (warmer/rounder, fits 'study app' tone). Inter is an equally valid, more neutral swap — both free, both next/font-optimized. */
+
+  /* Semantic Typography Scale */
+  --type-display-large-size: 40px;
+  --type-display-large-line-height: 48px;
+  --type-display-large-weight: 700;
+  --type-display-medium-size: 32px;
+  --type-display-medium-line-height: 40px;
+  --type-display-medium-weight: 700;
+  --type-display-small-size: 32px;
+  --type-display-small-line-height: 40px;
+  --type-display-small-weight: 600;
+  --type-headline-large-size: 24px;
+  --type-headline-large-line-height: 32px;
+  --type-headline-large-weight: 700;
+  --type-headline-medium-size: 24px;
+  --type-headline-medium-line-height: 32px;
+  --type-headline-medium-weight: 600;
+  --type-headline-small-size: 20px;
+  --type-headline-small-line-height: 28px;
+  --type-headline-small-weight: 600;
+  --type-title-large-size: 20px;
+  --type-title-large-line-height: 28px;
+  --type-title-large-weight: 600;
+  --type-title-medium-size: 16px;
+  --type-title-medium-line-height: 24px;
+  --type-title-medium-weight: 600;
+  --type-title-small-size: 14px;
+  --type-title-small-line-height: 20px;
+  --type-title-small-weight: 600;
+  --type-body-large-size: 16px;
+  --type-body-large-line-height: 24px;
+  --type-body-large-weight: 400;
+  --type-body-medium-size: 14px;
+  --type-body-medium-line-height: 20px;
+  --type-body-medium-weight: 400;
+  --type-body-small-size: 12px;
+  --type-body-small-line-height: 16px;
+  --type-body-small-weight: 400;
+  --type-label-large-size: 14px;
+  --type-label-large-line-height: 20px;
+  --type-label-large-weight: 600; /* Buttons, tab labels */
+  --type-label-medium-size: 12px;
+  --type-label-medium-line-height: 16px;
+  --type-label-medium-weight: 600; /* Status pills / tags, e.g. Pending, Confirmed */
+  --type-label-small-size: 12px;
+  --type-label-small-line-height: 16px;
+  --type-label-small-weight: 600; /* Micro-labels beside icons */
+
+  /* -------------------------------------------------------------------------- */
+  /* 10. SPACING SCALE (4PX-BASED TAILWIND COMPATIBLE) */
+  /* -------------------------------------------------------------------------- */
+  --spacing-compact: 4px; /* Icon-to-label gaps, chip padding */
+  --spacing-tight: 8px; /* Related-element gaps inside a component */
+  --spacing-default: 16px; /* Standard card padding, form field gaps */
+  --spacing-comfortable: 24px; /* Gaps between cards in a list/grid */
+  --spacing-section: 32px; /* Gaps between page sections */
+  --spacing-page: 48px; /* Page-level top/bottom padding, desktop */
+  --spacing-page-large: 64px; /* Hero/landing section padding */
+
+  /* -------------------------------------------------------------------------- */
+  /* 11. SHAPE TOKENS (CORNER RADII) */
+  /* -------------------------------------------------------------------------- */
+  --radius-input: 8px;
+  --radius-button: 8px;
+  --radius-button-pill: 9999px; /* Optional pill variant for primary CTAs */
+  --radius-card: 12px;
+  --radius-modal: 16px;
+  --radius-avatar: 9999px;
+  --radius-badge: 9999px;
+
+  /* -------------------------------------------------------------------------- */
+  /* 12. ELEVATION & BOX SHADOW TOKENS */
+  /* -------------------------------------------------------------------------- */
+  --shadow-card: 0 1px 2px 0 rgb(0 0 0 / 0.05); /* Tutor/request cards — barely-there elevation */
+  --shadow-modal: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1); /* Booking confirmation, video call launch overlay */
+}
+
+/* ========================================================================== */
+/* PeerConnect Component Role Presets & Rules                                 */
+/* ========================================================================== */
+
+/**
+ * Primary CTA Action Button
+ * Dedicated Tertiary Coral fill with guaranteed WCAG AA dark text
+ */
+.pc-btn-primary {
+  background-color: var(--color-tertiary);
+  color: var(--color-on-tertiary);
+  border-radius: var(--radius-button);
+  font-family: var(--font-sans);
+  font-size: var(--type-label-large-size);
+  line-height: var(--type-label-large-line-height);
+  font-weight: var(--type-label-large-weight);
+  padding: var(--spacing-tight) var(--spacing-default);
+  border: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-compact);
+  transition: filter 0.15s ease, transform 0.1s ease;
+}
+.pc-btn-primary:hover {
+  filter: brightness(0.95);
+}
+.pc-btn-primary:active {
+  transform: scale(0.98);
+}
+
+/**
+ * Secondary Action Button
+ */
+.pc-btn-secondary {
+  background-color: var(--color-secondary);
+  color: var(--color-on-secondary);
+  border-radius: var(--radius-button);
+  font-family: var(--font-sans);
+  font-size: var(--type-label-large-size);
+  line-height: var(--type-label-large-line-height);
+  font-weight: var(--type-label-large-weight);
+  padding: var(--spacing-tight) var(--spacing-default);
+  border: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-compact);
+}
+
+/**
+ * Standard PeerConnect Card Component
+ */
+.pc-card {
+  background-color: var(--color-surface-container-low);
+  color: var(--color-on-surface);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  padding: var(--spacing-default);
+  border: 1px solid var(--color-outline-variant);
+}
+
+/**
+ * Status Pills (Pending, Confirmed, Cancelled)
+ */
+.pc-badge-pending {
+  background-color: var(--color-warning-container);
+  color: var(--color-on-warning-container);
+  border-radius: var(--radius-badge);
+  font-size: var(--type-label-medium-size);
+  font-weight: var(--type-label-medium-weight);
+  padding: 2px var(--spacing-tight);
+  display: inline-flex;
+  align-items: center;
+}
+
+.pc-badge-confirmed {
+  background-color: var(--color-success-container);
+  color: var(--color-on-success-container);
+  border-radius: var(--radius-badge);
+  font-size: var(--type-label-medium-size);
+  font-weight: var(--type-label-medium-weight);
+  padding: 2px var(--spacing-tight);
+  display: inline-flex;
+  align-items: center;
+}
+
+.pc-badge-cancelled {
+  background-color: var(--color-error-container);
+  color: var(--color-on-error-container);
+  border-radius: var(--radius-badge);
+  font-size: var(--type-label-medium-size);
+  font-weight: var(--type-label-medium-weight);
+  padding: 2px var(--spacing-tight);
+  display: inline-flex;
+  align-items: center;
+}
+
+/* ========================================================================== */
+/* PeerConnect Typography Utility Classes                                     */
+/* ========================================================================== */
+
+.pc-text-display-large {
+  font-family: var(--font-sans);
+  font-size: var(--type-display-large-size);
+  line-height: var(--type-display-large-line-height);
+  font-weight: var(--type-display-large-weight);
+}
+
+.pc-text-display-medium {
+  font-family: var(--font-sans);
+  font-size: var(--type-display-medium-size);
+  line-height: var(--type-display-medium-line-height);
+  font-weight: var(--type-display-medium-weight);
+}
+
+.pc-text-display-small {
+  font-family: var(--font-sans);
+  font-size: var(--type-display-small-size);
+  line-height: var(--type-display-small-line-height);
+  font-weight: var(--type-display-small-weight);
+}
+
+.pc-text-headline-large {
+  font-family: var(--font-sans);
+  font-size: var(--type-headline-large-size);
+  line-height: var(--type-headline-large-line-height);
+  font-weight: var(--type-headline-large-weight);
+}
+
+.pc-text-headline-medium {
+  font-family: var(--font-sans);
+  font-size: var(--type-headline-medium-size);
+  line-height: var(--type-headline-medium-line-height);
+  font-weight: var(--type-headline-medium-weight);
+}
+
+.pc-text-headline-small {
+  font-family: var(--font-sans);
+  font-size: var(--type-headline-small-size);
+  line-height: var(--type-headline-small-line-height);
+  font-weight: var(--type-headline-small-weight);
+}
+
+.pc-text-title-large {
+  font-family: var(--font-sans);
+  font-size: var(--type-title-large-size);
+  line-height: var(--type-title-large-line-height);
+  font-weight: var(--type-title-large-weight);
+}
+
+.pc-text-title-medium {
+  font-family: var(--font-sans);
+  font-size: var(--type-title-medium-size);
+  line-height: var(--type-title-medium-line-height);
+  font-weight: var(--type-title-medium-weight);
+}
+
+.pc-text-title-small {
+  font-family: var(--font-sans);
+  font-size: var(--type-title-small-size);
+  line-height: var(--type-title-small-line-height);
+  font-weight: var(--type-title-small-weight);
+}
+
+.pc-text-body-large {
+  font-family: var(--font-sans);
+  font-size: var(--type-body-large-size);
+  line-height: var(--type-body-large-line-height);
+  font-weight: var(--type-body-large-weight);
+}
+
+.pc-text-body-medium {
+  font-family: var(--font-sans);
+  font-size: var(--type-body-medium-size);
+  line-height: var(--type-body-medium-line-height);
+  font-weight: var(--type-body-medium-weight);
+}
+
+.pc-text-body-small {
+  font-family: var(--font-sans);
+  font-size: var(--type-body-small-size);
+  line-height: var(--type-body-small-line-height);
+  font-weight: var(--type-body-small-weight);
+}
+
+.pc-text-label-large {
+  font-family: var(--font-sans);
+  font-size: var(--type-label-large-size);
+  line-height: var(--type-label-large-line-height);
+  font-weight: var(--type-label-large-weight);
+}
+
+.pc-text-label-medium {
+  font-family: var(--font-sans);
+  font-size: var(--type-label-medium-size);
+  line-height: var(--type-label-medium-line-height);
+  font-weight: var(--type-label-medium-weight);
+}
+
+.pc-text-label-small {
+  font-family: var(--font-sans);
+  font-size: var(--type-label-small-size);
+  line-height: var(--type-label-small-line-height);
+  font-weight: var(--type-label-small-weight);
+}

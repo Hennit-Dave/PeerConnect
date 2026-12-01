@@ -1,0 +1,20 @@
+{
+  "name": "peerconnect",
+  "version": "1.0.0",
+  "description": "PeerConnect Design System and Token Converter",
+  "type": "module",
+  "scripts": {
+    "tokens": "node convert-tokens-to-css.js",
+    "tokens:json": "node convert-tokens-to-css.js --json ./docs/design/tokens/tokens.json",
+    "build:css": "node convert-tokens-to-css.js"
+  },
+  "keywords": [
+    "peerconnect",
+    "design-tokens",
+    "css-variables",
+    "material-design-3",
+    "color-roles"
+  ],
+  "author": "PeerConnect Team",
+  "license": "UNLICENSED"
+}

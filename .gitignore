@@ -1,0 +1,19 @@
+# secrets
+.env*
+!.env.example
+
+# dependencies and build output
+node_modules/
+.next/
+.vercel/
+.turbo/
+coverage/
+*.log
+
+# local Supabase
+supabase/.branches/
+supabase/.temp/
+
+# macOS and tool leftovers
+.DS_Store
+*.bak
