@@ -1,4 +1,4 @@
-type HeroCallTileProps = {
+type CallTileProps = {
   /** Left edge of the tile inside the hero illustration's viewBox. */
   x: number;
   y: number;
@@ -15,7 +15,7 @@ const TONE_CLASSES = {
  * One video-call tile (128 x 120 units) with a flat, neck-less person: a round head,
  * a rounded torso and a hair shape that tells the two peers apart. Decorative only.
  */
-export function HeroCallTile({ x, y, tone }: HeroCallTileProps) {
+export function CallTile({ x, y, tone }: CallTileProps) {
   const classes = TONE_CLASSES[tone];
 
   return (

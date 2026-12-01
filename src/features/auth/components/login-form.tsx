@@ -60,9 +60,8 @@ export function LoginForm({ nextPath }: LoginFormProps) {
   const formError = signIn.error?.message ?? google.error?.message;
 
   return (
-    <section className="flex flex-col gap-6 rounded-card bg-surface-container-lowest p-4 shadow-card">
-      <div className="flex flex-col gap-1">
-        <p className="text-sm font-semibold text-on-surface">PeerConnect</p>
+    <section className="flex flex-col gap-6">
+      <div className="flex flex-col gap-1 text-center">
         <h1 className="text-2xl font-semibold text-on-surface">Sign in</h1>
         <p className="text-sm text-on-surface-variant">Welcome back.</p>
       </div>
@@ -108,18 +107,10 @@ export function LoginForm({ nextPath }: LoginFormProps) {
         </Button>
       </form>
 
-      <div className="flex flex-col gap-1">
-        <p className="flex flex-wrap items-center gap-x-1 text-sm text-on-surface-variant">
-          <span>New here?</span>
-          <TextLink href="/signup">Create an account</TextLink>
-        </p>
-        <TextLink href="/" weight="normal">
-          What is PeerConnect?
-        </TextLink>
-        <TextLink href="/guidelines" weight="normal">
-          Guidelines &amp; Policy
-        </TextLink>
-      </div>
+      <p className="flex flex-wrap items-center justify-center gap-x-1 text-sm text-on-surface-variant">
+        <span>New here?</span>
+        <TextLink href="/signup">Create an account</TextLink>
+      </p>
     </section>
   );
 }

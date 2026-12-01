@@ -59,8 +59,8 @@ export function SignupForm() {
 
   if (checkEmail) {
     return (
-      <section className="flex flex-col gap-4 rounded-card bg-surface-container-lowest p-4 shadow-card">
-        <h1 className="text-xl font-semibold text-on-surface">Check your email</h1>
+      <section className="flex flex-col gap-4 text-center">
+        <h1 className="text-2xl font-semibold text-on-surface">Check your email</h1>
         <p className="text-on-surface">
           We sent a confirmation link to {email.trim()}. Open it to finish creating your account,
           then sign in.
@@ -71,9 +71,8 @@ export function SignupForm() {
   }
 
   return (
-    <section className="flex flex-col gap-6 rounded-card bg-surface-container-lowest p-4 shadow-card">
-      <div className="flex flex-col gap-1">
-        <p className="text-sm font-semibold text-on-surface">PeerConnect</p>
+    <section className="flex flex-col gap-6">
+      <div className="flex flex-col gap-1 text-center">
         <h1 className="text-2xl font-semibold text-on-surface">Create account</h1>
         <p className="text-sm text-on-surface-variant">
           Use email or Google. You will confirm eligibility next.
@@ -121,17 +120,14 @@ export function SignupForm() {
         </Button>
       </form>
 
-      <div className="flex flex-col gap-1">
-        <p className="flex flex-wrap items-center gap-x-1 text-sm text-on-surface-variant">
+      <div className="flex flex-col items-center gap-1 text-center">
+        <p className="flex flex-wrap items-center justify-center gap-x-1 text-sm text-on-surface-variant">
           <span>Already have an account?</span>
           <TextLink href="/login">Sign in</TextLink>
         </p>
-        <TextLink href="/" weight="normal">
-          What is PeerConnect?
-        </TextLink>
-        <p className="flex flex-wrap items-center gap-x-1 text-sm text-on-surface-variant">
+        <p className="flex flex-wrap items-center justify-center gap-x-1 text-xs text-on-surface-variant">
           <span>By continuing you will confirm eligibility and acknowledge our</span>
-          <TextLink href="/guidelines" weight="normal">
+          <TextLink href="/guidelines" weight="normal" className="text-xs">
             Guidelines &amp; Policy
           </TextLink>
         </p>

@@ -192,7 +192,7 @@ body {
 }
 
 .landing-float-pill,
-.landing-illustration-drift {
+.illustration-drift {
   animation: landing-float var(--motion-duration-ambient) var(--motion-easing-standard) infinite;
 }
 
@@ -220,7 +220,7 @@ body {
   .landing-hero-enter,
   .landing-reveal,
   .landing-float-pill,
-  .landing-illustration-drift {
+  .illustration-drift {
     animation: none;
     opacity: 1;
     transform: none;
