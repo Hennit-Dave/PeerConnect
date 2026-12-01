@@ -8,7 +8,7 @@ export function LandingAudience() {
           administration, roster, or institutional gate.
         </p>
         <p className="text-base text-on-surface-variant">
-          Eligibility is self-attested — confirmed by you at onboarding, not verified by PeerConnect.
+          Eligibility is self-attested — confirmed by you at onboarding.
         </p>
         <p className="text-base text-on-surface">
           One account does both: seek help or offer to tutor, subject by subject.

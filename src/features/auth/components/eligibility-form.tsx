@@ -46,7 +46,7 @@ export function EligibilityForm({ userId }: EligibilityFormProps) {
         <h1 className="text-2xl font-semibold text-on-surface">Confirm eligibility</h1>
         <p className="text-sm text-on-surface-variant">
           PeerConnect is for college and university students aged 18 or older. This step records
-          your confirmation. It is self-attested — not verified by PeerConnect.
+          your confirmation. Eligibility is self-attested — confirmed by you at onboarding.
         </p>
         <p className="text-sm text-on-surface-variant">
           Read the{' '}
