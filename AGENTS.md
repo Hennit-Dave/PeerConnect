@@ -160,7 +160,7 @@ The flow is fixed: a student posts a help request → matching tutors are notifi
 
 ### Who may use the app
 
-- **N-01.** Never let a signed-in user reach any screen outside `/onboarding/*` and `/login` until `profiles.age_eligibility_confirmed = true` and `profiles.policy_accepted_at` is set. Enforce the redirect to `/onboarding/eligibility` in Next.js middleware (named `proxy` in newer Next.js versions), not in a client-side effect. Also require `age_eligibility_confirmed = true` in the write policies of `requests`, `bookings`, `messages`, `ratings`, `reports` and `blocks`. The exempt routes are listed in R-04. (PRD §1; the policy requirement is set by this file)
+- **N-01.** Never let a signed-in user reach any screen outside `/login` and the other exempt routes in R-04 until `profiles.age_eligibility_confirmed = true` and `profiles.policy_accepted_at` is set. Enforce it in Next.js middleware (named `proxy` in newer Next.js versions), not in a client-side effect: for a gated route the proxy rewrites the request to the eligibility modal (R-08), so none of that screen's content is sent. Also require `age_eligibility_confirmed = true` in the write policies of `requests`, `bookings`, `messages`, `ratings`, `reports` and `blocks`. The exempt routes are listed in R-04. (PRD §1 as amended by R-08; the policy requirement is set by this file)
 - **N-02.** Never add a `.edu` email check, a school-domain allow-list or any other identity check at any layer. (PRD §1, Assumptions)
 - **N-03.** Never describe eligibility as "verified" anywhere: UI copy, code comments, variable names or docs. Call it "confirmed by you" or "self-attested". (PRD §1, Risks)
 - **N-04.** Never let a client write `profiles.is_suspended`, `profiles.avg_rating` or `profiles.rating_count`. Restrict these with column-level privileges or a trigger. Only the developer (through the Supabase table editor) changes `is_suspended`, and only database triggers change the two rating fields. Set `policy_accepted_at` with the server's `now()`, never with a client-supplied value. (PRD §2, §11, §12)
@@ -280,9 +280,9 @@ public/                       icons and PWA manifest
 
 ### Routes (exactly these)
 
-`/signup`, `/login`, `/onboarding/eligibility`, `/profile/[userId]`, `/profile/edit`, `/requests/new`, `/requests`, `/requests/[id]`, `/availability`, `/requests/[id]/book`, `/bookings/[id]`, `/bookings/[id]/call`, `/guidelines`, `/notifications`.
+`/signup`, `/login`, `/profile/[userId]`, `/profile/edit`, `/requests/new`, `/requests`, `/requests/[id]`, `/availability`, `/requests/[id]/book`, `/bookings/[id]`, `/bookings/[id]/call`, `/guidelines`, `/notifications`.
 
-Do not add another page route. Two technical routes are allowed, and both are set by this file: `/` renders the landing page for signed-out visitors and redirects to `/requests` for signed-in users (R-07), and `/auth/callback` is the route handler that finishes OAuth and email-confirmation sign-in (B-01).
+Do not add another page route. Three technical routes are allowed, and all are set by this file: `/` renders the landing page for signed-out visitors and redirects to `/requests` for signed-in users (R-07), `/auth/callback` is the route handler that finishes OAuth and email-confirmation sign-in (B-01), and `/onboarding/eligibility` is an internal rewrite target that renders only the eligibility modal (R-08). It is never linked or redirected to, and a direct visit redirects to `/`.
 
 ### Boundaries (what must stay separate)
 
@@ -438,12 +438,19 @@ The PRD was silent or contradictory on these seven points. Dave decided each one
   - Never use Vercel Cron. Hobby runs once per day, with timing off by up to 59 minutes.
   - Before any scheduler work, ask Dave to confirm `pg_cron` and `pg_net` are enabled on the Supabase project. The Supabase docs do not state whether the free plan includes them. If Dave says they are not available, stop (U-01).
   - A paused free project stops all jobs. This is why Phase 5 wakes the project before a demo.
-- **R-04. Gate exemptions (gap in §1).** These routes skip the eligibility redirect: `/signup`, `/login`, `/onboarding/*`, `/guidelines` and `/auth/callback`. `/` is exempt while the visitor is signed out (R-07). `/guidelines` is readable without signing in. Every other route stays gated (N-01).
+- **R-04. Gate exemptions (gap in §1).** These routes skip the eligibility gate: `/signup`, `/login`, `/guidelines` and `/auth/callback`. `/` is exempt while the visitor is signed out (R-07). `/guidelines` is readable without signing in. Every other route stays gated (N-01).
 - **R-05. Suspended users (conflict between §12 and §15).** Do not create an "account suspended" notification, and remove it from the §15 trigger list. The "your account has been suspended" screen from §12 is the notice. N-05 has no exception.
 - **R-06. End of call (gap in §9).**
   - Build `complete_booking(booking_id)` as a database function. Only a participant may call it, only after `scheduled_start_utc`, and only while `status = 'confirmed'`. Calling it twice is harmless.
   - The client calls it when a participant leaves the call, then shows the rating modal. The client never writes `bookings.status` directly.
   - Known trade-off, accepted: if a participant's connection drops, the session counts as completed. Do not build a Daily webhook for this.
+
+- **R-08. Eligibility as a modal (Dave, 2026-12-01).** Amends PRD §1 and N-01. Dave chose this in chat: "the eligibility page should be attached to the create account page and not having its own page, it should be a pop up modal in whatever screen."
+  - There is no eligibility page. A signed-in user who has not confirmed eligibility sees a blocking modal on whatever gated screen they open first (after email confirmation, Google sign-in or a password reset). The sign-up form has no eligibility step.
+  - Server-blocked: the proxy rewrites the gated request to `/onboarding/eligibility`. The URL in the browser stays the one the user asked for. Only the modal over a plain backdrop is rendered, so no content or data payload of the gated screen is sent, including the RSC payload fetched on client navigation. The rewrite response keeps the session cookies the proxy refreshed.
+  - The modal cannot be dismissed (no close button, Escape and backdrop clicks do nothing). Its two checkboxes and wording are the PRD §1 ones. Confirming uses the same write and the same `now()` trigger as before (DB-09, N-04), then refreshes the same URL, which the proxy now lets through.
+  - No database change. The write-policy requirement in N-01 and every RLS policy stay as they are.
+  - A direct visit to `/onboarding/eligibility` redirects to `/`. Signed-out visitors to a gated route still go to `/login?next=`.
 
 - **R-07. Landing page and motion (Dave, 2026-12-01).**
   - `/` is the signed-out landing page. It explains what PeerConnect is, shows the four-step flow from the PRD Overview, and links to `/signup` and `/login`. It adds no new route.
