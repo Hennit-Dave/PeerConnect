@@ -1,7 +1,6 @@
-import Link from 'next/link';
-
 import { TextLink } from '@/components/ui/text-link';
 
+import { CreateAccountLink } from './create-account-link';
 import { HeroRequestCard } from './hero-request-card';
 
 const FLOAT_PILLS = ['Post a request', 'A peer claims it', 'Meet on video'] as const;
@@ -20,12 +19,7 @@ export function LandingHero() {
             help or tutors, subject by subject.
           </p>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-            <Link
-              href="/signup"
-              className="inline-flex min-h-11 items-center justify-center rounded-button bg-tertiary px-4 font-semibold text-tertiary-on duration-short ease-standard hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-[0.98]"
-            >
-              Create an account
-            </Link>
+            <CreateAccountLink />
             <TextLink href="/login" weight="normal">
               Sign in
             </TextLink>
