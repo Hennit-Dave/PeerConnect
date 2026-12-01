@@ -255,6 +255,7 @@ supabase/
     create-daily-room/
     limit-chat-rate/
     notify-report/
+    _shared/                  helpers used by more than one function (guard.ts)
   tests/                      pgTAP tests for every never-rule that lives in the database
   seed.sql                    local fake data only
 src/
