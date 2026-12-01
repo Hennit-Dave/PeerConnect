@@ -55,7 +55,7 @@ The flow is fixed: a student posts a help request → matching tutors are notifi
 
 | Phase | Name | Build only these PRD parts |
 |---|---|---|
-| 1 | Foundation | §1 auth and eligibility gate, §2 profile and subject tagging, §14 Guidelines page |
+| 1 | Foundation | §1 auth and eligibility gate, §2 profile and subject tagging, §14 Guidelines page, plus the signed-out landing page at `/` (R-07) |
 | 2 | Core Loop | §3 post request, §4 subject-match notification, §5 browse, §6 claim flow, booking creation, availability template (`/availability`) and nightly materialization job, the slot-booking screen `/requests/[id]/book` (R-01), and request cancel plus the `cancel_booking` function (R-02) |
 | 3 | Session Delivery | §8 chat, §9 video (including `create-daily-room`, wired to slot booking, and `complete_booking`), §7 booking confirmation screen with dual-timezone display and the booking cancel button, §13 reschedule |
 | 4 | Trust and Feedback | §11 ratings, §12 report/block and suspension screen, §10 no-show sweep, §15 `/notifications` screen |
@@ -145,6 +145,7 @@ The flow is fixed: a student posts a help request → matching tutors are notifi
   | Status badges (request and booking status) | Dub |
   | Chat input | Attio |
   | Chat after a match | Tinder, "Writing message after match" journey |
+  | Landing page (`/`) | `find_ui_materials` (website design systems), then `get_journey` for the sign-up flow |
 
 ### Tools
 
@@ -280,7 +281,7 @@ public/                       icons and PWA manifest
 
 `/signup`, `/login`, `/onboarding/eligibility`, `/profile/[userId]`, `/profile/edit`, `/requests/new`, `/requests`, `/requests/[id]`, `/availability`, `/requests/[id]/book`, `/bookings/[id]`, `/bookings/[id]/call`, `/guidelines`, `/notifications`.
 
-Do not add another page route. Two technical routes are allowed, and both are set by this file: `/` only redirects (to `/requests` when signed in, otherwise to `/login`), and `/auth/callback` is the route handler that finishes OAuth and email-confirmation sign-in (B-01).
+Do not add another page route. Two technical routes are allowed, and both are set by this file: `/` renders the landing page for signed-out visitors and redirects to `/requests` for signed-in users (R-07), and `/auth/callback` is the route handler that finishes OAuth and email-confirmation sign-in (B-01).
 
 ### Boundaries (what must stay separate)
 
@@ -412,11 +413,11 @@ Mark a requirement **met** only if you can point to evidence. A never-rule marke
 
 ### Not in the MVP (never build, never propose in code)
 
-Dark mode. Push, email or SMS notifications. Payments. Chat attachments, images, link previews or typing indicators. Profile photos. A moderation admin panel or automated suspension. Multiple languages. A browse-tutors-first flow. A `.edu` check. Group sessions. Automated no-show penalties. Analytics. A landing page. A staging environment. School or LMS integration.
+Dark mode. Push, email or SMS notifications. Payments. Chat attachments, images, link previews or typing indicators. Profile photos. A moderation admin panel or automated suspension. Multiple languages. A browse-tutors-first flow. A `.edu` check. Group sessions. Automated no-show penalties. Analytics. A staging environment. School or LMS integration.
 
 ### Dave's decisions that fill PRD gaps (locked 2026-12-01)
 
-The PRD was silent or contradictory on these six points. Dave decided each one. Follow them as written. Do not reopen them.
+The PRD was silent or contradictory on these seven points. Dave decided each one. Follow them as written. Do not reopen them.
 
 - **R-01. Booking lifecycle (gap in §6, §7, §9).**
   - `claim_request` creates the `bookings` row with `scheduled_start_utc` and `scheduled_end_utc` both NULL and `status = 'confirmed'`. Both columns are nullable. NULL times mean "waiting for a time". Add no new status value (L-11).
@@ -436,12 +437,23 @@ The PRD was silent or contradictory on these six points. Dave decided each one. 
   - Never use Vercel Cron. Hobby runs once per day, with timing off by up to 59 minutes.
   - Before any scheduler work, ask Dave to confirm `pg_cron` and `pg_net` are enabled on the Supabase project. The Supabase docs do not state whether the free plan includes them. If Dave says they are not available, stop (U-01).
   - A paused free project stops all jobs. This is why Phase 5 wakes the project before a demo.
-- **R-04. Gate exemptions (gap in §1).** These routes skip the eligibility redirect: `/signup`, `/login`, `/onboarding/*`, `/guidelines` and `/auth/callback`. `/guidelines` is readable without signing in. Every other route stays gated (N-01).
+- **R-04. Gate exemptions (gap in §1).** These routes skip the eligibility redirect: `/signup`, `/login`, `/onboarding/*`, `/guidelines` and `/auth/callback`. `/` is exempt while the visitor is signed out (R-07). `/guidelines` is readable without signing in. Every other route stays gated (N-01).
 - **R-05. Suspended users (conflict between §12 and §15).** Do not create an "account suspended" notification, and remove it from the §15 trigger list. The "your account has been suspended" screen from §12 is the notice. N-05 has no exception.
 - **R-06. End of call (gap in §9).**
   - Build `complete_booking(booking_id)` as a database function. Only a participant may call it, only after `scheduled_start_utc`, and only while `status = 'confirmed'`. Calling it twice is harmless.
   - The client calls it when a participant leaves the call, then shows the rating modal. The client never writes `bookings.status` directly.
   - Known trade-off, accepted: if a participant's connection drops, the session counts as completed. Do not build a Daily webhook for this.
+
+- **R-07. Landing page and motion (Dave, 2026-12-01).**
+  - `/` is the signed-out landing page. It explains what PeerConnect is, shows the four-step flow from the PRD Overview, and links to `/signup` and `/login`. It adds no new route.
+  - Signed-in users who open `/` are redirected to `/requests`.
+  - The intro block on `/login` and `/signup` moves to `/`. Those two screens keep only the form.
+  - Copy stays inside the PRD. No "verified" (N-03). No payment, rating-count or school claims.
+  - No analytics, tracking or third-party fonts (N-18). No image files unless `uploads-and-storage.md` allows them. Use inline SVG and CSS.
+  - Motion is CSS transitions and keyframes only. No new dependency (L-04).
+  - Animate `transform` and `opacity` only. No layout shift. No scroll-jacking. No autoplay loop longer than 5 seconds.
+  - Every animation honours `prefers-reduced-motion`, and the page reads fully without motion (CS-S20, DS-S06).
+  - Durations and easings come from the motion tokens in `docs/design/DESIGN.md`. If a token is missing, stop and ask (DS-01).
 
 ### Open item
 
