@@ -13,6 +13,8 @@ import { useUpdatePassword } from '../hooks/use-update-password';
 import { loginHref } from '../login-view';
 import { validateNewPassword, type NewPasswordErrors } from '../schemas';
 
+import { PasswordRequirements } from './password-requirements';
+
 type SetPasswordFormProps = {
   nextPath: string;
 };
@@ -69,7 +71,7 @@ export function SetPasswordForm({ nextPath }: SetPasswordFormProps) {
     return (
       <section className="flex flex-col gap-4 text-center">
         <h1 className="text-2xl font-semibold text-on-surface">We could not check your link</h1>
-        <p className="text-sm text-error" role="alert">
+        <p className="text-sm text-error-on-container" role="alert">
           {session.error.message}
         </p>
         <Button type="button" variant="outline" onClick={() => void session.refetch()}>
@@ -104,16 +106,20 @@ export function SetPasswordForm({ nextPath }: SetPasswordFormProps) {
       </div>
 
       <form method="post" className="flex flex-col gap-4" onSubmit={onSubmit} noValidate>
-        <PasswordInput
-          label="New password"
-          name="password"
-          autoComplete="new-password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          onBlur={trimOnBlur(setPassword)}
-          error={fieldErrors.password}
-          required
-        />
+        <div>
+          <PasswordInput
+            label="New password"
+            name="password"
+            autoComplete="new-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            onBlur={trimOnBlur(setPassword)}
+            error={fieldErrors.password}
+            aria-describedby="new-password-requirements"
+            required
+          />
+          <PasswordRequirements id="new-password-requirements" password={password} />
+        </div>
         <PasswordInput
           label="Confirm new password"
           name="confirm"
@@ -125,7 +131,7 @@ export function SetPasswordForm({ nextPath }: SetPasswordFormProps) {
           required
         />
         {update.error ? (
-          <p className="text-sm text-error" role="alert">
+          <p className="text-sm text-error-on-container" role="alert">
             {update.error.message}
           </p>
         ) : null}

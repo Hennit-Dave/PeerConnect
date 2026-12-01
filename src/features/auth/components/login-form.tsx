@@ -117,7 +117,7 @@ export function LoginForm({ nextPath, forgotHref, hasLinkError }: LoginFormProps
           Forgot password?
         </TextLink>
         {formError ? (
-          <p className="text-sm text-error" role="alert">
+          <p className="text-sm text-error-on-container" role="alert">
             {formError}
           </p>
         ) : null}

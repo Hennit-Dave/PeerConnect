@@ -42,7 +42,7 @@ export function Input({
         ) : null}
       </div>
       {error ? (
-        <span id={errorId} className="text-sm text-error" role="alert">
+        <span id={errorId} className="text-sm text-error-on-container" role="alert">
           {error}
         </span>
       ) : null}

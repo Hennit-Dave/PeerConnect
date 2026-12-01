@@ -89,7 +89,7 @@ export function ForgotPasswordForm({ nextPath }: ForgotPasswordFormProps) {
           required
         />
         {reset.error ? (
-          <p className="text-sm text-error" role="alert">
+          <p className="text-sm text-error-on-container" role="alert">
             {reset.error.message}
           </p>
         ) : null}

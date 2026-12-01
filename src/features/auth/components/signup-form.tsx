@@ -11,44 +11,40 @@ import { trimField, trimOnBlur } from '@/lib/text/trim-field';
 import { authAppOrigin } from '../app-origin';
 import { useGoogleSignIn } from '../hooks/use-google-sign-in';
 import { useSignUp } from '../hooks/use-sign-up';
-import { validateSignUpForm } from '../schemas';
+import { useSignupFormState } from '../hooks/use-signup-form-state';
+import { meetsPasswordRules } from '../password-rules';
+import { validateEmailField } from '../schemas';
 
 import { GoogleButton } from './google-button';
+import { PasswordRequirements } from './password-requirements';
 
 export function SignupForm() {
   const signUp = useSignUp();
   const google = useGoogleSignIn();
-
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [fieldErrors, setFieldErrors] = useState<{ email?: string; password?: string }>({});
+  const form = useSignupFormState();
   const [checkEmail, setCheckEmail] = useState(false);
 
-  async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
+  function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    // Read the live DOM values so password-manager autofill works on the first click.
+    // Read the live DOM values so autofill that raised no event is still seen.
     const formData = new FormData(event.currentTarget);
-    const nextEmail = trimField(String(formData.get('email') ?? email));
-    const nextPassword = trimField(String(formData.get('password') ?? password));
-    setEmail(nextEmail);
-    setPassword(nextPassword);
+    const email = trimField(String(formData.get('email') ?? form.email));
+    const password = trimField(String(formData.get('password') ?? form.password));
+    form.commitEmail(email);
+    form.setPassword(password);
 
-    const errors = validateSignUpForm({ email: nextEmail, password: nextPassword });
-    setFieldErrors(errors);
-    if (Object.keys(errors).length > 0) return;
+    // Enter inside a field must do nothing while Create account is disabled.
+    if (validateEmailField(email) || !meetsPasswordRules(password)) return;
 
-    try {
-      const emailRedirectTo = `${authAppOrigin()}/auth/callback`;
-      await signUp.mutateAsync({
-        email: nextEmail,
-        password: nextPassword,
-        emailRedirectTo,
-      });
-      setPassword('');
-      setCheckEmail(true);
-    } catch {
-      // error shown via mutation state
-    }
+    signUp.mutate(
+      { email, password, emailRedirectTo: `${authAppOrigin()}/auth/callback` },
+      {
+        onSuccess: () => {
+          form.setPassword('');
+          setCheckEmail(true);
+        },
+      },
+    );
   }
 
   async function onGoogle() {
@@ -67,8 +63,8 @@ export function SignupForm() {
       <section className="flex flex-col gap-4 text-center">
         <h1 className="text-2xl font-semibold text-on-surface">Check your email</h1>
         <p className="text-on-surface">
-          We sent a confirmation link to {email}. Open it to finish creating your account, then sign
-          in.
+          We sent a confirmation link to {form.email}. Open it to finish creating your account, then
+          sign in.
         </p>
         <TextLink href="/login">Back to sign in</TextLink>
       </section>
@@ -98,29 +94,32 @@ export function SignupForm() {
           name="email"
           type="email"
           autoComplete="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          onBlur={trimOnBlur(setEmail)}
-          error={fieldErrors.email}
+          value={form.email}
+          onChange={(e) => form.changeEmail(e.target.value)}
+          onBlur={(e) => form.commitEmail(e.target.value)}
+          error={form.emailMessage}
           required
         />
-        <PasswordInput
-          label="Password"
-          name="password"
-          autoComplete="new-password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          onBlur={trimOnBlur(setPassword)}
-          error={fieldErrors.password}
-          required
-        />
+        <div>
+          <PasswordInput
+            label="Password"
+            name="password"
+            autoComplete="new-password"
+            value={form.password}
+            onChange={(e) => form.setPassword(e.target.value)}
+            onBlur={trimOnBlur(form.setPassword)}
+            aria-describedby="password-requirements"
+            required
+          />
+          <PasswordRequirements id="password-requirements" password={form.password} />
+        </div>
         {formError ? (
-          <p className="text-sm text-error" role="alert">
+          <p className="text-sm text-error-on-container" role="alert">
             {formError}
           </p>
         ) : null}
-        <Button type="submit" isPending={isPending}>
-          Sign up
+        <Button type="submit" isPending={isPending} disabled={!form.canSubmit}>
+          Create account
         </Button>
       </form>
 

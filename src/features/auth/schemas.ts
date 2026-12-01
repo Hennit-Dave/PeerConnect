@@ -19,6 +19,21 @@ export function validateEmailField(email: string): string | undefined {
   return undefined;
 }
 
+/**
+ * The message shown under the sign-up email field. It appears from the first character,
+ * hides once text follows the `@` (a domain is being typed), and comes back on blur or
+ * submit (`isCommitted`) if the address is still not complete.
+ */
+export function liveEmailMessage(rawEmail: string, isCommitted: boolean): string | undefined {
+  const email = trimField(rawEmail);
+  const message = validateEmailField(email);
+  if (!message) return undefined;
+  if (!email) return isCommitted ? message : undefined;
+  const at = email.indexOf('@');
+  const hasDomainText = at >= 0 && email.length > at + 1;
+  return hasDomainText && !isCommitted ? undefined : message;
+}
+
 /** Sign-in only needs something to send. Older passwords must still reach Supabase. */
 export function validateSignInForm(input: AuthFormInput): AuthFormErrors {
   const errors: AuthFormErrors = {};

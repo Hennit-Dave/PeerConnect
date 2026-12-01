@@ -23,7 +23,7 @@ export function Textarea({ label, error, id, className = '', ...rest }: Textarea
         {...rest}
       />
       {error ? (
-        <span id={errorId} className="text-sm text-error" role="alert">
+        <span id={errorId} className="text-sm text-error-on-container" role="alert">
           {error}
         </span>
       ) : null}
