@@ -21,8 +21,8 @@ type SetPasswordFormProps = {
 
 /**
  * Set-new-password view. The reset link has already created a session through
- * /auth/callback. Where the user goes next is left to the proxy: unconfirmed eligibility
- * still sends them to /onboarding/eligibility (N-01).
+ * /auth/callback. Where the user goes next is left to the proxy: with eligibility not yet
+ * confirmed, the proxy rewrites the next screen to the eligibility modal (N-01, R-08).
  */
 export function SetPasswordForm({ nextPath }: SetPasswordFormProps) {
   const router = useRouter();

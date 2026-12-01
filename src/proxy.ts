@@ -3,13 +3,11 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { getSafeRedirectPath } from '@/lib/auth/safe-redirect';
 import { updateSession } from '@/lib/supabase/proxy';
 
-const GATE_EXEMPT_PREFIXES = [
-  '/signup',
-  '/login',
-  '/onboarding',
-  '/guidelines',
-  '/auth/callback',
-];
+/** R-04: these routes skip the eligibility gate. `/` is handled separately (R-07). */
+const GATE_EXEMPT_PREFIXES = ['/signup', '/login', '/guidelines', '/auth/callback'];
+
+/** Internal rewrite target that renders only the eligibility modal (R-08). Never linked. */
+const ELIGIBILITY_PATH = '/onboarding/eligibility';
 
 function isGateExempt(pathname: string): boolean {
   return GATE_EXEMPT_PREFIXES.some(
@@ -17,15 +15,34 @@ function isGateExempt(pathname: string): boolean {
   );
 }
 
+/**
+ * A response built from scratch has none of the cookies `updateSession` set while refreshing
+ * the session. Copy them across, or a redirect or rewrite can silently sign the user out.
+ */
+function withSessionCookies(response: NextResponse, session: NextResponse): NextResponse {
+  session.cookies.getAll().forEach((cookie) => response.cookies.set(cookie));
+  return response;
+}
+
 export async function proxy(request: NextRequest) {
-  const { supabase, user, supabaseResponse } = await updateSession(request);
   const { pathname } = request.nextUrl;
+
+  // R-08: there is no eligibility page. A direct visit goes home, for every user state.
+  // Rewritten requests do not re-enter the proxy, so this cannot loop.
+  if (pathname === ELIGIBILITY_PATH) {
+    const url = request.nextUrl.clone();
+    url.pathname = '/';
+    url.search = '';
+    return NextResponse.redirect(url);
+  }
+
+  const { supabase, user, supabaseResponse } = await updateSession(request);
 
   // PKCE email/OAuth codes must hit the route handler (B-01), never a gate page.
   if (pathname !== '/auth/callback' && request.nextUrl.searchParams.has('code')) {
     const url = request.nextUrl.clone();
     url.pathname = '/auth/callback';
-    return NextResponse.redirect(url);
+    return withSessionCookies(NextResponse.redirect(url), supabaseResponse);
   }
 
   if (!user) {
@@ -34,7 +51,7 @@ export async function proxy(request: NextRequest) {
       const url = request.nextUrl.clone();
       url.pathname = '/login';
       url.searchParams.set('next', getSafeRedirectPath(pathname));
-      return NextResponse.redirect(url);
+      return withSessionCookies(NextResponse.redirect(url), supabaseResponse);
     }
     return supabaseResponse;
   }
@@ -43,23 +60,25 @@ export async function proxy(request: NextRequest) {
   if (error) {
     const url = request.nextUrl.clone();
     url.pathname = '/login';
-    return NextResponse.redirect(url);
+    return withSessionCookies(NextResponse.redirect(url), supabaseResponse);
   }
 
   const row = Array.isArray(eligibility) ? eligibility[0] : eligibility;
   const isEligible = Boolean(row?.age_eligibility_confirmed && row?.policy_accepted_at);
 
+  // N-01, R-08: the server is the boundary. A gated route is rewritten to the modal page, so
+  // none of the real screen's content (HTML or RSC payload) is sent. The URL stays as asked.
   if (!isEligible && !isGateExempt(pathname)) {
     const url = request.nextUrl.clone();
-    url.pathname = '/onboarding/eligibility';
-    return NextResponse.redirect(url);
+    url.pathname = ELIGIBILITY_PATH;
+    return withSessionCookies(NextResponse.rewrite(url, { request }), supabaseResponse);
   }
 
   // Answered QUESTIONS (2026-12-01): signed-in `/` → own profile until Phase 2.
   if (pathname === '/') {
     const url = request.nextUrl.clone();
     url.pathname = `/profile/${user.id}`;
-    return NextResponse.redirect(url);
+    return withSessionCookies(NextResponse.redirect(url), supabaseResponse);
   }
 
   return supabaseResponse;

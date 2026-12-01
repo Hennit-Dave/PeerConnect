@@ -4,6 +4,10 @@ import { createClient } from '@/lib/supabase/server';
 
 import { EligibilityForm } from './eligibility-form';
 
+/**
+ * Target of the proxy rewrite (R-08). It renders only the eligibility step, never the screen
+ * the user asked for. The proxy is the gate (N-01); these checks only keep a stray render safe.
+ */
 export async function EligibilityScreen() {
   const supabase = await createClient();
   const {
@@ -27,7 +31,7 @@ export async function EligibilityScreen() {
 
   const row = Array.isArray(eligibility) ? eligibility[0] : eligibility;
   if (row?.age_eligibility_confirmed && row.policy_accepted_at) {
-    redirect(`/profile/${user.id}`);
+    redirect('/');
   }
 
   return <EligibilityForm userId={user.id} />;
