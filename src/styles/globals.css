@@ -50,6 +50,7 @@
   --color-on-background: var(--color-on-background);
   --color-outline: var(--color-outline);
   --color-outline-variant: var(--color-outline-variant);
+  --color-scrim: var(--color-scrim);
   --color-inverse-surface: var(--color-inverse-surface);
   --color-inverse-on-surface: var(--color-inverse-on-surface);
 
@@ -144,6 +145,21 @@ body {
   }
 }
 
+/* Blocking dialog (R-08): fades in with opacity only, timing from the motion tokens. */
+@keyframes modal-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.modal-fade-in[open],
+.modal-fade-in[open]::backdrop {
+  animation: modal-fade var(--motion-duration-medium) var(--motion-easing-decelerate) both;
+}
+
 @keyframes landing-float {
   0%,
   100% {
@@ -217,6 +233,11 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .modal-fade-in[open],
+  .modal-fade-in[open]::backdrop {
+    animation: none;
+  }
+
   .landing-hero-enter,
   .landing-reveal,
   .landing-float-pill,
