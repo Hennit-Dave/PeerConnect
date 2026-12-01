@@ -146,6 +146,7 @@ The flow is fixed: a student posts a help request → matching tutors are notifi
   | Chat input | Attio |
   | Chat after a match | Tinder, "Writing message after match" journey |
   | Landing page (`/`) | `find_ui_materials` (website design systems), then `get_journey` for the sign-up flow |
+  | `/login`, `/signup`, forgot and reset password views | Mobbin web screens in Dave's collection "PeerConnect – login, sign-up, reset password" (split layout with illustration, centred card, Google-first stack, reset flow); uxkin `get_journey` for the reset sequence |
 
 ### Tools
 
