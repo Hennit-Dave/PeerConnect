@@ -12,6 +12,8 @@ import { useGoogleSignIn } from '../hooks/use-google-sign-in';
 import { useSignIn } from '../hooks/use-sign-in';
 import { validateAuthForm } from '../schemas';
 
+import { GoogleButton } from './google-button';
+
 type LoginFormProps = {
   nextPath: string;
 };
@@ -66,9 +68,7 @@ export function LoginForm({ nextPath }: LoginFormProps) {
         <p className="text-sm text-on-surface-variant">Welcome back.</p>
       </div>
 
-      <Button type="button" variant="outline" isPending={isPending} onClick={() => void onGoogle()}>
-        Continue with Google
-      </Button>
+      <GoogleButton isPending={isPending} onClick={() => void onGoogle()} />
 
       <div className="flex items-center gap-3" role="separator" aria-orientation="horizontal">
         <div className="h-px flex-1 bg-outline-variant" />

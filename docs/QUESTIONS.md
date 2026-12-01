@@ -30,6 +30,18 @@ Meanwhile: Designing grants and policies around A
 
 **Answer:** A. `get_own_eligibility()` follows DB-12 (fixed `search_path`, execute revoked from public and anon, granted to authenticated). Reads only `auth.uid()`'s own row. Covered by a pgTAP test.
 
+### Google "G" icon vs UP-06
+
+```
+Blocked on: Google G icon vs UP-06 (no third-party or hand-drawn brand artwork)
+I read: UP-06, UP-07, DS-16, PRD §1 (Google OAuth)
+Options: A) Inline Google's official artwork as one component B) Text-only Google button C) Draw a stand-in
+Recommend: A — Google's brand rules require its own artwork and forbid redrawing or recolouring it
+Meanwhile: Google button stays text-only until the artwork arrives
+```
+
+**Resolved:** Dave approved option A. The official Google artwork is inlined as one component, `src/components/ui/google-mark.tsx` (2026-12-01). The exception covers that file only. Its paths and colours stay outside the design tokens and are never edited.
+
 ---
 
 ## Open
