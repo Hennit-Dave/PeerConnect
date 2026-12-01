@@ -1,7 +1,6 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -11,6 +10,7 @@ import { trimField, trimOnBlur } from '@/lib/text/trim-field';
 
 import { authAppOrigin } from '../app-origin';
 import { useGoogleSignIn } from '../hooks/use-google-sign-in';
+import { useLoginFormState } from '../hooks/use-login-form-state';
 import { useSignIn } from '../hooks/use-sign-in';
 import { validateSignInForm } from '../schemas';
 
@@ -28,32 +28,30 @@ export function LoginForm({ nextPath, forgotHref, hasLinkError }: LoginFormProps
 
   const signIn = useSignIn();
   const google = useGoogleSignIn();
+  const form = useLoginFormState();
 
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [fieldErrors, setFieldErrors] = useState<{ email?: string; password?: string }>({});
-
-  async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
+  function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    // Read the live DOM values so password-manager autofill works on the first click.
+    // Read the live DOM values so autofill that raised no event is still seen.
     const formData = new FormData(event.currentTarget);
-    const nextEmail = trimField(String(formData.get('email') ?? email));
-    const nextPassword = trimField(String(formData.get('password') ?? password));
-    setEmail(nextEmail);
-    setPassword(nextPassword);
+    const email = trimField(String(formData.get('email') ?? form.email));
+    const password = trimField(String(formData.get('password') ?? form.password));
+    form.commitEmail(email);
+    form.setPassword(password);
 
-    const errors = validateSignInForm({ email: nextEmail, password: nextPassword });
-    setFieldErrors(errors);
-    if (Object.keys(errors).length > 0) return;
+    // Enter inside a field must do nothing while Sign in is disabled.
+    if (Object.keys(validateSignInForm({ email, password })).length > 0) return;
 
-    try {
-      await signIn.mutateAsync({ email: nextEmail, password: nextPassword });
-      setPassword('');
-      router.replace(nextPath);
-      router.refresh();
-    } catch {
-      // error shown via mutation state
-    }
+    signIn.mutate(
+      { email, password },
+      {
+        onSuccess: () => {
+          form.setPassword('');
+          router.replace(nextPath);
+          router.refresh();
+        },
+      },
+    );
   }
 
   async function onGoogle() {
@@ -97,20 +95,19 @@ export function LoginForm({ nextPath, forgotHref, hasLinkError }: LoginFormProps
           name="email"
           type="email"
           autoComplete="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          onBlur={trimOnBlur(setEmail)}
-          error={fieldErrors.email}
+          value={form.email}
+          onChange={(e) => form.changeEmail(e.target.value)}
+          onBlur={(e) => form.commitEmail(e.target.value)}
+          error={form.emailMessage}
           required
         />
         <PasswordInput
           label="Password"
           name="password"
           autoComplete="current-password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          onBlur={trimOnBlur(setPassword)}
-          error={fieldErrors.password}
+          value={form.password}
+          onChange={(e) => form.setPassword(e.target.value)}
+          onBlur={trimOnBlur(form.setPassword)}
           required
         />
         <TextLink href={forgotHref} weight="normal" className="self-end text-sm">
@@ -121,7 +118,7 @@ export function LoginForm({ nextPath, forgotHref, hasLinkError }: LoginFormProps
             {formError}
           </p>
         ) : null}
-        <Button type="submit" isPending={isPending}>
+        <Button type="submit" isPending={isPending} disabled={!form.canSubmit}>
           Sign in
         </Button>
       </form>
