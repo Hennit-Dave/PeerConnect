@@ -16,8 +16,9 @@ Paste each item under the section named. They match AGENTS.md rules R-01 to R-06
 - Either participant can cancel a booking through `cancel_booking(booking_id)` while it is `confirmed` and either before `scheduled_start_utc` or unscheduled. This sets `status = 'cancelled'`, frees the slot, notifies the other participant (`type = 'booking_cancelled'`) and makes chat read-only. The request stays `claimed`; the requester reposts.
 - A requester can cancel their own `open` request (`status = 'cancelled'`). A `claimed` request is cancelled only through its booking.
 
-**§1 Signup, Auth, and Eligibility Gate** (R-04)
-- Routes exempt from the eligibility redirect: `/signup`, `/login`, `/onboarding/*`, `/guidelines`, `/auth/callback`. `/guidelines` is readable signed out.
+**§1 Signup, Auth, and Eligibility Gate** (R-04, R-08)
+- Routes exempt from the eligibility gate: `/signup`, `/login`, `/guidelines`, `/auth/callback`. `/guidelines` is readable signed out.
+- Replace the `/onboarding/eligibility` page and redirect with a blocking eligibility modal (R-08). A signed-in user who has not confirmed eligibility sees the modal, with the same two required checkboxes, on whatever gated screen they open first. The server blocks the screen behind it: nothing of that screen is sent until both are confirmed. Submitting still writes `profiles.age_eligibility_confirmed = true` and `profiles.policy_accepted_at = now()`.
 
 **Technical Requirements — Backend** (R-03)
 - Scheduled Edge Functions run from Supabase `pg_cron` with `pg_net`. Vercel Cron is not used (Hobby allows once per day only).
