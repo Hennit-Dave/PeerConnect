@@ -32,17 +32,17 @@ export function LandingHero() {
           </div>
         </div>
 
-        <div className="relative flex flex-col items-center gap-4 md:items-end">
-          <ul className="pointer-events-none absolute inset-0 hidden md:block" aria-hidden="true">
+        <div className="relative flex w-full max-w-md flex-col items-center gap-4 md:items-stretch">
+          <ul className="pointer-events-none relative hidden h-16 w-full md:block" aria-hidden="true">
             {FLOAT_PILLS.map((label, index) => (
               <li
                 key={label}
-                className={`landing-float-pill absolute rounded-full border border-outline-variant bg-surface-container-lowest px-3 py-2 text-xs font-semibold text-on-surface shadow-card motion-reduce:animate-none ${
+                className={`landing-float-pill absolute w-fit rounded-full border border-outline-variant bg-surface-container-lowest px-3 py-2 text-xs font-semibold text-on-surface shadow-card motion-reduce:animate-none ${
                   index === 0
                     ? 'left-0 top-0'
                     : index === 1
-                      ? 'right-0 top-8'
-                      : 'bottom-4 left-4'
+                      ? 'right-0 top-0'
+                      : 'inset-x-0 top-8 mx-auto'
                 }`}
               >
                 {label}
