@@ -16,9 +16,12 @@ import { GoogleButton } from './google-button';
 
 type LoginFormProps = {
   nextPath: string;
+  forgotHref: string;
+  /** The sign-in or reset link came back from /auth/callback with an error. */
+  hasLinkError: boolean;
 };
 
-export function LoginForm({ nextPath }: LoginFormProps) {
+export function LoginForm({ nextPath, forgotHref, hasLinkError }: LoginFormProps) {
   const router = useRouter();
 
   const signIn = useSignIn();
@@ -77,6 +80,15 @@ export function LoginForm({ nextPath }: LoginFormProps) {
       </div>
 
       <form className="flex flex-col gap-4" onSubmit={onSubmit} noValidate>
+        {hasLinkError ? (
+          <p
+            className="rounded-button bg-error-container px-3 py-2 text-sm text-error-on-container"
+            role="alert"
+          >
+            That link has expired or was already used. Sign in below, or use Forgot password to get
+            a new link.
+          </p>
+        ) : null}
         <Input
           label="Email"
           name="email"
@@ -97,6 +109,9 @@ export function LoginForm({ nextPath }: LoginFormProps) {
           error={fieldErrors.password}
           required
         />
+        <TextLink href={forgotHref} weight="normal" className="self-end text-sm">
+          Forgot password?
+        </TextLink>
         {formError ? (
           <p className="text-sm text-error" role="alert">
             {formError}

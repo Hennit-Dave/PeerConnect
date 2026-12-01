@@ -1,0 +1,134 @@
+'use client';
+
+import { useRouter } from 'next/navigation';
+import { useState } from 'react';
+
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { TextLink } from '@/components/ui/text-link';
+
+import { useHasSession } from '../hooks/use-has-session';
+import { useUpdatePassword } from '../hooks/use-update-password';
+import { loginHref } from '../login-view';
+import { validateNewPassword, type NewPasswordErrors } from '../schemas';
+
+type SetPasswordFormProps = {
+  nextPath: string;
+};
+
+/**
+ * Set-new-password view. The reset link has already created a session through
+ * /auth/callback. Where the user goes next is left to the proxy: unconfirmed eligibility
+ * still sends them to /onboarding/eligibility (N-01).
+ */
+export function SetPasswordForm({ nextPath }: SetPasswordFormProps) {
+  const router = useRouter();
+  const session = useHasSession();
+  const update = useUpdatePassword();
+
+  const [password, setPassword] = useState('');
+  const [confirm, setConfirm] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<NewPasswordErrors>({});
+
+  function onSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    const nextPassword = String(formData.get('password') ?? password);
+    const nextConfirm = String(formData.get('confirm') ?? confirm);
+    setPassword(nextPassword);
+    setConfirm(nextConfirm);
+
+    const errors = validateNewPassword({ password: nextPassword, confirm: nextConfirm });
+    setFieldErrors(errors);
+    if (Object.keys(errors).length > 0) return;
+
+    update.mutate(
+      { password: nextPassword },
+      {
+        onSuccess: () => {
+          router.replace(nextPath);
+          router.refresh();
+        },
+      },
+    );
+  }
+
+  if (session.isPending) {
+    return (
+      <p role="status" className="text-center text-sm text-on-surface-variant">
+        Checking your reset link…
+      </p>
+    );
+  }
+
+  if (session.isError) {
+    return (
+      <section className="flex flex-col gap-4 text-center">
+        <h1 className="text-2xl font-semibold text-on-surface">We could not check your link</h1>
+        <p className="text-sm text-error" role="alert">
+          {session.error.message}
+        </p>
+        <Button type="button" variant="outline" onClick={() => void session.refetch()}>
+          Try again
+        </Button>
+      </section>
+    );
+  }
+
+  if (!session.data) {
+    return (
+      <section className="flex flex-col gap-4 text-center">
+        <h1 className="text-2xl font-semibold text-on-surface">This reset link has expired</h1>
+        <p className="text-sm text-on-surface-variant">
+          Reset links work once and expire after a while. Request a new one to continue.
+        </p>
+        <TextLink href={loginHref('forgot', nextPath)} className="self-center">
+          Request a new link
+        </TextLink>
+        <TextLink href={loginHref('sign-in', nextPath)} weight="normal" className="self-center">
+          Back to log in
+        </TextLink>
+      </section>
+    );
+  }
+
+  return (
+    <section className="flex flex-col gap-6">
+      <div className="flex flex-col gap-1 text-center">
+        <h1 className="text-2xl font-semibold text-on-surface">Set a new password</h1>
+        <p className="text-sm text-on-surface-variant">Choose a new password for your account.</p>
+      </div>
+
+      <form className="flex flex-col gap-4" onSubmit={onSubmit} noValidate>
+        <Input
+          label="New password"
+          name="password"
+          type="password"
+          autoComplete="new-password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          error={fieldErrors.password}
+          required
+        />
+        <Input
+          label="Confirm new password"
+          name="confirm"
+          type="password"
+          autoComplete="new-password"
+          value={confirm}
+          onChange={(e) => setConfirm(e.target.value)}
+          error={fieldErrors.confirm}
+          required
+        />
+        {update.error ? (
+          <p className="text-sm text-error" role="alert">
+            {update.error.message}
+          </p>
+        ) : null}
+        <Button type="submit" isPending={update.isPending}>
+          Save new password
+        </Button>
+      </form>
+    </section>
+  );
+}

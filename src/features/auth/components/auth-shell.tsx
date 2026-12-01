@@ -37,7 +37,7 @@ export function AuthShell({ illustration, children }: AuthShellProps) {
       </div>
       <div className="hidden flex-col items-center justify-center gap-6 bg-surface-container p-12 lg:flex">
         <AuthIllustration variant={illustration} className="w-full max-w-md" />
-        <p className="text-center text-sm text-on-surface-variant">
+        <p className="text-center text-sm text-on-surface">
           Post a request. A peer claims it. Meet on video.
         </p>
       </div>

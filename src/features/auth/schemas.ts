@@ -8,21 +8,48 @@ export type AuthFormErrors = {
   password?: string;
 };
 
+export function validateEmailField(email: string): string | undefined {
+  const trimmed = email.trim();
+  if (!trimmed) return 'Enter your email.';
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) return 'Enter a valid email address.';
+  return undefined;
+}
+
+export function validatePasswordField(password: string): string | undefined {
+  if (!password) return 'Enter a password.';
+  if (password.length < 8) return 'Use at least 8 characters.';
+  return undefined;
+}
+
 export function validateAuthForm(input: AuthFormInput): AuthFormErrors {
   const errors: AuthFormErrors = {};
-  const email = input.email.trim();
-  if (!email) {
-    errors.email = 'Enter your email.';
-  } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    errors.email = 'Enter a valid email address.';
-  }
+  const email = validateEmailField(input.email);
+  if (email) errors.email = email;
+  const password = validatePasswordField(input.password);
+  if (password) errors.password = password;
+  return errors;
+}
 
-  if (!input.password) {
-    errors.password = 'Enter a password.';
-  } else if (input.password.length < 8) {
-    errors.password = 'Use at least 8 characters.';
-  }
+export type NewPasswordInput = {
+  password: string;
+  confirm: string;
+};
 
+export type NewPasswordErrors = {
+  password?: string;
+  confirm?: string;
+};
+
+/** Same password rule as sign-up, plus a matching confirmation. */
+export function validateNewPassword(input: NewPasswordInput): NewPasswordErrors {
+  const errors: NewPasswordErrors = {};
+  const password = validatePasswordField(input.password);
+  if (password) errors.password = password;
+  if (!input.confirm) {
+    errors.confirm = 'Confirm your new password.';
+  } else if (input.confirm !== input.password) {
+    errors.confirm = 'Passwords do not match.';
+  }
   return errors;
 }
 

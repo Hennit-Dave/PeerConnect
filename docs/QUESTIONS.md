@@ -42,6 +42,22 @@ Meanwhile: Google button stays text-only until the artwork arrives
 
 **Resolved:** Dave approved option A. The official Google artwork is inlined as one component, `src/components/ui/google-mark.tsx` (2026-12-01). The exception covers that file only. Its paths and colours stay outside the design tokens and are never edited.
 
+### Password reset (not in PRD §1)
+
+```
+Blocked on: PRD §1 lists email/password and Google sign-in but says nothing about resetting a password
+I read: PRD §1, R-04, N-19, N-01, SEC-04
+Options: A) Build reset as views inside /login using Supabase Auth's own reset email B) Leave reset out
+Recommend: A — no new route, table, column or dependency; the reset email is Supabase Auth's own (N-19)
+Meanwhile: Sign-in and sign-up unchanged
+```
+
+**Resolved:** Dave asked for it in chat (2026-12-01) and chose A. Views live in `/login` (`?view=forgot`, `?view=set-password`); the reset link returns through `/auth/callback`. The proxy is unchanged: `/login` is exempt (R-04) and a user with unconfirmed eligibility still goes to `/onboarding/eligibility` (N-01).
+
+**For Dave, hosted project only (never applied by the agent, N-23):**
+- Add `https://<production-host>/auth/callback` to the Auth redirect URLs. The reset email redirects there.
+- Local `supabase/config.jsonc` has `minimum_password_length` 6, while the app validators require 8. Set the hosted value to 8 so the server enforces the same rule.
+
 ---
 
 ## Open
@@ -64,4 +80,14 @@ I read: DS-S02; DESIGN.md; UP-07
 Options: A) Pick Lucide (MIT, tree-shakeable) B) Pick Heroicons C) Inline SVG only until Dave names a set
 Recommend: C for Phase 1 — no new runtime dependency without approval (L-04); initials avatars need no icons
 Meanwhile: No icon package installed; text labels and initials only
+```
+
+### Input component puts the error text inside its label
+
+```
+Blocked on: Nothing blocking. src/components/ui/input.tsx renders the error span inside the <label>, so a field with an error is announced as "<label><error>"
+I read: C-11, DS-10, DS-14
+Options: A) Move the error span outside the label and keep aria-describedby B) Leave as is
+Recommend: A — a cleaner accessible name; small change to a shared component used by every form
+Meanwhile: Left unchanged; out of scope for the login/signup pass
 ```
