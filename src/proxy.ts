@@ -21,7 +21,7 @@ export async function proxy(request: NextRequest) {
   const { supabase, user, supabaseResponse } = await updateSession(request);
   const { pathname } = request.nextUrl;
 
-  // PKCE email/OAuth codes must hit the route handler (B-01), never /login via the `/` gate.
+  // PKCE email/OAuth codes must hit the route handler (B-01), never a gate page.
   if (pathname !== '/auth/callback' && request.nextUrl.searchParams.has('code')) {
     const url = request.nextUrl.clone();
     url.pathname = '/auth/callback';
@@ -29,24 +29,14 @@ export async function proxy(request: NextRequest) {
   }
 
   if (!user) {
-    if (pathname === '/' || (!isGateExempt(pathname) && pathname !== '/')) {
-      if (pathname === '/') {
-        const url = request.nextUrl.clone();
-        url.pathname = '/login';
-        return NextResponse.redirect(url);
-      }
-      if (!isGateExempt(pathname)) {
-        const url = request.nextUrl.clone();
-        url.pathname = '/login';
-        url.searchParams.set('next', getSafeRedirectPath(pathname));
-        return NextResponse.redirect(url);
-      }
+    // Signed-out `/` serves the landing page (R-07 / R-04). Other gated paths go to login.
+    if (pathname !== '/' && !isGateExempt(pathname)) {
+      const url = request.nextUrl.clone();
+      url.pathname = '/login';
+      url.searchParams.set('next', getSafeRedirectPath(pathname));
+      return NextResponse.redirect(url);
     }
     return supabaseResponse;
-  }
-
-  if (isGateExempt(pathname) && pathname !== '/guidelines') {
-    // Signed-in users may still visit guidelines; other exempt auth pages are fine too.
   }
 
   const { data: eligibility, error } = await supabase.rpc('get_own_eligibility');
@@ -65,6 +55,7 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
+  // Answered QUESTIONS (2026-12-01): signed-in `/` → own profile until Phase 2.
   if (pathname === '/') {
     const url = request.nextUrl.clone();
     url.pathname = `/profile/${user.id}`;
