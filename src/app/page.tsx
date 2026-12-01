@@ -1,16 +1,11 @@
-import { redirect } from 'next/navigation';
-
-import { createClient } from '@/lib/supabase/server';
-
-export default async function HomePage() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    redirect('/login');
-  }
-
-  redirect(`/profile/${user.id}`);
+/**
+ * `/` redirects are enforced in `src/proxy.ts` (signed-out → /login,
+ * signed-in eligible → /profile/[userId]). This page is a fallback only.
+ */
+export default function HomePage() {
+  return (
+    <main className="p-4">
+      <p className="text-on-surface-variant">Redirecting…</p>
+    </main>
+  );
 }

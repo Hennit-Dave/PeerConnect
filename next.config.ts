@@ -37,6 +37,8 @@ const contentSecurityPolicy = [
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  // Keep PeerConnect AGENTS.md as the single rules entry (GIT-07). Do not let Next append.
+  agentRules: false,
   turbopack: {
     rules: {
       '*.css': {
