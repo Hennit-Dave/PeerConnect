@@ -1,6 +1,4 @@
-import { TextLink } from '@/components/ui/text-link';
-
-import { CreateAccountLink } from './create-account-link';
+import { LandingActions } from './landing-actions';
 
 export function LandingCta() {
   return (
@@ -13,12 +11,7 @@ export function LandingCta() {
           Create an account, confirm eligibility, and start with a subject you need — or one you can
           tutor.
         </p>
-        <div className="flex flex-col items-center gap-3 sm:flex-row">
-          <CreateAccountLink />
-          <TextLink href="/login" weight="normal">
-            Sign in
-          </TextLink>
-        </div>
+        <LandingActions />
       </div>
     </section>
   );

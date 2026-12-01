@@ -1,8 +1,6 @@
-import { TextLink } from '@/components/ui/text-link';
-
-import { CreateAccountLink } from './create-account-link';
 import { HeroIllustration } from './hero-illustration';
 import { HeroRequestCard } from './hero-request-card';
+import { LandingActions } from './landing-actions';
 
 const FLOAT_PILLS = ['Post a request', 'A peer claims it', 'Meet on video'] as const;
 
@@ -19,12 +17,7 @@ export function LandingHero() {
             Post what you need, match with a peer, chat, and meet on video — one account that seeks
             help or tutors, subject by subject.
           </p>
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-            <CreateAccountLink />
-            <TextLink href="/login" weight="normal">
-              Sign in
-            </TextLink>
-          </div>
+          <LandingActions />
         </div>
 
         <div className="relative mx-auto w-full max-w-lg md:mb-56">
