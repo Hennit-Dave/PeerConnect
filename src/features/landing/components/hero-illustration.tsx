@@ -1,50 +1,75 @@
+import { HeroCallTile } from './hero-call-tile';
+
 /**
- * Original flat scene: two peers, a video window, a chat bubble, a claimed check.
- * Those facts are also in the landing copy. Decorative only.
+ * Original flat scene: two peers on a video call (two tiles and a control bar), a chat
+ * bubble with typing dots, and a claimed check. Those facts are also in the landing
+ * copy. Decorative only.
+ *
+ * The call window sits in front of a backing shape. The bottom 56 units of that shape
+ * are left empty on purpose: the hero request card overlaps only that edge, never the
+ * people or the call tiles.
  */
 export function HeroIllustration() {
   return (
     <svg
-      viewBox="0 0 360 220"
+      viewBox="0 0 360 268"
       className="mx-auto w-full max-w-sm md:max-w-md"
       aria-hidden="true"
       focusable="false"
     >
-      <rect x="78" y="28" width="204" height="164" rx="24" className="fill-surface-container-low" />
+      <rect x="8" y="44" width="344" height="224" rx="32" className="fill-surface-container" />
       <rect
-        x="102"
-        y="48"
-        width="156"
-        height="120"
-        rx="16"
+        x="24"
+        y="24"
+        width="312"
+        height="188"
+        rx="20"
         className="fill-surface-container-lowest stroke-outline-variant"
-        strokeWidth="3"
+        strokeWidth="2"
       />
-      <circle cx="46" cy="110" r="22" className="fill-primary" />
-      <rect x="24" y="138" width="44" height="36" rx="16" className="fill-primary-container" />
-      <circle cx="314" cy="110" r="22" className="fill-primary" />
-      <rect x="292" y="138" width="44" height="36" rx="16" className="fill-primary-container" />
+
+      <path d="M168 88h24" className="stroke-outline-variant" strokeWidth="3" fill="none" />
+      <circle cx="180" cy="88" r="4" className="fill-primary" />
+      <HeroCallTile x={40} y={40} tone="indigo" />
+      <HeroCallTile x={192} y={40} tone="coral" />
+
+      <rect x="132" y="172" width="96" height="28" rx="14" className="fill-surface-container" />
+      <circle cx="156" cy="186" r="8" className="fill-surface-container-highest" />
+      <circle cx="180" cy="186" r="8" className="fill-surface-container-highest" />
+      <circle cx="204" cy="186" r="8" className="fill-error" />
+
+      <rect x="8" y="10" width="48" height="28" rx="14" className="fill-tertiary" />
       <path
-        d="M68 112H102M258 112H292"
-        className="stroke-outline-variant"
-        strokeWidth="3"
-        fill="none"
-      />
-      <g className="landing-illustration-drift motion-reduce:animate-none">
-        <rect x="122" y="68" width="92" height="36" rx="16" className="fill-surface-container" />
-        <circle cx="152" cy="86" r="4" className="fill-primary" />
-        <circle cx="168" cy="86" r="4" className="fill-primary" />
-        <circle cx="184" cy="86" r="4" className="fill-primary" />
-      </g>
-      <rect x="198" y="124" width="40" height="24" rx="12" className="fill-tertiary" />
-      <path
-        d="M210 136l5 5 10-10"
+        d="M22 24l5 5 10-10"
         className="stroke-tertiary-on"
         strokeWidth="3"
         fill="none"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
+
+      <g className="landing-illustration-drift motion-reduce:animate-none">
+        <rect
+          x="256"
+          y="6"
+          width="88"
+          height="34"
+          rx="17"
+          className="fill-surface-container-lowest stroke-outline-variant"
+          strokeWidth="2"
+        />
+        <path d="M265 37l-3 13 19-13z" className="fill-surface-container-lowest" />
+        <path
+          d="M265 39l-3 11 19-11"
+          className="stroke-outline-variant"
+          strokeWidth="2"
+          strokeLinejoin="round"
+          fill="none"
+        />
+        <circle cx="284" cy="23" r="4" className="fill-primary" />
+        <circle cx="300" cy="23" r="4" className="fill-primary" />
+        <circle cx="316" cy="23" r="4" className="fill-primary" />
+      </g>
     </svg>
   );
 }
