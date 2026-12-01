@@ -22,6 +22,16 @@ Read this whole file before every task. It tells you **how to behave**. The PRD 
   | `.agents/rules/uploads-and-storage.md` | `UP-` | any file input, image, attachment, avatar, recording, storage, static asset, font, script or embed |
 
   If a rules file conflicts with this file, this file wins. If it conflicts with the PRD on WHAT to build, the PRD wins. Stop and ask (U-01).
+- **Skills.** A skill teaches HOW to do one task that repeats, in numbered steps. A skill holds no rules of its own. Not every agent loads `.agents/skills/` on its own, so this table is the loader. Before a task of a kind below, open that skill's `SKILL.md` and follow its steps in order. If you cannot open one, stop and say so. Name every skill you used in the end-of-task report. If a skill step conflicts with this file or a rules file, this file wins. Stop and ask (U-01).
+
+  | Skill | Load when |
+  |---|---|
+  | `.agents/skills/db-add-table/SKILL.md` | you create a table, a migration, an enum, an RLS policy, a grant or an index |
+  | `.agents/skills/db-rule-function/SKILL.md` | you write a database function or trigger that enforces a never-rule |
+  | `.agents/skills/pgtap-rule-test/SKILL.md` | you write or run a test that proves a database rule |
+  | `.agents/skills/edge-function-job/SKILL.md` | you build an Edge Function or a `pg_cron` schedule |
+  | `.agents/skills/build-ui/SKILL.md` | you build or change a screen or a shared component |
+  | `.agents/skills/task-closeout/SKILL.md` | you finish any task: checks, scan, commit and report |
 - **Rules marked "set by this file"** are not in the PRD. This file adds them. Treat them as binding like every other rule.
 
 **Current phase: 1**
@@ -222,6 +232,13 @@ CLAUDE.md                     one line: @AGENTS.md
     git-conventions.md
     security.md
     uploads-and-storage.md
+  skills/                     step-by-step procedures listed in "Skills" at the top
+    db-add-table/SKILL.md
+    db-rule-function/SKILL.md
+    pgtap-rule-test/SKILL.md
+    edge-function-job/SKILL.md
+    build-ui/SKILL.md
+    task-closeout/SKILL.md
 docs/
   PRD.md                      source of truth for WHAT
   QUESTIONS.md                open questions for Dave (section 7)
@@ -355,6 +372,7 @@ A task is done only when **every** item below is true.
 
 ### Scope
 - Rules files read: <list of .agents/rules files>
+- Skills used: <list of .agents/skills>
 - New dependencies: none / <list, with approval reference>
 - Migrations created (not applied to hosted): <list>
 - Gaps or questions raised in docs/QUESTIONS.md: <list or none>
