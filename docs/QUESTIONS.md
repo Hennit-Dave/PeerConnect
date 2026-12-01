@@ -137,3 +137,5 @@ Options: A) Add allowedDevOrigins: ['127.0.0.1'] to next.config.ts (dev only) B)
 Recommend: B for now; A if you want 127.0.0.1 to work (next.config.ts is security-sensitive, so your call)
 Meanwhile: Interactive checks ran on localhost:3000 and on a production build at 127.0.0.1:3100
 ```
+
+**Resolved (2026-12-01):** A. `allowedDevOrigins: ['127.0.0.1']` added to `next.config.ts` (Next 16.4.6 types it as `string[]`; `block-cross-site-dev.js` otherwise answers 403 to `/_next` resources from any host but `localhost`). Dev server only, no change to the CSP or headers. Reason: earlier guidance to open `http://127.0.0.1:3000` was wrong for `next dev`, so those pages never hydrated (no eye icon, no live checklist, no disabled-state logic). Both addresses now hydrate.

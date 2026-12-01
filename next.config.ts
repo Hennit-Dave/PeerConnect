@@ -37,6 +37,9 @@ const contentSecurityPolicy = [
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  // Dev server only: Next blocks /_next dev resources from any host but localhost, so a page
+  // opened at http://127.0.0.1:3000 never hydrates. No effect on `next build` or production.
+  allowedDevOrigins: ['127.0.0.1'],
   // Keep PeerConnect AGENTS.md as the single rules entry (GIT-07). Do not let Next append.
   agentRules: false,
   turbopack: {
