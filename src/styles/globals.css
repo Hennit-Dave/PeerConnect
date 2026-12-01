@@ -1,0 +1,91 @@
+@import 'tailwindcss';
+@import '../../docs/design/tokens/peerconnect-tokens.css';
+
+/* Map design tokens into Tailwind v4 theme. No named spacing extensions (DS-04). */
+@theme inline {
+  --font-sans: var(--font-manrope), 'Manrope', 'Inter', ui-sans-serif, system-ui, sans-serif;
+
+  --color-primary: var(--color-primary);
+  --color-primary-on: var(--color-on-primary);
+  --color-primary-container: var(--color-primary-container);
+  --color-primary-on-container: var(--color-on-primary-container);
+  --color-primary-inverse: var(--color-inverse-primary);
+
+  --color-secondary: var(--color-secondary);
+  --color-secondary-on: var(--color-on-secondary);
+  --color-secondary-container: var(--color-secondary-container);
+  --color-secondary-on-container: var(--color-on-secondary-container);
+
+  --color-tertiary: var(--color-tertiary);
+  --color-tertiary-on: var(--color-on-tertiary);
+  --color-tertiary-container: var(--color-tertiary-container);
+  --color-tertiary-on-container: var(--color-on-tertiary-container);
+
+  --color-error: var(--color-error);
+  --color-error-on: var(--color-on-error);
+  --color-error-container: var(--color-error-container);
+  --color-error-on-container: var(--color-on-error-container);
+
+  --color-success: var(--color-success);
+  --color-success-on: var(--color-on-success);
+  --color-success-container: var(--color-success-container);
+  --color-success-on-container: var(--color-on-success-container);
+
+  --color-warning: var(--color-warning);
+  --color-warning-on: var(--color-on-warning);
+  --color-warning-container: var(--color-warning-container);
+  --color-warning-on-container: var(--color-on-warning-container);
+
+  --color-surface: var(--color-surface);
+  --color-surface-dim: var(--color-surface-dim);
+  --color-surface-bright: var(--color-surface-bright);
+  --color-surface-container-lowest: var(--color-surface-container-lowest);
+  --color-surface-container-low: var(--color-surface-container-low);
+  --color-surface-container: var(--color-surface-container);
+  --color-surface-container-high: var(--color-surface-container-high);
+  --color-surface-container-highest: var(--color-surface-container-highest);
+  --color-on-surface: var(--color-on-surface);
+  --color-on-surface-variant: var(--color-on-surface-variant);
+  --color-background: var(--color-background);
+  --color-on-background: var(--color-on-background);
+  --color-outline: var(--color-outline);
+  --color-outline-variant: var(--color-outline-variant);
+  --color-inverse-surface: var(--color-inverse-surface);
+  --color-inverse-on-surface: var(--color-inverse-on-surface);
+
+  --radius-input: var(--radius-input);
+  --radius-button: var(--radius-button);
+  --radius-button-pill: var(--radius-button-pill);
+  --radius-card: var(--radius-card);
+  --radius-modal: var(--radius-modal);
+  --radius-avatar: var(--radius-avatar);
+  --radius-badge: var(--radius-badge);
+
+  --shadow-card: var(--shadow-card);
+  --shadow-modal: var(--shadow-modal);
+
+  --text-xs: 12px;
+  --text-xs--line-height: 16px;
+  --text-sm: 14px;
+  --text-sm--line-height: 20px;
+  --text-base: 16px;
+  --text-base--line-height: 24px;
+  --text-xl: 20px;
+  --text-xl--line-height: 28px;
+  --text-2xl: 24px;
+  --text-2xl--line-height: 32px;
+  --text-3xl: 32px;
+  --text-3xl--line-height: 40px;
+  --text-4xl: 40px;
+  --text-4xl--line-height: 48px;
+}
+
+html {
+  color-scheme: light;
+}
+
+body {
+  background-color: var(--color-background);
+  color: var(--color-on-background);
+  font-family: var(--font-sans);
+}

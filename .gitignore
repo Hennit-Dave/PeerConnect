@@ -17,3 +17,14 @@ supabase/.temp/
 # macOS and tool leftovers
 .DS_Store
 *.bak
+
+# typescript
+*.tsbuildinfo
+
+# next-pwa generated
+public/sw.js
+public/sw.js.map
+public/workbox-*.js
+public/workbox-*.js.map
+public/worker-*.js
+public/worker-*.js.map
