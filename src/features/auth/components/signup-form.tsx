@@ -1,10 +1,10 @@
 'use client';
 
-import Link from 'next/link';
 import { useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { TextLink } from '@/components/ui/text-link';
 
 import { authAppOrigin } from '../app-origin';
 import { useGoogleSignIn } from '../hooks/use-google-sign-in';
@@ -59,25 +59,23 @@ export function SignupForm() {
 
   if (checkEmail) {
     return (
-      <div className="mx-auto flex w-full max-w-md flex-col gap-4 p-4">
-        <h1 className="text-2xl font-semibold text-on-surface">Check your email</h1>
+      <section className="flex flex-col gap-4 rounded-card bg-surface-container-lowest p-4 shadow-card">
+        <h2 className="text-xl font-semibold text-on-surface">Check your email</h2>
         <p className="text-on-surface">
           We sent a confirmation link to {email.trim()}. Open it to finish creating your account,
           then sign in.
         </p>
-        <Link className="font-semibold text-primary underline" href="/login">
-          Back to sign in
-        </Link>
-      </div>
+        <TextLink href="/login">Back to sign in</TextLink>
+      </section>
     );
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-md flex-col gap-6 p-4">
-      <div className="flex flex-col gap-2">
-        <h1 className="text-2xl font-semibold text-on-surface">Create account</h1>
+    <section className="flex flex-col gap-6 rounded-card bg-surface-container-lowest p-4 shadow-card">
+      <div className="flex flex-col gap-1">
+        <h2 className="text-xl font-semibold text-on-surface">Create account</h2>
         <p className="text-sm text-on-surface-variant">
-          Peer tutoring for college and university students.
+          Use email or Google. You will confirm eligibility next.
         </p>
       </div>
 
@@ -112,23 +110,22 @@ export function SignupForm() {
         </Button>
       </form>
 
-      <Button type="button" variant="secondary" isPending={isPending} onClick={() => void onGoogle()}>
+      <Button type="button" variant="outline" isPending={isPending} onClick={() => void onGoogle()}>
         Continue with Google
       </Button>
 
-      <p className="text-sm text-on-surface-variant">
-        Already have an account?{' '}
-        <Link className="font-semibold text-primary underline" href="/login">
-          Sign in
-        </Link>
-      </p>
-      <p className="text-sm text-on-surface-variant">
-        By continuing you will confirm eligibility and acknowledge our{' '}
-        <Link className="text-primary underline" href="/guidelines">
-          Guidelines &amp; Policy
-        </Link>
-        .
-      </p>
-    </div>
+      <div className="flex flex-col gap-1">
+        <p className="flex flex-wrap items-center gap-x-1 text-sm text-on-surface-variant">
+          <span>Already have an account?</span>
+          <TextLink href="/login">Sign in</TextLink>
+        </p>
+        <p className="flex flex-wrap items-center gap-x-1 text-sm text-on-surface-variant">
+          <span>By continuing you will confirm eligibility and acknowledge our</span>
+          <TextLink href="/guidelines" weight="normal">
+            Guidelines &amp; Policy
+          </TextLink>
+        </p>
+      </div>
+    </section>
   );
 }

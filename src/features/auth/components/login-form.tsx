@@ -1,11 +1,11 @@
 'use client';
 
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { TextLink } from '@/components/ui/text-link';
 
 import { authAppOrigin } from '../app-origin';
 import { useGoogleSignIn } from '../hooks/use-google-sign-in';
@@ -60,10 +60,10 @@ export function LoginForm({ nextPath }: LoginFormProps) {
   const formError = signIn.error?.message ?? google.error?.message;
 
   return (
-    <div className="mx-auto flex w-full max-w-md flex-col gap-6 p-4">
-      <div className="flex flex-col gap-2">
-        <h1 className="text-2xl font-semibold text-on-surface">Sign in</h1>
-        <p className="text-sm text-on-surface-variant">Welcome back to PeerConnect.</p>
+    <section className="flex flex-col gap-6 rounded-card bg-surface-container-lowest p-4 shadow-card">
+      <div className="flex flex-col gap-1">
+        <h2 className="text-xl font-semibold text-on-surface">Sign in</h2>
+        <p className="text-sm text-on-surface-variant">Welcome back.</p>
       </div>
 
       <form className="flex flex-col gap-4" onSubmit={onSubmit} noValidate>
@@ -97,21 +97,19 @@ export function LoginForm({ nextPath }: LoginFormProps) {
         </Button>
       </form>
 
-      <Button type="button" variant="secondary" isPending={isPending} onClick={() => void onGoogle()}>
+      <Button type="button" variant="outline" isPending={isPending} onClick={() => void onGoogle()}>
         Continue with Google
       </Button>
 
-      <p className="text-sm text-on-surface-variant">
-        New here?{' '}
-        <Link className="font-semibold text-primary underline" href="/signup">
-          Create an account
-        </Link>
-      </p>
-      <p className="text-sm text-on-surface-variant">
-        <Link className="text-primary underline" href="/guidelines">
+      <div className="flex flex-col gap-1">
+        <p className="flex flex-wrap items-center gap-x-1 text-sm text-on-surface-variant">
+          <span>New here?</span>
+          <TextLink href="/signup">Create an account</TextLink>
+        </p>
+        <TextLink href="/guidelines" weight="normal">
           Guidelines &amp; Policy
-        </Link>
-      </p>
-    </div>
+        </TextLink>
+      </div>
+    </section>
   );
 }
