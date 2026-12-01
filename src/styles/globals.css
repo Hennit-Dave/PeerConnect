@@ -64,6 +64,10 @@
   --shadow-card: var(--shadow-card);
   --shadow-modal: var(--shadow-modal);
 
+  --ease-standard: var(--motion-easing-standard);
+  --ease-decelerate: var(--motion-easing-decelerate);
+  --ease-accelerate: var(--motion-easing-accelerate);
+
   --text-xs: 12px;
   --text-xs--line-height: 16px;
   --text-sm: 14px;
@@ -78,6 +82,23 @@
   --text-3xl--line-height: 40px;
   --text-4xl: 40px;
   --text-4xl--line-height: 48px;
+}
+
+/* Durations come from the motion tokens, which collapse under prefers-reduced-motion. */
+@utility duration-instant {
+  transition-duration: var(--motion-duration-instant);
+}
+@utility duration-short {
+  transition-duration: var(--motion-duration-short);
+}
+@utility duration-medium {
+  transition-duration: var(--motion-duration-medium);
+}
+@utility duration-long {
+  transition-duration: var(--motion-duration-long);
+}
+@utility duration-ambient {
+  transition-duration: var(--motion-duration-ambient);
 }
 
 html {
