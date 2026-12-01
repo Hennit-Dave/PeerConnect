@@ -110,3 +110,92 @@ body {
   color: var(--color-on-background);
   font-family: var(--font-sans);
 }
+
+/* Landing motion (R-07). Timing from motion tokens only — no hardcoded ms/beziers. */
+@keyframes landing-hero-enter {
+  from {
+    opacity: 0;
+    transform: translateY(1rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes landing-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes landing-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-0.25rem);
+  }
+}
+
+.landing-hero-enter {
+  animation: landing-hero-enter var(--motion-duration-long) var(--motion-easing-decelerate) both;
+}
+
+.landing-reveal {
+  opacity: 1;
+}
+
+@supports (animation-timeline: view()) {
+  .landing-reveal {
+    animation: landing-reveal var(--motion-duration-medium) var(--motion-easing-decelerate) both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 40%;
+  }
+}
+
+.landing-float-pill {
+  animation: landing-float var(--motion-duration-ambient) var(--motion-easing-standard) infinite;
+}
+
+/* Stagger via nth-child — timing from --motion-stagger only (max 6 siblings). */
+.landing-reveal:nth-child(1),
+.landing-float-pill:nth-child(1) {
+  animation-delay: calc(var(--motion-stagger) * 0);
+}
+.landing-reveal:nth-child(2),
+.landing-float-pill:nth-child(2) {
+  animation-delay: calc(var(--motion-stagger) * 1);
+}
+.landing-reveal:nth-child(3),
+.landing-float-pill:nth-child(3) {
+  animation-delay: calc(var(--motion-stagger) * 2);
+}
+.landing-reveal:nth-child(4),
+.landing-float-pill:nth-child(4) {
+  animation-delay: calc(var(--motion-stagger) * 3);
+}
+.landing-reveal:nth-child(5),
+.landing-float-pill:nth-child(5) {
+  animation-delay: calc(var(--motion-stagger) * 4);
+}
+.landing-reveal:nth-child(6),
+.landing-float-pill:nth-child(6) {
+  animation-delay: calc(var(--motion-stagger) * 5);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-hero-enter,
+  .landing-reveal,
+  .landing-float-pill {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+}

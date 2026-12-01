@@ -1,11 +1,9 @@
+import { LandingPage } from '@/features/landing/components/landing-page';
+
 /**
- * `/` redirects are enforced in `src/proxy.ts` (signed-out → /login,
- * signed-in eligible → /profile/[userId]). This page is a fallback only.
+ * Signed-out visitors see the landing page (R-07).
+ * Signed-in redirects are enforced in `src/proxy.ts`.
  */
 export default function HomePage() {
-  return (
-    <main className="p-4">
-      <p className="text-on-surface-variant">Redirecting…</p>
-    </main>
-  );
+  return <LandingPage />;
 }
