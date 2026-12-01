@@ -4,6 +4,7 @@ import { useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { PasswordInput } from '@/components/ui/password-input';
 import { TextLink } from '@/components/ui/text-link';
 import { trimField, trimOnBlur } from '@/lib/text/trim-field';
 
@@ -43,6 +44,7 @@ export function SignupForm() {
         password: nextPassword,
         emailRedirectTo,
       });
+      setPassword('');
       setCheckEmail(true);
     } catch {
       // error shown via mutation state
@@ -102,10 +104,9 @@ export function SignupForm() {
           error={fieldErrors.email}
           required
         />
-        <Input
+        <PasswordInput
           label="Password"
           name="password"
-          type="password"
           autoComplete="new-password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}

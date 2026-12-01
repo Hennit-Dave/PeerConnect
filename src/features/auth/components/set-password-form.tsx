@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { PasswordInput } from '@/components/ui/password-input';
 import { TextLink } from '@/components/ui/text-link';
 import { trimField, trimOnBlur } from '@/lib/text/trim-field';
 
@@ -47,6 +47,9 @@ export function SetPasswordForm({ nextPath }: SetPasswordFormProps) {
       { password: nextPassword },
       {
         onSuccess: () => {
+          // Clearing the fields also puts both show/hide toggles back to hidden.
+          setPassword('');
+          setConfirm('');
           router.replace(nextPath);
           router.refresh();
         },
@@ -101,10 +104,9 @@ export function SetPasswordForm({ nextPath }: SetPasswordFormProps) {
       </div>
 
       <form method="post" className="flex flex-col gap-4" onSubmit={onSubmit} noValidate>
-        <Input
+        <PasswordInput
           label="New password"
           name="password"
-          type="password"
           autoComplete="new-password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
@@ -112,10 +114,9 @@ export function SetPasswordForm({ nextPath }: SetPasswordFormProps) {
           error={fieldErrors.password}
           required
         />
-        <Input
+        <PasswordInput
           label="Confirm new password"
           name="confirm"
-          type="password"
           autoComplete="new-password"
           value={confirm}
           onChange={(e) => setConfirm(e.target.value)}

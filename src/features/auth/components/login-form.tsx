@@ -5,6 +5,7 @@ import { useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { PasswordInput } from '@/components/ui/password-input';
 import { TextLink } from '@/components/ui/text-link';
 import { trimField, trimOnBlur } from '@/lib/text/trim-field';
 
@@ -47,6 +48,7 @@ export function LoginForm({ nextPath, forgotHref, hasLinkError }: LoginFormProps
 
     try {
       await signIn.mutateAsync({ email: nextEmail, password: nextPassword });
+      setPassword('');
       router.replace(nextPath);
       router.refresh();
     } catch {
@@ -101,10 +103,9 @@ export function LoginForm({ nextPath, forgotHref, hasLinkError }: LoginFormProps
           error={fieldErrors.email}
           required
         />
-        <Input
+        <PasswordInput
           label="Password"
           name="password"
-          type="password"
           autoComplete="current-password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
