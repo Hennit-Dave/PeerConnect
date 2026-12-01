@@ -111,6 +111,16 @@ body {
   font-family: var(--font-sans);
 }
 
+/*
+ * Landing anchor links scroll smoothly, CSS only (R-07). Scoped to the landing page so
+ * Next.js route changes elsewhere keep instant scrolling; off under reduced motion.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.landing-page) {
+    scroll-behavior: smooth;
+  }
+}
+
 /* Landing motion (R-07). Timing from motion tokens only — no hardcoded ms/beziers. */
 @keyframes landing-hero-enter {
   from {

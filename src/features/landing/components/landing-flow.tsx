@@ -19,7 +19,7 @@ const STEPS = [
 
 export function LandingFlow() {
   return (
-    <section className="bg-surface-container-low px-4 py-16">
+    <section id="how-it-works" className="scroll-mt-16 bg-surface-container-low px-4 py-16">
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-8">
         <div className="mx-auto max-w-2xl text-center">
           <h2 className="text-2xl font-semibold text-on-surface md:text-3xl">How it works</h2>
