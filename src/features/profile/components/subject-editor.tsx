@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
 import { ErrorState } from '@/components/ui/error-state';
 import { Input } from '@/components/ui/input';
+import { trimOnBlur } from '@/lib/text/trim-field';
 
 import { useManageUserSubjects } from '../hooks/use-manage-user-subjects';
 import { useSubjectSearch } from '../hooks/use-subject-search';
@@ -27,13 +28,15 @@ export function SubjectEditor({ userId, role, title }: SubjectEditorProps) {
   const search = useSubjectSearch(userId, query);
 
   const items =
-    list.data?.filter((row) => row.role === role).map((row) => {
-      const subject = Array.isArray(row.subjects) ? row.subjects[0] : row.subjects;
-      return {
-        id: row.id,
-        name: subject?.name ?? 'Subject',
-      };
-    }) ?? [];
+    list.data
+      ?.filter((row) => row.role === role)
+      .map((row) => {
+        const subject = Array.isArray(row.subjects) ? row.subjects[0] : row.subjects;
+        return {
+          id: row.id,
+          name: subject?.name ?? 'Subject',
+        };
+      }) ?? [];
 
   async function addFromQuery(existingSubjectId?: string, name?: string) {
     const value = name ?? query;
@@ -80,6 +83,7 @@ export function SubjectEditor({ userId, role, title }: SubjectEditorProps) {
           name={`${role}-subject`}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
+          onBlur={trimOnBlur(setQuery)}
           autoComplete="off"
         />
         {search.isSuccess && search.data.length > 0 ? (

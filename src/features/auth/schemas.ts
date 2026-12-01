@@ -1,3 +1,5 @@
+import { trimField } from '@/lib/text/trim-field';
+
 export type AuthFormInput = {
   email: string;
   password: string;
@@ -9,13 +11,14 @@ export type AuthFormErrors = {
 };
 
 export function validateEmailField(email: string): string | undefined {
-  const trimmed = email.trim();
+  const trimmed = trimField(email);
   if (!trimmed) return 'Enter your email.';
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) return 'Enter a valid email address.';
   return undefined;
 }
 
-export function validatePasswordField(password: string): string | undefined {
+export function validatePasswordField(rawPassword: string): string | undefined {
+  const password = trimField(rawPassword);
   if (!password) return 'Enter a password.';
   if (password.length < 8) return 'Use at least 8 characters.';
   return undefined;
@@ -45,9 +48,10 @@ export function validateNewPassword(input: NewPasswordInput): NewPasswordErrors 
   const errors: NewPasswordErrors = {};
   const password = validatePasswordField(input.password);
   if (password) errors.password = password;
-  if (!input.confirm) {
+  const confirm = trimField(input.confirm);
+  if (!confirm) {
     errors.confirm = 'Confirm your new password.';
-  } else if (input.confirm !== input.password) {
+  } else if (confirm !== trimField(input.password)) {
     errors.confirm = 'Passwords do not match.';
   }
   return errors;

@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { TextLink } from '@/components/ui/text-link';
+import { trimField, trimOnBlur } from '@/lib/text/trim-field';
 
 import { authAppOrigin } from '../app-origin';
 import { useRequestPasswordReset } from '../hooks/use-request-password-reset';
@@ -26,7 +27,7 @@ export function ForgotPasswordForm({ nextPath }: ForgotPasswordFormProps) {
     event.preventDefault();
     // Read the live DOM value so password-manager autofill works on the first click.
     const formData = new FormData(event.currentTarget);
-    const nextEmail = String(formData.get('email') ?? email).trim();
+    const nextEmail = trimField(String(formData.get('email') ?? email));
     setEmail(nextEmail);
 
     const error = validateEmailField(nextEmail);
@@ -75,7 +76,7 @@ export function ForgotPasswordForm({ nextPath }: ForgotPasswordFormProps) {
         </p>
       </div>
 
-      <form className="flex flex-col gap-4" onSubmit={onSubmit} noValidate>
+      <form method="post" className="flex flex-col gap-4" onSubmit={onSubmit} noValidate>
         <Input
           label="Email"
           name="email"
@@ -83,6 +84,7 @@ export function ForgotPasswordForm({ nextPath }: ForgotPasswordFormProps) {
           autoComplete="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
+          onBlur={trimOnBlur(setEmail)}
           error={emailError}
           required
         />

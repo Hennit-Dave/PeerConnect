@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { ErrorState } from '@/components/ui/error-state';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { trimOnBlur } from '@/lib/text/trim-field';
 
 import { BIO_MAX_LENGTH } from '../constants';
 import { useProfile } from '../hooks/use-profile';
@@ -78,6 +79,7 @@ function ProfileEditFields({
           name="fullName"
           value={fullName}
           onChange={(e) => setFullName(e.target.value)}
+          onBlur={trimOnBlur(setFullName)}
           error={fieldErrors.fullName}
           required
         />
@@ -86,6 +88,7 @@ function ProfileEditFields({
           name="schoolName"
           value={schoolName}
           onChange={(e) => setSchoolName(e.target.value)}
+          onBlur={trimOnBlur(setSchoolName)}
           error={fieldErrors.schoolName}
         />
         <Textarea
@@ -94,6 +97,7 @@ function ProfileEditFields({
           value={bio}
           maxLength={BIO_MAX_LENGTH}
           onChange={(e) => setBio(e.target.value)}
+          onBlur={trimOnBlur(setBio)}
           error={fieldErrors.bio}
         />
         {update.error ? (

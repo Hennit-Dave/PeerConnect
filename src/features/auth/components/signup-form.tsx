@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { TextLink } from '@/components/ui/text-link';
+import { trimField, trimOnBlur } from '@/lib/text/trim-field';
 
 import { authAppOrigin } from '../app-origin';
 import { useGoogleSignIn } from '../hooks/use-google-sign-in';
@@ -26,8 +27,8 @@ export function SignupForm() {
     event.preventDefault();
     // Read the live DOM values so password-manager autofill works on the first click.
     const formData = new FormData(event.currentTarget);
-    const nextEmail = String(formData.get('email') ?? email);
-    const nextPassword = String(formData.get('password') ?? password);
+    const nextEmail = trimField(String(formData.get('email') ?? email));
+    const nextPassword = trimField(String(formData.get('password') ?? password));
     setEmail(nextEmail);
     setPassword(nextPassword);
 
@@ -38,7 +39,7 @@ export function SignupForm() {
     try {
       const emailRedirectTo = `${authAppOrigin()}/auth/callback`;
       await signUp.mutateAsync({
-        email: nextEmail.trim(),
+        email: nextEmail,
         password: nextPassword,
         emailRedirectTo,
       });
@@ -64,8 +65,8 @@ export function SignupForm() {
       <section className="flex flex-col gap-4 text-center">
         <h1 className="text-2xl font-semibold text-on-surface">Check your email</h1>
         <p className="text-on-surface">
-          We sent a confirmation link to {email.trim()}. Open it to finish creating your account,
-          then sign in.
+          We sent a confirmation link to {email}. Open it to finish creating your account, then sign
+          in.
         </p>
         <TextLink href="/login">Back to sign in</TextLink>
       </section>
@@ -89,7 +90,7 @@ export function SignupForm() {
         <div className="h-px flex-1 bg-outline-variant" />
       </div>
 
-      <form className="flex flex-col gap-4" onSubmit={onSubmit} noValidate>
+      <form method="post" className="flex flex-col gap-4" onSubmit={onSubmit} noValidate>
         <Input
           label="Email"
           name="email"
@@ -97,6 +98,7 @@ export function SignupForm() {
           autoComplete="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
+          onBlur={trimOnBlur(setEmail)}
           error={fieldErrors.email}
           required
         />
@@ -107,6 +109,7 @@ export function SignupForm() {
           autoComplete="new-password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
+          onBlur={trimOnBlur(setPassword)}
           error={fieldErrors.password}
           required
         />

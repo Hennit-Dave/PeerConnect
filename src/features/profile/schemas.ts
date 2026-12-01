@@ -1,3 +1,5 @@
+import { trimField } from '@/lib/text/trim-field';
+
 import { BIO_MAX_LENGTH, NAME_MAX_LENGTH } from './constants';
 
 export type ProfileFormInput = {
@@ -14,9 +16,9 @@ export type ProfileFormErrors = {
 
 export function validateProfileForm(input: ProfileFormInput): ProfileFormErrors {
   const errors: ProfileFormErrors = {};
-  const fullName = input.fullName.trim();
-  const schoolName = input.schoolName.trim();
-  const bio = input.bio.trim();
+  const fullName = trimField(input.fullName);
+  const schoolName = trimField(input.schoolName);
+  const bio = trimField(input.bio);
 
   if (!fullName) {
     errors.fullName = 'Enter your name.';
@@ -36,5 +38,5 @@ export function validateProfileForm(input: ProfileFormInput): ProfileFormErrors 
 }
 
 export function normalizeSubjectName(value: string): string {
-  return value.trim().toLowerCase();
+  return trimField(value).toLowerCase();
 }

@@ -3,6 +3,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { createClient } from '@/lib/supabase/browser';
+import { trimField } from '@/lib/text/trim-field';
 
 import { toProfileUserMessage } from '../error-messages';
 import { profileKeys } from '../keys';
@@ -40,7 +41,7 @@ export function useManageUserSubjects(userId: string) {
         } else {
           const { data: created, error: createError } = await supabase
             .from('subjects')
-            .insert({ name: input.name.trim(), normalized_name: normalized })
+            .insert({ name: trimField(input.name), normalized_name: normalized })
             .select('id')
             .single();
           if (createError) throw new Error(toProfileUserMessage(createError.message));

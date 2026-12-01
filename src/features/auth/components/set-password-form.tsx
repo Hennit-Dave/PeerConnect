@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { TextLink } from '@/components/ui/text-link';
+import { trimField, trimOnBlur } from '@/lib/text/trim-field';
 
 import { useHasSession } from '../hooks/use-has-session';
 import { useUpdatePassword } from '../hooks/use-update-password';
@@ -33,8 +34,8 @@ export function SetPasswordForm({ nextPath }: SetPasswordFormProps) {
   function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
-    const nextPassword = String(formData.get('password') ?? password);
-    const nextConfirm = String(formData.get('confirm') ?? confirm);
+    const nextPassword = trimField(String(formData.get('password') ?? password));
+    const nextConfirm = trimField(String(formData.get('confirm') ?? confirm));
     setPassword(nextPassword);
     setConfirm(nextConfirm);
 
@@ -99,7 +100,7 @@ export function SetPasswordForm({ nextPath }: SetPasswordFormProps) {
         <p className="text-sm text-on-surface-variant">Choose a new password for your account.</p>
       </div>
 
-      <form className="flex flex-col gap-4" onSubmit={onSubmit} noValidate>
+      <form method="post" className="flex flex-col gap-4" onSubmit={onSubmit} noValidate>
         <Input
           label="New password"
           name="password"
@@ -107,6 +108,7 @@ export function SetPasswordForm({ nextPath }: SetPasswordFormProps) {
           autoComplete="new-password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
+          onBlur={trimOnBlur(setPassword)}
           error={fieldErrors.password}
           required
         />
@@ -117,6 +119,7 @@ export function SetPasswordForm({ nextPath }: SetPasswordFormProps) {
           autoComplete="new-password"
           value={confirm}
           onChange={(e) => setConfirm(e.target.value)}
+          onBlur={trimOnBlur(setConfirm)}
           error={fieldErrors.confirm}
           required
         />
