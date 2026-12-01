@@ -1,6 +1,7 @@
 import { TextLink } from '@/components/ui/text-link';
 
 import { CreateAccountLink } from './create-account-link';
+import { HeroIllustration } from './hero-illustration';
 import { HeroRequestCard } from './hero-request-card';
 
 const FLOAT_PILLS = ['Post a request', 'A peer claims it', 'Meet on video'] as const;
@@ -26,24 +27,8 @@ export function LandingHero() {
           </div>
         </div>
 
-        <div className="relative flex w-full max-w-md flex-col items-center gap-4 md:items-stretch">
-          <ul className="pointer-events-none relative hidden h-16 w-full md:block" aria-hidden="true">
-            {FLOAT_PILLS.map((label, index) => (
-              <li
-                key={label}
-                className={`landing-float-pill absolute w-fit rounded-full border border-outline-variant bg-surface-container-lowest px-3 py-2 text-xs font-semibold text-on-surface shadow-card motion-reduce:animate-none ${
-                  index === 0
-                    ? 'left-0 top-0'
-                    : index === 1
-                      ? 'right-0 top-0'
-                      : 'inset-x-0 top-8 mx-auto'
-                }`}
-              >
-                {label}
-              </li>
-            ))}
-          </ul>
-          <ul className="flex flex-wrap justify-center gap-2 md:hidden" aria-hidden="true">
+        <div className="relative mx-auto w-full max-w-lg md:mb-56">
+          <ul className="mb-4 flex flex-wrap justify-center gap-2 md:hidden" aria-hidden="true">
             {FLOAT_PILLS.map((label) => (
               <li
                 key={label}
@@ -53,7 +38,28 @@ export function LandingHero() {
               </li>
             ))}
           </ul>
-          <HeroRequestCard />
+          <div className="relative md:pt-12">
+            <ul className="pointer-events-none absolute inset-0 z-20 hidden md:block" aria-hidden="true">
+              {FLOAT_PILLS.map((label, index) => (
+                <li
+                  key={label}
+                  className={`landing-float-pill absolute w-fit rounded-full border border-outline-variant bg-surface-container-lowest px-3 py-2 text-xs font-semibold text-on-surface shadow-card motion-reduce:animate-none ${
+                    index === 0
+                      ? 'left-0 top-0'
+                      : index === 1
+                        ? 'right-0 top-0'
+                        : 'top-full left-0 mt-2'
+                  }`}
+                >
+                  {label}
+                </li>
+              ))}
+            </ul>
+            <HeroIllustration />
+            <div className="relative z-10 -mt-8 ml-auto w-full max-w-xs md:absolute md:top-full md:right-0 md:-mt-12 md:ml-0 md:w-64">
+              <HeroRequestCard />
+            </div>
+          </div>
         </div>
       </div>
     </section>
