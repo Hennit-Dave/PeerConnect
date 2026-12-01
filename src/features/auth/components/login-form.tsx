@@ -62,8 +62,19 @@ export function LoginForm({ nextPath }: LoginFormProps) {
   return (
     <section className="flex flex-col gap-6 rounded-card bg-surface-container-lowest p-4 shadow-card">
       <div className="flex flex-col gap-1">
-        <h2 className="text-xl font-semibold text-on-surface">Sign in</h2>
+        <p className="text-sm font-semibold text-on-surface">PeerConnect</p>
+        <h1 className="text-2xl font-semibold text-on-surface">Sign in</h1>
         <p className="text-sm text-on-surface-variant">Welcome back.</p>
+      </div>
+
+      <Button type="button" variant="outline" isPending={isPending} onClick={() => void onGoogle()}>
+        Continue with Google
+      </Button>
+
+      <div className="flex items-center gap-3" role="separator" aria-orientation="horizontal">
+        <div className="h-px flex-1 bg-outline-variant" />
+        <span className="text-sm text-on-surface-variant">or</span>
+        <div className="h-px flex-1 bg-outline-variant" />
       </div>
 
       <form className="flex flex-col gap-4" onSubmit={onSubmit} noValidate>
@@ -97,15 +108,14 @@ export function LoginForm({ nextPath }: LoginFormProps) {
         </Button>
       </form>
 
-      <Button type="button" variant="outline" isPending={isPending} onClick={() => void onGoogle()}>
-        Continue with Google
-      </Button>
-
       <div className="flex flex-col gap-1">
         <p className="flex flex-wrap items-center gap-x-1 text-sm text-on-surface-variant">
           <span>New here?</span>
           <TextLink href="/signup">Create an account</TextLink>
         </p>
+        <TextLink href="/" weight="normal">
+          What is PeerConnect?
+        </TextLink>
         <TextLink href="/guidelines" weight="normal">
           Guidelines &amp; Policy
         </TextLink>

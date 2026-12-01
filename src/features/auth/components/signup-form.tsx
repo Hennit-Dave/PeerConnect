@@ -60,7 +60,7 @@ export function SignupForm() {
   if (checkEmail) {
     return (
       <section className="flex flex-col gap-4 rounded-card bg-surface-container-lowest p-4 shadow-card">
-        <h2 className="text-xl font-semibold text-on-surface">Check your email</h2>
+        <h1 className="text-xl font-semibold text-on-surface">Check your email</h1>
         <p className="text-on-surface">
           We sent a confirmation link to {email.trim()}. Open it to finish creating your account,
           then sign in.
@@ -73,10 +73,21 @@ export function SignupForm() {
   return (
     <section className="flex flex-col gap-6 rounded-card bg-surface-container-lowest p-4 shadow-card">
       <div className="flex flex-col gap-1">
-        <h2 className="text-xl font-semibold text-on-surface">Create account</h2>
+        <p className="text-sm font-semibold text-on-surface">PeerConnect</p>
+        <h1 className="text-2xl font-semibold text-on-surface">Create account</h1>
         <p className="text-sm text-on-surface-variant">
           Use email or Google. You will confirm eligibility next.
         </p>
+      </div>
+
+      <Button type="button" variant="outline" isPending={isPending} onClick={() => void onGoogle()}>
+        Continue with Google
+      </Button>
+
+      <div className="flex items-center gap-3" role="separator" aria-orientation="horizontal">
+        <div className="h-px flex-1 bg-outline-variant" />
+        <span className="text-sm text-on-surface-variant">or</span>
+        <div className="h-px flex-1 bg-outline-variant" />
       </div>
 
       <form className="flex flex-col gap-4" onSubmit={onSubmit} noValidate>
@@ -110,15 +121,14 @@ export function SignupForm() {
         </Button>
       </form>
 
-      <Button type="button" variant="outline" isPending={isPending} onClick={() => void onGoogle()}>
-        Continue with Google
-      </Button>
-
       <div className="flex flex-col gap-1">
         <p className="flex flex-wrap items-center gap-x-1 text-sm text-on-surface-variant">
           <span>Already have an account?</span>
           <TextLink href="/login">Sign in</TextLink>
         </p>
+        <TextLink href="/" weight="normal">
+          What is PeerConnect?
+        </TextLink>
         <p className="flex flex-wrap items-center gap-x-1 text-sm text-on-surface-variant">
           <span>By continuing you will confirm eligibility and acknowledge our</span>
           <TextLink href="/guidelines" weight="normal">
