@@ -37,7 +37,7 @@ export function LandingFlow() {
                   `transform` keyframes do not override. Not interactive, so no focus stop. */}
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 rounded-card border-2 border-primary opacity-0 transition-opacity duration-short ease-standard group-hover:opacity-100"
+                className="pointer-events-none absolute inset-0 rounded-card border border-primary/40 opacity-0 transition-opacity duration-short ease-standard group-hover:opacity-100"
               />
               <p className="text-sm font-semibold text-primary">Step {index + 1}</p>
               <h3 className="mt-2 text-lg font-semibold text-on-surface">{step.title}</h3>
