@@ -163,3 +163,19 @@ Meanwhile: Interactive checks ran on localhost:3000 and on a production build at
 ```
 
 **Resolved (2026-12-01):** A. `allowedDevOrigins: ['127.0.0.1']` added to `next.config.ts` (Next 16.4.6 types it as `string[]`; `block-cross-site-dev.js` otherwise answers 403 to `/_next` resources from any host but `localhost`). Dev server only, no change to the CSP or headers. Reason: earlier guidance to open `http://127.0.0.1:3000` was wrong for `next dev`, so those pages never hydrated (no eye icon, no live checklist, no disabled-state logic). Both addresses now hydrate.
+
+### Signed-in app shell (parked until Phase 2)
+
+```
+Blocked on: Nothing is blocked. This is a proposal for a signed-in app shell, parked until Phase 2.
+I read: U-02 (no scope beyond the PRD), PRD §5 (`/requests`), Routes list in AGENTS.md section 4, L-23.
+Proposal: One shared signed-in app shell. Desktop: a left sidebar with the BrandLogo and account block at the top, then nav links, then the notification bell. Mobile: a compact top bar. Nav targets are existing routes only: `/requests`, `/availability`, `/notifications`, own `/profile/[userId]`. It adds no new page route.
+Reference (layout and flow only, tokens win): Linktree editor sidebar, https://mobbin.com/screens/c7221385-7841-43ab-b619-a6a2bd3cbe92 . Also noted: Flodesk top-left wordmark, https://mobbin.com/screens/b089f7fe-8329-40f2-882d-42b8985de553 .
+Why it matters:
+- There is no home screen in the PRD. `/` redirects to the own profile today. The natural home is `/requests` (§5), which Phase 2 builds.
+- The shell is where the BrandLogo would sit on signed-in screens, so `/profile/[userId]`, `/profile/edit` and `/guidelines` stay without a logo until Dave decides. Do not add a stopgap logo.
+- `/guidelines` has a stopgap Back link for signed-in users; the shell would replace that too.
+Options: A) Build the shell at the start of Phase 2, before `/requests`. B) Add it later, after the core loop works, and give each screen its own header meanwhile.
+Recommend: A — every Phase 2 screen needs navigation to be reachable.
+Meanwhile: Nothing changes in code.
+```
