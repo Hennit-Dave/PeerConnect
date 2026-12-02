@@ -8,7 +8,7 @@ export function LandingAudience() {
           administration, roster, or institutional gate.
         </p>
         <p className="text-base text-on-surface-variant">
-          Eligibility is self-attested — confirmed by you at onboarding.
+          Eligibility is self-attested — confirmed by you when you first sign in.
         </p>
         <p className="text-base text-on-surface">
           One account does both: seek help or offer to tutor, subject by subject.

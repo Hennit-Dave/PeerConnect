@@ -19,8 +19,8 @@ export async function GuidelinesContent() {
         <h2 className="text-lg font-semibold text-on-surface">Expected conduct</h2>
         <p className="text-on-surface">
           Treat every peer with respect. Stay focused on academic help. Do not harass, threaten, or
-          share another person&apos;s personal information. Sessions are between students — keep them
-          appropriate and on topic.
+          share another person&apos;s personal information. Sessions are between students — keep
+          them appropriate and on topic.
         </p>
       </section>
 
@@ -38,8 +38,8 @@ export async function GuidelinesContent() {
         <h2 className="text-lg font-semibold text-on-surface">Eligibility</h2>
         <p className="text-on-surface">
           PeerConnect is for college and university students aged 18 or older. Eligibility is
-          self-attested at onboarding. It is confirmed by you, not verified by PeerConnect. There is
-          no school email check and no institutional roster.
+          self-attested when you first sign in. It is confirmed by you, not verified by PeerConnect.
+          There is no school email check and no institutional roster.
         </p>
       </section>
 

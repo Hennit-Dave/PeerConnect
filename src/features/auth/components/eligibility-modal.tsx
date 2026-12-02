@@ -90,7 +90,7 @@ export function EligibilityModal({ userId }: EligibilityModalProps) {
       >
         <p>
           PeerConnect is for college and university students aged 18 or older. This step records
-          your confirmation. Eligibility is self-attested — confirmed by you at onboarding.
+          your confirmation. Eligibility is self-attested — confirmed by you when you first sign in.
         </p>
         <p>
           Read the{' '}
