@@ -1,5 +1,6 @@
 import Link from 'next/link';
 
+import { TextLink } from '@/components/ui/text-link';
 import { createClient } from '@/lib/supabase/server';
 
 export async function GuidelinesContent() {
@@ -10,6 +11,10 @@ export async function GuidelinesContent() {
 
   return (
     <main className="mx-auto flex w-full max-w-2xl flex-col gap-6 p-4">
+      {/* Stopgap until the shared app shell arrives in Phase 2. */}
+      <TextLink href="/" weight="normal" className="self-start text-sm">
+        Back
+      </TextLink>
       <h1 className="text-2xl font-semibold text-on-surface">Guidelines &amp; Policy</h1>
       <p className="text-sm text-on-surface-variant">
         Capstone-level simplification. This page is not legal advice.
