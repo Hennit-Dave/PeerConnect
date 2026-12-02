@@ -6,12 +6,12 @@ import { Avatar } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
 import { ErrorState } from '@/components/ui/error-state';
+import { SubjectChip } from '@/components/ui/subject-chip';
 import { useSignOut } from '@/features/auth/hooks/use-sign-out';
 
 import { useProfile } from '../hooks/use-profile';
 import { useUserSubjects } from '../hooks/use-user-subjects';
-
-import { SubjectTag } from './subject-tag';
+import { toSubjectItems } from '../subjects';
 
 type ProfileViewProps = {
   viewerId: string;
@@ -44,21 +44,8 @@ export function ProfileView({ viewerId, userId }: ProfileViewProps) {
     );
   }
 
-  const tutorSubjects =
-    subjects.data
-      ?.filter((row) => row.role === 'tutor')
-      .map((row) => {
-        const subject = Array.isArray(row.subjects) ? row.subjects[0] : row.subjects;
-        return { id: row.id, name: subject?.name ?? 'Subject' };
-      }) ?? [];
-
-  const seekingSubjects =
-    subjects.data
-      ?.filter((row) => row.role === 'seeking')
-      .map((row) => {
-        const subject = Array.isArray(row.subjects) ? row.subjects[0] : row.subjects;
-        return { id: row.id, name: subject?.name ?? 'Subject' };
-      }) ?? [];
+  const tutorSubjects = toSubjectItems(subjects.data, 'tutor');
+  const seekingSubjects = toSubjectItems(subjects.data, 'seeking');
 
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-6 p-4">
@@ -117,7 +104,7 @@ export function ProfileView({ viewerId, userId }: ProfileViewProps) {
           <ul className="flex flex-wrap gap-2">
             {tutorSubjects.map((item) => (
               <li key={item.id}>
-                <SubjectTag name={item.name} role="tutor" />
+                <SubjectChip name={item.name} tone="tutor" />
               </li>
             ))}
           </ul>
@@ -132,7 +119,7 @@ export function ProfileView({ viewerId, userId }: ProfileViewProps) {
           <ul className="flex flex-wrap gap-2">
             {seekingSubjects.map((item) => (
               <li key={item.id}>
-                <SubjectTag name={item.name} role="seeking" />
+                <SubjectChip name={item.name} tone="seeking" />
               </li>
             ))}
           </ul>

@@ -6,14 +6,14 @@ import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
 import { ErrorState } from '@/components/ui/error-state';
 import { Input } from '@/components/ui/input';
+import { SubjectChip } from '@/components/ui/subject-chip';
 import { trimOnBlur } from '@/lib/text/trim-field';
 
 import { useManageUserSubjects } from '../hooks/use-manage-user-subjects';
 import { useSubjectSearch } from '../hooks/use-subject-search';
 import { useUserSubjects } from '../hooks/use-user-subjects';
 import { normalizeSubjectName } from '../schemas';
-
-import { SubjectTag } from './subject-tag';
+import { toSubjectItems } from '../subjects';
 
 type SubjectEditorProps = {
   userId: string;
@@ -27,16 +27,7 @@ export function SubjectEditor({ userId, role, title }: SubjectEditorProps) {
   const [query, setQuery] = useState('');
   const search = useSubjectSearch(userId, query);
 
-  const items =
-    list.data
-      ?.filter((row) => row.role === role)
-      .map((row) => {
-        const subject = Array.isArray(row.subjects) ? row.subjects[0] : row.subjects;
-        return {
-          id: row.id,
-          name: subject?.name ?? 'Subject',
-        };
-      }) ?? [];
+  const items = toSubjectItems(list.data, role);
 
   async function addFromQuery(existingSubjectId?: string, name?: string) {
     const value = name ?? query;
@@ -66,9 +57,9 @@ export function SubjectEditor({ userId, role, title }: SubjectEditorProps) {
         <ul className="flex flex-wrap gap-2">
           {items.map((item) => (
             <li key={item.id}>
-              <SubjectTag
+              <SubjectChip
                 name={item.name}
-                role={role}
+                tone={role}
                 isRemoving={removeSubject.isPending}
                 onRemove={() => void removeSubject.mutateAsync(item.id)}
               />
