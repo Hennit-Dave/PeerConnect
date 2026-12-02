@@ -79,7 +79,13 @@ export function SubjectCombobox({
     existingSubjectId: row.id,
   }));
 
-  if (search.isSuccess && filteredMatches.length === 0 && normalized && !exactMatch) {
+  if (
+    search.isSuccess &&
+    !search.isFetching &&
+    filteredMatches.length === 0 &&
+    normalized &&
+    !exactMatch
+  ) {
     options.push({
       key: '__create__',
       label: `Add "${trimmed}" as a new subject`,

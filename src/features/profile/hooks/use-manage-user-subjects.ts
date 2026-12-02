@@ -20,6 +20,7 @@ export function useManageUserSubjects(userId: string) {
 
   const invalidate = () => {
     void queryClient.invalidateQueries({ queryKey: profileKeys.subjects(userId, userId) });
+    void queryClient.invalidateQueries({ queryKey: profileKeys.subjectSearchPrefix(userId) });
   };
 
   const addSubject = useMutation({
