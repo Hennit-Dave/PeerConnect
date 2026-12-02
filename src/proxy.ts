@@ -67,6 +67,7 @@ export async function proxy(request: NextRequest) {
 
   const { data: eligibility, error } = await supabase.rpc('get_own_eligibility');
   if (error) {
+    if (isGateExempt(pathname)) return supabaseResponse;
     const url = request.nextUrl.clone();
     url.pathname = '/login';
     return withSessionCookies(NextResponse.redirect(url), supabaseResponse);
