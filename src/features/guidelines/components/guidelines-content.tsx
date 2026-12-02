@@ -54,6 +54,23 @@ export async function GuidelinesContent() {
         </p>
       </section>
 
+      <section className="flex flex-col gap-2">
+        <h2 className="text-lg font-semibold text-on-surface">How we use your data</h2>
+        <p className="text-on-surface">
+          We use your sign-in data to let you log in. Your profile and subject tags let tutors and
+          students find each other. Requests, bookings, chat and video calls run your tutoring
+          sessions. Ratings, reports and blocks help keep sessions respectful. In-app notifications
+          tell you what happened.
+        </p>
+        <p className="text-on-surface">
+          Chat messages and your video call link are visible only to the two people in a booking.
+          Individual ratings are visible only to the two people in a booking; other students see
+          only your average rating and rating count. We do not sell your data and we do not share it
+          with anyone for their own use. The services that run PeerConnect process it on our behalf:
+          Supabase for the database and sign-in, Daily.co for video calls, and Vercel for hosting.
+        </p>
+      </section>
+
       {!user ? (
         <p className="text-sm text-on-surface-variant">
           <Link
