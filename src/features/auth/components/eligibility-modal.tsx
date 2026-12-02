@@ -29,10 +29,6 @@ export function EligibilityModal({ userId }: EligibilityModalProps) {
   const [ageConfirmed, setAgeConfirmed] = useState(false);
   const [policyAccepted, setPolicyAccepted] = useState(false);
   const [isDone, setIsDone] = useState(false);
-  const [fieldErrors, setFieldErrors] = useState<{
-    ageConfirmed?: string;
-    policyAccepted?: string;
-  }>({});
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -52,15 +48,13 @@ export function EligibilityModal({ userId }: EligibilityModalProps) {
     if (dialog && !isLeaving.current && !dialog.open) dialog.showModal();
   }
 
-  function clearFieldError(field: 'ageConfirmed' | 'policyAccepted') {
-    setFieldErrors((prev) => (prev[field] ? { ...prev, [field]: undefined } : prev));
-  }
+  const canSubmit = Object.keys(validateEligibility({ ageConfirmed, policyAccepted })).length === 0;
+  const isBusy = confirm.isPending || isDone;
 
   function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const errors = validateEligibility({ ageConfirmed, policyAccepted });
-    setFieldErrors(errors);
-    if (Object.keys(errors).length > 0) return;
+    // Enter inside the form must do nothing while Continue is disabled.
+    if (!canSubmit) return;
 
     confirm.mutate(undefined, {
       onSuccess: () => {
@@ -69,8 +63,6 @@ export function EligibilityModal({ userId }: EligibilityModalProps) {
       },
     });
   }
-
-  const isBusy = confirm.isPending || isDone;
 
   return (
     <dialog
@@ -113,24 +105,14 @@ export function EligibilityModal({ userId }: EligibilityModalProps) {
             name="ageConfirmed"
             checked={ageConfirmed}
             disabled={isBusy}
-            onChange={(e) => {
-              const isChecked = e.target.checked;
-              setAgeConfirmed(isChecked);
-              if (isChecked) clearFieldError('ageConfirmed');
-            }}
-            error={fieldErrors.ageConfirmed}
+            onChange={(e) => setAgeConfirmed(e.target.checked)}
             label="I confirm I am 18 or older and currently enrolled as a college or university student."
           />
           <Checkbox
             name="policyAccepted"
             checked={policyAccepted}
             disabled={isBusy}
-            onChange={(e) => {
-              const isChecked = e.target.checked;
-              setPolicyAccepted(isChecked);
-              if (isChecked) clearFieldError('policyAccepted');
-            }}
-            error={fieldErrors.policyAccepted}
+            onChange={(e) => setPolicyAccepted(e.target.checked)}
             label="I have read and acknowledge the Guidelines & Policy, including the data statement."
           />
         </div>
@@ -139,7 +121,7 @@ export function EligibilityModal({ userId }: EligibilityModalProps) {
             {confirm.error.message}
           </p>
         ) : null}
-        <Button type="submit" isPending={isBusy}>
+        <Button type="submit" isPending={isBusy} disabled={!canSubmit}>
           Continue
         </Button>
       </form>
