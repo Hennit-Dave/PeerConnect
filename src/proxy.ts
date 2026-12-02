@@ -9,6 +9,14 @@ const GATE_EXEMPT_PREFIXES = ['/signup', '/login', '/guidelines', '/auth/callbac
 /** Internal rewrite target that renders only the eligibility modal (R-08). Never linked. */
 const ELIGIBILITY_PATH = '/onboarding/eligibility';
 
+/**
+ * Set on the proxy's own rewrite. The development server does not run the proxy again on a
+ * rewrite target, but `next start` does, and without this the "direct visit goes home" rule
+ * below would redirect the rewrite itself and loop. A forged header only reaches the
+ * modal-only page, which holds none of a gated screen's content.
+ */
+const REWRITE_MARKER_HEADER = 'x-pc-eligibility-rewrite';
+
 function isGateExempt(pathname: string): boolean {
   return GATE_EXEMPT_PREFIXES.some(
     (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
@@ -27,9 +35,10 @@ function withSessionCookies(response: NextResponse, session: NextResponse): Next
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  // R-08: there is no eligibility page. A direct visit goes home, for every user state.
-  // Rewritten requests do not re-enter the proxy, so this cannot loop.
+  // R-08: there is no eligibility page. A direct visit goes home, for every user state. The
+  // proxy's own rewrite (marked) is let through, wherever the runtime re-runs the proxy on it.
   if (pathname === ELIGIBILITY_PATH) {
+    if (request.headers.get(REWRITE_MARKER_HEADER) === '1') return NextResponse.next();
     const url = request.nextUrl.clone();
     url.pathname = '/';
     url.search = '';
@@ -71,7 +80,13 @@ export async function proxy(request: NextRequest) {
   if (!isEligible && !isGateExempt(pathname)) {
     const url = request.nextUrl.clone();
     url.pathname = ELIGIBILITY_PATH;
-    return withSessionCookies(NextResponse.rewrite(url, { request }), supabaseResponse);
+    // `request.headers` already carries the cookies updateSession refreshed.
+    const headers = new Headers(request.headers);
+    headers.set(REWRITE_MARKER_HEADER, '1');
+    return withSessionCookies(
+      NextResponse.rewrite(url, { request: { headers } }),
+      supabaseResponse,
+    );
   }
 
   // Answered QUESTIONS (2026-12-01): signed-in `/` → own profile until Phase 2.
