@@ -18,13 +18,16 @@ type AuthShellProps = {
 export function AuthShell({ illustration, children }: AuthShellProps) {
   return (
     <main className="min-h-dvh bg-surface lg:grid lg:grid-cols-2">
-      <div className="flex min-h-dvh flex-col items-center justify-center px-4 py-8">
+      <div className="flex min-h-dvh flex-col items-center px-4 py-4">
+        <div aria-hidden="true" className="flex-1" />
         <div data-auth-block className="flex w-full max-w-96 flex-col gap-6">
           <div className="flex justify-center">
             <BrandLogo size="md" href="/" />
           </div>
           <AuthIllustration variant={illustration} className="mx-auto h-30 w-auto lg:hidden" />
           {children}
+        </div>
+        <div className="flex flex-1 items-end justify-center pt-4">
           <nav aria-label="More about PeerConnect" className="flex items-center justify-center">
             <TextLink href="/" weight="normal" className="px-2 text-xs">
               What is PeerConnect?
