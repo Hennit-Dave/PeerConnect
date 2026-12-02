@@ -66,7 +66,9 @@ export function SignupForm() {
           We sent a confirmation link to {form.email}. Open it to finish creating your account, then
           sign in.
         </p>
-        <TextLink href="/login">Back to sign in</TextLink>
+        <TextLink href="/login" className="self-center">
+          Back to sign in
+        </TextLink>
       </section>
     );
   }
