@@ -52,6 +52,10 @@ export function EligibilityModal({ userId }: EligibilityModalProps) {
     if (dialog && !isLeaving.current && !dialog.open) dialog.showModal();
   }
 
+  function clearFieldError(field: 'ageConfirmed' | 'policyAccepted') {
+    setFieldErrors((prev) => (prev[field] ? { ...prev, [field]: undefined } : prev));
+  }
+
   function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const errors = validateEligibility({ ageConfirmed, policyAccepted });
@@ -109,7 +113,11 @@ export function EligibilityModal({ userId }: EligibilityModalProps) {
             name="ageConfirmed"
             checked={ageConfirmed}
             disabled={isBusy}
-            onChange={(e) => setAgeConfirmed(e.target.checked)}
+            onChange={(e) => {
+              const isChecked = e.target.checked;
+              setAgeConfirmed(isChecked);
+              if (isChecked) clearFieldError('ageConfirmed');
+            }}
             error={fieldErrors.ageConfirmed}
             label="I confirm I am 18 or older and currently enrolled as a college or university student."
           />
@@ -117,7 +125,11 @@ export function EligibilityModal({ userId }: EligibilityModalProps) {
             name="policyAccepted"
             checked={policyAccepted}
             disabled={isBusy}
-            onChange={(e) => setPolicyAccepted(e.target.checked)}
+            onChange={(e) => {
+              const isChecked = e.target.checked;
+              setPolicyAccepted(isChecked);
+              if (isChecked) clearFieldError('policyAccepted');
+            }}
             error={fieldErrors.policyAccepted}
             label="I have read and acknowledge the Guidelines & Policy, including the data statement."
           />
