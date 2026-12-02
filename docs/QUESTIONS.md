@@ -102,7 +102,7 @@ Dave: "The eligibility page should be attached to the create account page and no
 - A new email sign-up and its confirmation link, then the first screen, shows the modal. A password reset for an unconfirmed user ends with the modal open at `/`.
 - Not run: Google sign-in (needs real Google credentials), so the Google path is unverified.
 
-**For Dave to decide (not changed):** three places still say eligibility is confirmed "at onboarding", which is no longer a page: `landing-audience.tsx` ("Eligibility is self-attested — confirmed by you at onboarding."), `guidelines-content.tsx` ("self-attested at onboarding") and the modal's own intro. The modal intro keeps the PRD wording as you asked. Also: before the page hydrates, a user sees only the plain backdrop for a moment, and without JavaScript the modal never opens (the server still withholds the real screen). The modal's Tab order wraps through the browser's own controls and back; it never reaches the page behind.
+**Resolved (2026-12-01) — "at onboarding" wording:** Dave approved "when you first sign in" across `landing-audience.tsx`, `guidelines-content.tsx`, and `eligibility-modal.tsx` (commit `249845a`). Remaining notes: before the page hydrates, a user sees only the plain backdrop for a moment, and without JavaScript the modal never opens (the server still withholds the real screen). The modal's Tab order wraps through the browser's own controls and back; it never reaches the page behind.
 
 ---
 
