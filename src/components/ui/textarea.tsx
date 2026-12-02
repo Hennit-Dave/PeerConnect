@@ -6,9 +6,17 @@ type TextareaProps = ComponentProps<'textarea'> & {
 };
 
 /** The label wraps only its own text; the error is linked with aria-describedby. */
-export function Textarea({ label, error, id, className = '', ...rest }: TextareaProps) {
+export function Textarea({
+  label,
+  error,
+  id,
+  className = '',
+  'aria-describedby': describedBy,
+  ...rest
+}: TextareaProps) {
   const inputId = id ?? rest.name;
   const errorId = `${inputId}-error`;
+  const describedByIds = [error ? errorId : undefined, describedBy].filter(Boolean).join(' ');
 
   return (
     <div className="flex flex-col gap-1 text-sm text-on-surface">
@@ -19,7 +27,7 @@ export function Textarea({ label, error, id, className = '', ...rest }: Textarea
         id={inputId}
         className={`min-h-28 w-full rounded-input border border-outline bg-surface-container-lowest px-3 py-2 text-base text-on-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:bg-surface-container-high ${className}`.trim()}
         aria-invalid={error ? true : undefined}
-        aria-describedby={error ? errorId : undefined}
+        aria-describedby={describedByIds || undefined}
         {...rest}
       />
       {error ? (
