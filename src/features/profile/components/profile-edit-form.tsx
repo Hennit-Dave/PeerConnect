@@ -129,8 +129,7 @@ function ProfileEditFields({
         </form>
       </section>
 
-      <SubjectEditor userId={userId} role="tutor" title="Subjects you tutor" />
-      <SubjectEditor userId={userId} role="seeking" title="Subjects you seek help in" />
+      <SubjectEditor userId={userId} />
     </PageContainer>
   );
 }
