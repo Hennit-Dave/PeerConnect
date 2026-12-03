@@ -237,3 +237,13 @@ Options: A) Keep the query filter and add a test and a shared query function so 
 Recommend: A — stays inside the PRD schema (L-10) and matches N-08 ("in the query, RLS or trigger").
 Meanwhile: Nothing built now; waiting for Phase 2B.
 ```
+
+### Phase 2C `claim_request`: map `blocked` error to generic copy
+
+```
+Blocked on: Nothing blocking 2A (to be decided in 2C). `claim_request` raises `blocked` per N-07, which reaches the caller as an error code.
+I read: PRD §6; AGENTS.md N-07, N-08; security.md SEC-06; design-system-rule.md DS-14.
+Options: A) Map `blocked` in the 2C UI error mapper to a generic "This request is not available." message so a tutor does not learn they were blocked. B) Show a block-specific error message.
+Recommend: A — preserves block privacy while keeping the distinct `blocked` error code in Postgres for pgTAP tests and server logs.
+Meanwhile: Nothing built now; waiting for Phase 2C.
+```
