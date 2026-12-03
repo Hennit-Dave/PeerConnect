@@ -123,14 +123,14 @@ isOneToOne: false
                   ]
                 },"notifications": {
                   Row: {
-                    "id": string,"payload": NonNullable<Json>,"read_at": string | null,"type": string,"user_id": string
+                    "created_at": string,"id": string,"payload": NonNullable<Json>,"read_at": string | null,"type": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "id"?: string,"payload"?: NonNullable<Json>,"read_at"?: string | null,"type": string,"user_id": string
+                    "created_at"?: string,"id"?: string,"payload"?: NonNullable<Json>,"read_at"?: string | null,"type": string,"user_id": string
                   }
                   Update: {
-                    "id"?: string,"payload"?: NonNullable<Json>,"read_at"?: string | null,"type"?: string,"user_id"?: string
+                    "created_at"?: string,"id"?: string,"payload"?: NonNullable<Json>,"read_at"?: string | null,"type"?: string,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -269,6 +269,9 @@ isOneToOne: false
                            },
 "is_eligible_user":
 { Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"is_profile_active":
+{ Args: { "target_user_id": string }; Returns: boolean
                            },
 "require_eligible_user":
 { Args: Record<PropertyKey, never>; Returns: string
