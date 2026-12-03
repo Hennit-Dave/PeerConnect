@@ -1,0 +1,113 @@
+/**
+ * The only module in PeerConnect that converts or formats timestamps (B-07, N-20).
+ * Uses the browser Intl API only; persisted values are always UTC ISO strings.
+ */
+
+export type UtcTimeRange = {
+  start_utc: string;
+  end_utc: string;
+};
+
+export function getBrowserTimeZone(): string {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+  } catch {
+    return 'UTC';
+  }
+}
+
+/** Converts a local calendar date + HH:MM start/end pair into UTC ISO strings. */
+export function localDateTimeRangeToUtc(
+  date: Date,
+  startTime: string,
+  endTime: string,
+): UtcTimeRange | null {
+  const startParts = parseTimeHm(startTime);
+  const endParts = parseTimeHm(endTime);
+  if (!startParts || !endParts) return null;
+
+  const start = new Date(
+    date.getFullYear(),
+    date.getMonth(),
+    date.getDate(),
+    startParts.hours,
+    startParts.minutes,
+    0,
+    0,
+  );
+  const end = new Date(
+    date.getFullYear(),
+    date.getMonth(),
+    date.getDate(),
+    endParts.hours,
+    endParts.minutes,
+    0,
+    0,
+  );
+  if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return null;
+
+  return {
+    start_utc: start.toISOString(),
+    end_utc: end.toISOString(),
+  };
+}
+
+function parseTimeHm(value: string): { hours: number; minutes: number } | null {
+  const match = /^(\d{2}):(\d{2})$/.exec(value.trim());
+  if (!match) return null;
+  const hours = Number(match[1]);
+  const minutes = Number(match[2]);
+  if (hours < 0 || hours > 23 || minutes < 0 || minutes > 59) return null;
+  return { hours, minutes };
+}
+
+/** Client-side UI validation helper only; the database enforces the real rule (B-02, CS-04). */
+export function checkUtcRange(range: UtcTimeRange): 'ok' | 'invalid' | 'end_before_start' | 'past' {
+  const startMs = Date.parse(range.start_utc);
+  const endMs = Date.parse(range.end_utc);
+  if (Number.isNaN(startMs) || Number.isNaN(endMs)) return 'invalid';
+  if (endMs <= startMs) return 'end_before_start';
+  if (startMs <= Date.now()) return 'past';
+  return 'ok';
+}
+
+export function formatUtcRangeInLocalTime(
+  startUtc: string,
+  endUtc: string,
+  timeZone?: string,
+): string {
+  const start = new Date(startUtc);
+  const end = new Date(endUtc);
+  if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return '';
+
+  const tz = timeZone ?? getBrowserTimeZone();
+  const startFmt = new Intl.DateTimeFormat(undefined, {
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+    timeZone: tz,
+  });
+  const endFmt = new Intl.DateTimeFormat(undefined, {
+    hour: 'numeric',
+    minute: '2-digit',
+    timeZoneName: 'short',
+    timeZone: tz,
+  });
+  return `${startFmt.format(start)} – ${endFmt.format(end)}`;
+}
+
+export function formatTimeAgo(isoUtc: string): string {
+  const thenMs = Date.parse(isoUtc);
+  if (Number.isNaN(thenMs)) return '';
+
+  const diffSec = Math.round((thenMs - Date.now()) / 1000);
+  if (Math.abs(diffSec) < 45) return 'just now';
+
+  const rtf = new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' });
+  const absSec = Math.abs(diffSec);
+  if (absSec < 3600) return rtf.format(Math.round(diffSec / 60), 'minute');
+  if (absSec < 86400) return rtf.format(Math.round(diffSec / 3600), 'hour');
+  return rtf.format(Math.round(diffSec / 86400), 'day');
+}
