@@ -179,3 +179,43 @@ Options: A) Build the shell at the start of Phase 2, before `/requests`. B) Add 
 Recommend: A — every Phase 2 screen needs navigation to be reachable.
 Meanwhile: Nothing changes in code.
 ```
+
+### Phase 2A schema details: `notifications.created_at` and `availability_templates.id`
+
+```
+Blocked on: PRD §15 lists `notifications (id, user_id, type, payload, read_at)` without `created_at`, and PRD §7 lists `availability_templates (tutor_id, day_of_week, local_start_time, local_end_time, timezone)` without naming a primary key column.
+I read: PRD §7, §15; AGENTS.md L-10; database-schema.md DB-16, DB-17.
+Options: A) Keep `id uuid primary key default gen_random_uuid()` on `availability_templates` (per DB-16) and add `created_at timestamptz not null default now()` to `notifications` for chronological ordering in `/notifications`. B) Omit `notifications.created_at` strictly per PRD §15 until Phase 4.
+Recommend: A — `/availability` needs row IDs to edit/delete templates, and `/notifications` will need `created_at` to sort newest-first.
+Meanwhile: Created `availability_templates` with `id uuid primary key default gen_random_uuid()` (DB-16) and `notifications` with only the 5 PRD §15 columns (`id, user_id, type, payload, read_at`) so no unlisted column is added without approval (L-10).
+```
+
+### Phase 2A §5 browse: suspended requester's open requests
+
+```
+Blocked on: PRD §5 hides blocked requesters' open requests (both directions) but is silent on whether open requests posted by a now-suspended user should also be hidden from `/requests`.
+I read: PRD §5, §12; AGENTS.md N-05, N-08.
+Options: A) Hide open requests whose `requester_id` has `is_suspended = true` in the `requests` SELECT policy. B) Leave them visible until expired or cancelled.
+Recommend: A — hiding them prevents tutors from trying to claim requests from suspended users.
+Meanwhile: Implemented the `requests` SELECT policy with the PRD §5 block filter only (matching `db-add-table` skeleton); waiting on Dave before adding a suspended-requester filter.
+```
+
+### Phase 2A `claim_request`: claiming an `open` request past `expires_at`
+
+```
+Blocked on: PRD §6 checks `status = 'open'` in `claim_request`, while `expire-requests` runs daily (§3), leaving a window where `expires_at < now()` on an `open` row.
+I read: PRD §3, §6; AGENTS.md N-07, DB-11.
+Options: A) Reject with `'expired'` in `claim_request` when `expires_at < now()`. B) Rely strictly on `status = 'open'` and let the daily `expire-requests` job flip expired rows.
+Recommend: A — prevents tutors from claiming stale requests that expired hours earlier.
+Meanwhile: Implemented `claim_request` strictly per PRD §6 / N-07 (`WHERE id = $1 AND status = 'open' RETURNING id`), waiting on Dave to approve adding the `expires_at` guard.
+```
+
+### Phase 2A `book_slot`: re-booking after a `cancelled` booking
+
+```
+Blocked on: Confirming that `book_slot` must reject a `cancelled` booking (no re-booking on a cancelled booking).
+I read: AGENTS.md R-01, R-02; database-schema.md DB-11.
+Options: A) Keep `cancelled` final — `book_slot` accepts only `status = 'confirmed'` with NULL times, and the requester reposts a new request (R-02). B) Allow re-booking a cancelled booking.
+Recommend: A — directly matches R-02 ("The request stays claimed as history. The requester reposts a new request.") and DB-11.
+Meanwhile: Implemented `book_slot` requiring `status = 'confirmed'` and both scheduled times NULL.
+```
