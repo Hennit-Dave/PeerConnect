@@ -15,8 +15,10 @@ type ComboboxSelection = {
 type SubjectComboboxProps = {
   userId: string;
   roleLabel: string;
+  label?: string;
   existingSubjectIds: ReadonlySet<string>;
   isPending: boolean;
+  isDisabled?: boolean;
   onSelect: (selection: ComboboxSelection) => void;
 };
 
@@ -51,8 +53,10 @@ function getComboboxAnnouncement(params: {
 export function SubjectCombobox({
   userId,
   roleLabel,
+  label,
   existingSubjectIds,
   isPending,
+  isDisabled = false,
   onSelect,
 }: SubjectComboboxProps) {
   const baseId = useId();
@@ -93,7 +97,8 @@ export function SubjectCombobox({
     });
   }
 
-  const showPopup = isOpen && normalized.length > 0;
+  const isInputDisabled = isPending || isDisabled;
+  const showPopup = !isInputDisabled && isOpen && normalized.length > 0;
   const safeActiveIndex = activeIndex >= options.length ? -1 : activeIndex;
   const activeOptionId =
     showPopup && safeActiveIndex >= 0 ? `${baseId}-opt-${safeActiveIndex}` : undefined;
@@ -206,7 +211,7 @@ export function SubjectCombobox({
   return (
     <div className="relative flex flex-col gap-1 text-sm text-on-surface">
       <label htmlFor={inputId} className="font-semibold">
-        Add a subject to {roleLabel}
+        {label ?? `Add a subject to ${roleLabel}`}
       </label>
       <input
         id={inputId}
@@ -217,7 +222,7 @@ export function SubjectCombobox({
         aria-controls={listboxId}
         aria-activedescendant={activeOptionId}
         autoComplete="off"
-        disabled={isPending}
+        disabled={isInputDisabled}
         placeholder="Search or type a subject name…"
         value={query}
         onChange={(e) => {

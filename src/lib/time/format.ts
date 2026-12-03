@@ -98,6 +98,21 @@ export function formatUtcRangeInLocalTime(
   return `${startFmt.format(start)} – ${endFmt.format(end)}`;
 }
 
+export function getDefaultFutureDate(): Date {
+  const tomorrow = new Date();
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  tomorrow.setHours(0, 0, 0, 0);
+  return tomorrow;
+}
+
+export function formatLocalDateLabel(date: Date): string {
+  return new Intl.DateTimeFormat(undefined, {
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
+  }).format(date);
+}
+
 export function formatTimeAgo(isoUtc: string): string {
   const thenMs = Date.parse(isoUtc);
   if (Number.isNaN(thenMs)) return '';

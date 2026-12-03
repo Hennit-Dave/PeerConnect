@@ -1,6 +1,6 @@
 type SubjectChipProps = {
   name: string;
-  tone: 'tutor' | 'seeking';
+  tone: 'tutor' | 'seeking' | 'neutral';
   removeLabel?: string;
   onRemove?: () => void;
   isRemoving?: boolean;
@@ -10,6 +10,7 @@ const TONE_CLASSES: Record<SubjectChipProps['tone'], string> = {
   tutor: 'bg-primary-container text-primary-on-container',
   // L-21: coral container uses dark text (tertiary-on-container).
   seeking: 'bg-tertiary-container text-tertiary-on-container',
+  neutral: 'bg-surface-container-high text-on-surface',
 };
 
 export function SubjectChip({
