@@ -1,6 +1,6 @@
 -- PRD §4, §7, §15. Proves N-01, N-05, N-11, L-13, R-05, DB-05, DB-07 for notifications, availability, bookings.
 begin;
-select plan(20);
+select plan(23);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-000000000401', 'req@example.test'),
@@ -100,6 +100,23 @@ select lives_ok(
   $$update public.notifications set read_at = now()
     where id = '00000000-0000-0000-0000-000000000414'$$,
   'notifications: recipient can mark own notification read'
+);
+select ok(
+  (select created_at is not null from public.notifications
+    where id = '00000000-0000-0000-0000-000000000414'),
+  'notifications_created_at_default: new notification gets created_at'
+);
+select throws_ok(
+  $$update public.notifications set created_at = now() - interval '1 day'
+    where id = '00000000-0000-0000-0000-000000000414'$$,
+  '42501', null,
+  'notifications_created_at_no_update: client cannot update created_at'
+);
+select throws_ok(
+  $$insert into public.notifications (user_id, type, created_at)
+    values ('00000000-0000-0000-0000-000000000401', 'matching_request', now())$$,
+  '42501', null,
+  'notifications_created_at_no_insert: client cannot insert created_at'
 );
 reset role;
 
