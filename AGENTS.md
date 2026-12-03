@@ -125,9 +125,10 @@ The flow is fixed: a student posts a help request → matching tutors are notifi
   - `blocks` UNIQUE on (`blocker_id`, `blocked_id`)
 - **L-14.** These server-side units are locked. Build them as database functions or Supabase Edge Functions as named. Do not replace them with Next.js code. The function names are set by this file.
   - Postgres function `claim_request(request_id, tutor_id)` (PRD §6)
+  - Postgres function `create_request(description, preferred_times, subject_ids)` (PRD §3, §4). It is the only way to create a request, and it sends the matching notifications by calling the private function `private.notify_matching_tutors`. Dave approved both on 2026-12-03: the database option replaces the `notify-matching-tutors` Edge Function (PRD §4 allows a trigger or an Edge Function).
   - Postgres functions `cancel_booking(booking_id)` (R-02) and `complete_booking(booking_id)` (R-06)
   - Postgres functions `book_slot(booking_id, slot_id)` and `reschedule_booking(booking_id, new_slot_id)`, because N-09 and N-16 need one transaction each (details in `.agents/rules/database-schema.md` DB-11)
-  - Edge Functions: `materialize-availability` (nightly, §7), `expire-requests` (daily, §3), `notify-matching-tutors` (§4, a trigger may call it), `sweep-no-shows` (hourly, §10), `create-daily-room` (§9), `limit-chat-rate` (§8, a database trigger is allowed), `notify-report` (§12)
+  - Edge Functions: `materialize-availability` (nightly, §7), `expire-requests` (daily, §3), `sweep-no-shows` (hourly, §10), `create-daily-room` (§9), `limit-chat-rate` (§8, a database trigger is allowed), `notify-report` (§12)
   - The triggers and helper functions that the never-rules in section 3 require are allowed. So is the trigger that creates a `profiles` row for each new auth user. They are not new features.
 
 ### Design system
@@ -180,7 +181,7 @@ The flow is fixed: a student posts a help request → matching tutors are notifi
   Never split these steps across client calls. Never check them in the UI only. If the function is `SECURITY DEFINER`, set its `search_path` explicitly. (PRD §6, Assumptions)
 - **N-08.** Never filter blocked or suspended users on the client. Exclude them on the server, in the query, RLS or trigger:
   - `/requests` hides the viewer's own requests and every request from a user in a `blocks` row with the viewer, in either direction.
-  - `notify-matching-tutors` skips the requester, anyone in a `blocks` row with the requester in either direction, and anyone with `is_suspended = true`.
+  - `private.notify_matching_tutors` skips the requester, anyone in a `blocks` row with the requester in either direction, and anyone with `is_suspended = true`.
 
   (PRD §4, §5)
 - **N-09.** Never allow two bookings for one request or two bookings for one slot. Keep the UNIQUE constraint in L-13. Book a slot with a single atomic statement of the form `UPDATE availability_slots SET is_booked = true WHERE id = $1 AND is_booked = false RETURNING id`. Never read-then-write. (PRD §6, §7, Assumptions)
@@ -252,7 +253,6 @@ supabase/
   functions/
     materialize-availability/
     expire-requests/
-    notify-matching-tutors/
     sweep-no-shows/
     create-daily-room/
     limit-chat-rate/
