@@ -283,3 +283,34 @@ Options: A) Show an inline confirmation/success state on `/requests/new` in 2B-2
 Recommend: A — avoids linking to a route that does not exist yet while giving clear confirmation that the request was posted.
 Meanwhile: Nothing built yet; applies to 2B-2 UI.
 ```
+
+
+### Phase 2B-2 signed-in `/` redirect requires editing `src/proxy.ts`
+
+```
+Blocked on: Changing signed-in `/` from `/profile/[userId]` to `/requests` requires editing `src/proxy.ts` (line 95), because `src/app/page.tsx` delegates all signed-in redirects to `src/proxy.ts`. Per the 2B-2 brief, `src/proxy.ts` must not be edited without Dave's explicit approval.
+I read: AGENTS.md N-01, R-04, R-07, R-08, U-01, U-05; `src/app/page.tsx`; `src/proxy.ts`.
+Options: A) Approve a 1-line change in `src/proxy.ts` changing `url.pathname = \`/profile/${user.id}\`` to `url.pathname = '/requests'` (keeping the eligibility gate, exempt routes, and signed-out landing page untouched). B) Keep signed-in `/` redirecting to `/profile/[userId]` until the signed-in app shell lands.
+Recommend: A — `/requests` is now built and is the natural home screen for signed-in users.
+Meanwhile: Left `src/proxy.ts` untouched; signed-in `/` still redirects to `/profile/[userId]` and signed-out `/` still shows the landing page.
+```
+
+### Phase 2B-2 viewing and cancelling own open requests before 2C
+
+```
+Blocked on: Nothing blocking 2B-2. `/requests` hides the viewer's own open requests (PRD §5, N-08) and `/requests/[id]` (with request cancel) arrives in 2C, so a requester who hits the 5-open-request cap has no UI screen yet to view or cancel their own open requests.
+I read: PRD §3, §5, §6; AGENTS.md P-01, N-08, N-13, R-02, U-02, U-05.
+Options: A) Wait for 2C and add a "My requests" section or tab (or link on `/profile/[userId]`) alongside `/requests/[id]` cancel. B) Keep own requests accessible only via `/requests/[id]` links in 2C without a separate list.
+Recommend: A — gives requesters a clear way to manage and cancel their own open requests when they reach the 5-request cap.
+Meanwhile: `/requests/new` shows the live cap message when 5 open requests exist and does not build ahead (P-01).
+```
+
+### Phase 2B-2 "post as flexible" affordance on `/requests/new`
+
+```
+Blocked on: Nothing blocking 2B-2. Preferred times are optional (0–3 ranges) on `/requests/new` and the helper text says "Optional. Leave empty if your schedule is flexible, or add up to 3 time windows.", but there is no explicit "I'm flexible" toggle or chip.
+I read: PRD §3; AGENTS.md U-02, U-05.
+Options: A) Keep the current optional picker with helper text (zero extra controls, clean flow). B) Add an explicit "Flexible / Specific times" segmented choice or checkbox that collapses the picker when flexible.
+Recommend: A — leaving the list empty is already zero-friction and matches the PRD's optional preferred times without adding state.
+Meanwhile: Implemented option A on `/requests/new`.
+```
