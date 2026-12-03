@@ -247,3 +247,39 @@ Options: A) Map `blocked` in the 2C UI error mapper to a generic "This request i
 Recommend: A — preserves block privacy while keeping the distinct `blocked` error code in Postgres for pgTAP tests and server logs.
 Meanwhile: Nothing built now; waiting for Phase 2C.
 ```
+
+### Phase 2B-1 matching notifications: database function instead of Edge Function (L-14)
+
+```
+Decided by Dave (via reviewer, 2026-12-03). Not to be reopened.
+```
+
+**Resolved (2026-12-03):** Matching notifications run in Postgres via `private.notify_matching_tutors(p_request_id)` inside the same transaction as `create_request` (PRD §4 allows a trigger or Edge Function; no `pg_net` needed; testable with pgTAP). Replaces the `notify-matching-tutors` Edge Function from L-14. Implemented in `20261203110501_create_notify_matching_tutors.sql`.
+
+### Phase 2B-1 request creation: single `create_request` database function (L-14)
+
+```
+Decided by Dave (via reviewer, 2026-12-03). Not to be reopened.
+```
+
+**Resolved (2026-12-03):** Dave approved adding `public.create_request(description, preferred_times, subject_ids)` so `requests`, `request_subjects`, and matching notifications run in one transaction, with direct client INSERT revoked on `requests` and `request_subjects`. Implemented in `20261203110500_create_request_function.sql` (Dave updates `AGENTS.md` L-14 himself per U-04 / GIT-07).
+
+### Phase 2B-1 `create_request` numeric validation bounds
+
+```
+Blocked on: Nothing blocking. The numeric bounds in `create_request` (description 10–500 chars after trim, 1–5 distinct subjects, 0–3 preferred time ranges) were set by Dave's reviewer, not by the PRD.
+I read: PRD §3; AGENTS.md U-02, U-05, L-12.
+Options: A) Keep these bounds (all defined as constants at the top of `create_request`) and adjust later with a new migration if needed. B) Change any bound now with a follow-up migration.
+Recommend: A — bounds are isolated in one `declare` block so a future migration can tune them cleanly without touching callers.
+Meanwhile: Implemented with 10–500 chars, 1–5 subjects, and 0–3 time ranges in `20261203110500_create_request_function.sql`.
+```
+
+### Phase 2B-2 post-submit state on `/requests/new` before `/requests/[id]` exists
+
+```
+Blocked on: Nothing blocking. After posting a request in 2B-2, a requester has no detail screen to view their request until `/requests/[id]` is built in 2C.
+I read: PRD §3, §6; AGENTS.md P-01, U-02, U-05.
+Options: A) Show an inline confirmation/success state on `/requests/new` in 2B-2 (with options to post another or browse `/requests`), then wire linking to `/requests/[id]` in 2C. B) Redirect to `/requests` immediately after posting.
+Recommend: A — avoids linking to a route that does not exist yet while giving clear confirmation that the request was posted.
+Meanwhile: Nothing built yet; applies to 2B-2 UI.
+```
