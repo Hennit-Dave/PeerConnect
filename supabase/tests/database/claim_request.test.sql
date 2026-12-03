@@ -1,6 +1,6 @@
 -- PRD §6. Proves N-01, N-05, N-07, R-01, L-13 for claim_request.
 begin;
-select plan(13);
+select plan(18);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-000000000501', 'requester@example.test'),
@@ -157,6 +157,54 @@ select is(
   'booking_tutor_reads_request: claiming tutor can read claimed request'
 );
 reset role;
+
+-- Decision 2A-3: open request past expires_at raises expired, creates no booking, stays open
+insert into public.requests (id, requester_id, description)
+values ('00000000-0000-0000-0000-000000000512', '00000000-0000-0000-0000-000000000501', 'Past expiry');
+update public.requests
+   set expires_at = now() - interval '1 minute'
+ where id = '00000000-0000-0000-0000-000000000512';
+
+set local role authenticated;
+set local request.jwt.claims to
+  '{"sub":"00000000-0000-0000-0000-000000000502","role":"authenticated"}';
+select throws_ok(
+  $$select public.claim_request('00000000-0000-0000-0000-000000000512', '00000000-0000-0000-0000-000000000502')$$,
+  'P0001', 'expired',
+  'n07_expired_raises: open request past expires_at raises expired'
+);
+reset role;
+
+select is(
+  (select count(*) from public.bookings where request_id = '00000000-0000-0000-0000-000000000512'),
+  0::bigint,
+  'n07_expired_no_booking: expired claim creates no booking'
+);
+select is(
+  (select status::text from public.requests where id = '00000000-0000-0000-0000-000000000512'),
+  'open',
+  'n07_expired_stays_open: expired claim leaves request status open'
+);
+
+-- Decision 2A-2: claiming a suspended requester's request raises not_found and creates no booking
+insert into public.requests (id, requester_id, description)
+values ('00000000-0000-0000-0000-000000000513', '00000000-0000-0000-0000-000000000504', 'From suspended');
+
+set local role authenticated;
+set local request.jwt.claims to
+  '{"sub":"00000000-0000-0000-0000-000000000502","role":"authenticated"}';
+select throws_ok(
+  $$select public.claim_request('00000000-0000-0000-0000-000000000513', '00000000-0000-0000-0000-000000000502')$$,
+  'P0001', 'not_found',
+  'n07_suspended_requester_not_found: claiming suspended requester raises not_found'
+);
+reset role;
+
+select is(
+  (select count(*) from public.bookings where request_id = '00000000-0000-0000-0000-000000000513'),
+  0::bigint,
+  'n07_suspended_requester_no_booking: suspended requester claim creates no booking'
+);
 
 select * from finish();
 rollback;

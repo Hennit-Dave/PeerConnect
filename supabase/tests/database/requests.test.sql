@@ -1,6 +1,6 @@
 -- PRD §3, §5. Proves N-01, N-05, N-08, N-13, R-02 for requests and request_subjects.
 begin;
-select plan(17);
+select plan(20);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-000000000301', 'req-owner@example.test'),
@@ -198,6 +198,43 @@ select throws_ok(
     values ('00000000-0000-0000-0000-000000000322', '00000000-0000-0000-0000-000000000311')$$,
   '42501', null,
   'request_subjects: non-requester cannot attach subject to another user request'
+);
+reset role;
+
+-- Decision 2A-2: suspended requester's open request is hidden from browse, visible again when unsuspended
+delete from public.blocks;
+update public.profiles
+   set is_suspended = true
+ where id = '00000000-0000-0000-0000-000000000305';
+
+set local role authenticated;
+set local request.jwt.claims to
+  '{"sub":"00000000-0000-0000-0000-000000000302","role":"authenticated"}';
+select is_empty(
+  $$select id from public.requests where id = '00000000-0000-0000-0000-000000000322'$$,
+  'n08_suspended_requester_hidden: viewer does not see open request of suspended requester'
+);
+reset role;
+
+update public.profiles
+   set is_suspended = false
+ where id = '00000000-0000-0000-0000-000000000305';
+
+set local role authenticated;
+set local request.jwt.claims to
+  '{"sub":"00000000-0000-0000-0000-000000000302","role":"authenticated"}';
+select ok(
+  exists (select 1 from public.requests where id = '00000000-0000-0000-0000-000000000322'),
+  'n08_unsuspended_requester_visible: viewer sees open request again once requester is unsuspended'
+);
+reset role;
+
+set local role authenticated;
+set local request.jwt.claims to
+  '{"sub":"00000000-0000-0000-0000-000000000301","role":"authenticated"}';
+select ok(
+  exists (select 1 from public.requests where id = '00000000-0000-0000-0000-000000000321'),
+  'n08_requester_sees_own: requester still sees their own request'
 );
 reset role;
 
