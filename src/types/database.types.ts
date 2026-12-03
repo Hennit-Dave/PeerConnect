@@ -256,6 +256,9 @@ isOneToOne: false
 "claim_request":
 { Args: { "request_id": string,"tutor_id": string }; Returns: string
                            },
+"create_request":
+{ Args: { "description": string,"preferred_times": Json,"subject_ids": (string)[] }; Returns: string
+                           },
 "get_own_eligibility":
 { Args: Record<PropertyKey, never>; Returns: {
               "age_eligibility_confirmed": boolean,"policy_accepted_at": string
