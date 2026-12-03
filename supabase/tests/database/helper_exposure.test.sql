@@ -1,6 +1,6 @@
 -- PRD §5, §6, §12. Proves N-05, N-08, DB-12: internal RLS helpers are not exposed in public.
 begin;
-select plan(6);
+select plan(7);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-000000000701', 'user-a@example.test'),
@@ -57,6 +57,11 @@ select throws_ok(
   '42883', null,
   'helper_moved: public.require_eligible_user is not exposed in public'
 );
+select throws_ok(
+  $$select private.notify_matching_tutors('00000000-0000-0000-0000-000000000701')$$,
+  '42501', null,
+  'notify_helper_denied: authenticated cannot execute private.notify_matching_tutors'
+);
 reset role;
 
 -- 3. Catalog guard: only intended client RPCs are executable by authenticated in public
@@ -69,7 +74,7 @@ select is(
        and p.prosecdef = true
        and has_function_privilege('authenticated', p.oid, 'EXECUTE')
   ),
-  array['book_slot', 'cancel_booking', 'claim_request', 'get_own_eligibility']::text[],
+  array['book_slot', 'cancel_booking', 'claim_request', 'create_request', 'get_own_eligibility']::text[],
   'catalog_guard: only intended client RPCs are executable by authenticated in public'
 );
 

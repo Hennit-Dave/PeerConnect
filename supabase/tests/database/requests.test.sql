@@ -1,6 +1,6 @@
 -- PRD §3, §5. Proves N-01, N-05, N-08, N-13, R-02 for requests and request_subjects.
 begin;
-select plan(20);
+select plan(23);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-000000000301', 'req-owner@example.test'),
@@ -41,25 +41,25 @@ select throws_ok(
 );
 reset role;
 
+-- N-01 through create_request
 set local role authenticated;
 set local request.jwt.claims to
   '{"sub":"00000000-0000-0000-0000-000000000304","role":"authenticated"}';
 select throws_ok(
-  $$insert into public.requests (requester_id, description)
-    values ('00000000-0000-0000-0000-000000000304', 'Need help')$$,
-  '42501', null,
-  'ineligible_denied: unconfirmed user cannot insert request (N-01)'
+  $$select public.create_request('Need help with statics', '[]'::jsonb, array['00000000-0000-0000-0000-000000000311']::uuid[])$$,
+  'P0001', 'not_allowed',
+  'ineligible_denied: unconfirmed user cannot create request (N-01)'
 );
 reset role;
 
+-- N-05 through create_request
 set local role authenticated;
 set local request.jwt.claims to
   '{"sub":"00000000-0000-0000-0000-000000000303","role":"authenticated"}';
 select throws_ok(
-  $$insert into public.requests (requester_id, description)
-    values ('00000000-0000-0000-0000-000000000303', 'Need help')$$,
-  '42501', null,
-  'suspended_denied: suspended user cannot insert request (N-05)'
+  $$select public.create_request('Need help with statics', '[]'::jsonb, array['00000000-0000-0000-0000-000000000311']::uuid[])$$,
+  'P0001', 'not_allowed',
+  'suspended_denied: suspended user cannot create request (N-05)'
 );
 reset role;
 
@@ -68,7 +68,7 @@ insert into public.requests (id, requester_id, description, expires_at)
 values (
   '00000000-0000-0000-0000-000000000321',
   '00000000-0000-0000-0000-000000000301',
-  'Req 1',
+  'Req 1 for statics help',
   now() + interval '365 days'
 );
 
@@ -78,20 +78,18 @@ select is(
   'n13_expires_at: ignores client expires_at and sets created_at + 7 days'
 );
 
--- N-13: 5 open requests allowed, 6th rejected
+-- N-13: 5 open requests allowed via create_request, 6th rejected
 set local role authenticated;
 set local request.jwt.claims to
   '{"sub":"00000000-0000-0000-0000-000000000301","role":"authenticated"}';
 
-insert into public.requests (requester_id, description) values
-  ('00000000-0000-0000-0000-000000000301', 'Req 2'),
-  ('00000000-0000-0000-0000-000000000301', 'Req 3'),
-  ('00000000-0000-0000-0000-000000000301', 'Req 4'),
-  ('00000000-0000-0000-0000-000000000301', 'Req 5');
+select public.create_request('Req 2 for statics help', '[]'::jsonb, array['00000000-0000-0000-0000-000000000311']::uuid[]);
+select public.create_request('Req 3 for statics help', '[]'::jsonb, array['00000000-0000-0000-0000-000000000311']::uuid[]);
+select public.create_request('Req 4 for statics help', '[]'::jsonb, array['00000000-0000-0000-0000-000000000311']::uuid[]);
+select public.create_request('Req 5 for statics help', '[]'::jsonb, array['00000000-0000-0000-0000-000000000311']::uuid[]);
 
 select throws_ok(
-  $$insert into public.requests (requester_id, description)
-    values ('00000000-0000-0000-0000-000000000301', 'Req 6')$$,
+  $$select public.create_request('Req 6 for statics help', '[]'::jsonb, array['00000000-0000-0000-0000-000000000311']::uuid[])$$,
   'P0001', 'request_cap_reached',
   'n13_cap: sixth open request fails'
 );
@@ -111,15 +109,22 @@ select lives_ok(
 );
 
 select lives_ok(
-  $$insert into public.requests (requester_id, description)
-    values ('00000000-0000-0000-0000-000000000301', 'Req 6 after cancel')$$,
+  $$select public.create_request('Req 6 after cancelling one', '[]'::jsonb, array['00000000-0000-0000-0000-000000000311']::uuid[])$$,
   'n13_cap_open_only: cap counts only open requests'
 );
 
-select lives_ok(
+-- Direct client INSERT into requests and request_subjects is revoked (create_request only)
+select throws_ok(
+  $$insert into public.requests (requester_id, description)
+    values ('00000000-0000-0000-0000-000000000301', 'Direct insert denied')$$,
+  '42501', null,
+  'direct_insert_denied: authenticated cannot insert directly into requests'
+);
+select throws_ok(
   $$insert into public.request_subjects (request_id, subject_id)
     values ('00000000-0000-0000-0000-000000000321', '00000000-0000-0000-0000-000000000311')$$,
-  'request_subjects: requester can attach subject to own request'
+  '42501', null,
+  'direct_insert_denied: authenticated cannot insert directly into request_subjects'
 );
 reset role;
 
@@ -142,7 +147,6 @@ reset role;
 insert into public.requests (id, requester_id, description) values
   ('00000000-0000-0000-0000-000000000322', '00000000-0000-0000-0000-000000000305', 'Blocked peer req');
 
--- viewer sees non-blocked open request
 set local role authenticated;
 set local request.jwt.claims to
   '{"sub":"00000000-0000-0000-0000-000000000302","role":"authenticated"}';
@@ -152,7 +156,6 @@ select ok(
 );
 reset role;
 
--- direction 1: viewer blocks requester
 insert into public.blocks (blocker_id, blocked_id)
 values ('00000000-0000-0000-0000-000000000302', '00000000-0000-0000-0000-000000000305');
 
@@ -165,7 +168,6 @@ select is_empty(
 );
 reset role;
 
--- direction 2: requester blocks viewer
 delete from public.blocks;
 insert into public.blocks (blocker_id, blocked_id)
 values ('00000000-0000-0000-0000-000000000305', '00000000-0000-0000-0000-000000000302');
@@ -186,18 +188,6 @@ set local request.jwt.claims to
 select is_empty(
   $$select id from public.requests$$,
   'n05_suspended_select: suspended user reads zero requests'
-);
-reset role;
-
--- non-requester cannot insert into request_subjects for someone else's request
-set local role authenticated;
-set local request.jwt.claims to
-  '{"sub":"00000000-0000-0000-0000-000000000302","role":"authenticated"}';
-select throws_ok(
-  $$insert into public.request_subjects (request_id, subject_id)
-    values ('00000000-0000-0000-0000-000000000322', '00000000-0000-0000-0000-000000000311')$$,
-  '42501', null,
-  'request_subjects: non-requester cannot attach subject to another user request'
 );
 reset role;
 
@@ -235,6 +225,50 @@ set local request.jwt.claims to
 select ok(
   exists (select 1 from public.requests where id = '00000000-0000-0000-0000-000000000321'),
   'n08_requester_sees_own: requester still sees their own request'
+);
+reset role;
+
+-- 2B-1 Commit 3: open request past expires_at is hidden from other users, visible to requester & booking tutor
+update public.requests
+   set expires_at = now() - interval '1 minute'
+ where id = '00000000-0000-0000-0000-000000000322';
+
+set local role authenticated;
+set local request.jwt.claims to
+  '{"sub":"00000000-0000-0000-0000-000000000302","role":"authenticated"}';
+select is_empty(
+  $$select id from public.requests where id = '00000000-0000-0000-0000-000000000322'$$,
+  'browse_expired_hidden: open request past expires_at is hidden from other viewers'
+);
+reset role;
+
+set local role authenticated;
+set local request.jwt.claims to
+  '{"sub":"00000000-0000-0000-0000-000000000305","role":"authenticated"}';
+select ok(
+  exists (select 1 from public.requests where id = '00000000-0000-0000-0000-000000000322'),
+  'browse_expired_owner_sees: requester still sees own expired open request'
+);
+reset role;
+
+-- Booking tutor still reads claimed request even when expires_at is in the past
+insert into public.bookings (request_id, requester_id, tutor_id, status)
+values (
+  '00000000-0000-0000-0000-000000000321',
+  '00000000-0000-0000-0000-000000000301',
+  '00000000-0000-0000-0000-000000000302',
+  'confirmed'
+);
+update public.requests
+   set expires_at = now() - interval '1 minute'
+ where id = '00000000-0000-0000-0000-000000000321';
+
+set local role authenticated;
+set local request.jwt.claims to
+  '{"sub":"00000000-0000-0000-0000-000000000302","role":"authenticated"}';
+select ok(
+  exists (select 1 from public.requests where id = '00000000-0000-0000-0000-000000000321'),
+  'browse_expired_booking_tutor_sees: booking tutor still reads request past expires_at'
 );
 reset role;
 
