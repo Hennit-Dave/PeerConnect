@@ -190,6 +190,8 @@ Recommend: A — `/availability` needs row IDs to edit/delete templates, and `/n
 Meanwhile: Created `availability_templates` with `id uuid primary key default gen_random_uuid()` (DB-16) and `notifications` with only the 5 PRD §15 columns (`id, user_id, type, payload, read_at`) so no unlisted column is added without approval (L-10).
 ```
 
+**Resolved (2026-12-03): A.** Added `notifications.created_at timestamptz not null default now()` in `20261203074600_add_notifications_created_at.sql` (Dave approved under L-10); `availability_templates.id` kept.
+
 ### Phase 2A §5 browse: suspended requester's open requests
 
 ```
@@ -199,6 +201,8 @@ Options: A) Hide open requests whose `requester_id` has `is_suspended = true` in
 Recommend: A — hiding them prevents tutors from trying to claim requests from suspended users.
 Meanwhile: Implemented the `requests` SELECT policy with the PRD §5 block filter only (matching `db-add-table` skeleton); waiting on Dave before adding a suspended-requester filter.
 ```
+
+**Resolved (2026-12-03): A.** Updated `requests_select_own_or_open` via `is_profile_active(requester_id)` in `20261203074700_hide_suspended_requesters_in_browse.sql`, and added the matching `claim_request` guard raising `not_found` for a suspended requester in `20261203074701_guard_claim_request_expired_and_suspended.sql`.
 
 ### Phase 2A `claim_request`: claiming an `open` request past `expires_at`
 
@@ -210,6 +214,8 @@ Recommend: A — prevents tutors from claiming stale requests that expired hours
 Meanwhile: Implemented `claim_request` strictly per PRD §6 / N-07 (`WHERE id = $1 AND status = 'open' RETURNING id`), waiting on Dave to approve adding the `expires_at` guard.
 ```
 
+**Resolved (2026-12-03): A.** Added `and r.expires_at > now()` to the atomic `UPDATE` in `claim_request` (`20261203074701_guard_claim_request_expired_and_suspended.sql`), raising `expired` when an open row is past `expires_at`.
+
 ### Phase 2A `book_slot`: re-booking after a `cancelled` booking
 
 ```
@@ -218,4 +224,16 @@ I read: AGENTS.md R-01, R-02; database-schema.md DB-11.
 Options: A) Keep `cancelled` final — `book_slot` accepts only `status = 'confirmed'` with NULL times, and the requester reposts a new request (R-02). B) Allow re-booking a cancelled booking.
 Recommend: A — directly matches R-02 ("The request stays claimed as history. The requester reposts a new request.") and DB-11.
 Meanwhile: Implemented `book_slot` requiring `status = 'confirmed'` and both scheduled times NULL.
+```
+
+**Resolved (2026-12-03): A.** Already enforced in `book_slot` (`status = 'confirmed'` and NULL scheduled times) and covered by `r02_no_rebook_cancelled` in `book_slot_and_cancel.test.sql`.
+
+### Phase 2B §5 browse: hiding own requests in `/requests`
+
+```
+Blocked on: Nothing blocking 2A (to be decided in 2B). Own requests are hidden from `/requests` only by the browse query (`.neq('requester_id', viewerId)`), because RLS lets requesters read their own rows. N-08 allows "in the query", but a client could omit it.
+I read: PRD §5; AGENTS.md N-08, U-02.
+Options: A) Keep the query filter and add a test and a shared query function so it cannot be forgotten. B) Add a database view or function for browse.
+Recommend: A — stays inside the PRD schema (L-10) and matches N-08 ("in the query, RLS or trigger").
+Meanwhile: Nothing built now; waiting for Phase 2B.
 ```
