@@ -260,21 +260,6 @@ isOneToOne: false
 { Args: Record<PropertyKey, never>; Returns: {
               "age_eligibility_confirmed": boolean,"policy_accepted_at": string
             }[]
-                           },
-"has_block_between":
-{ Args: { "a": string,"b": string }; Returns: boolean
-                           },
-"is_active_user":
-{ Args: Record<PropertyKey, never>; Returns: boolean
-                           },
-"is_eligible_user":
-{ Args: Record<PropertyKey, never>; Returns: boolean
-                           },
-"is_profile_active":
-{ Args: { "target_user_id": string }; Returns: boolean
-                           },
-"require_eligible_user":
-{ Args: Record<PropertyKey, never>; Returns: string
                            }
           }
           Enums: {
