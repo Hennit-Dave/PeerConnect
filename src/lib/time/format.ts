@@ -189,6 +189,11 @@ export function previewWindowUtc(
   };
 }
 
+/** The preview window starting at the current instant. Callers stay out of the clock. */
+export function currentPreviewWindowUtc(dayCount: number): { startIso: string; endIso: string } {
+  return previewWindowUtc(Date.now(), dayCount);
+}
+
 export function formatTimeAgo(isoUtc: string): string {
   const thenMs = Date.parse(isoUtc);
   if (Number.isNaN(thenMs)) return '';

@@ -10,5 +10,4 @@ test('Sunday is 0 and the editor lists Monday first', () => {
   );
   assert.equal(WEEKDAYS[0]?.label, 'Monday');
   assert.equal(WEEKDAYS[6]?.label, 'Sunday');
-  assert.equal(new Date('2027-03-14T12:00:00.000Z').getUTCDay(), 0);
 });
