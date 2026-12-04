@@ -122,6 +122,14 @@ Meanwhile: Nightly materialize-availability still runs for every tutor
 
 **Awaiting confirmation (mechanism):** `public.save_availability(p_timezone text, p_ranges jsonb)` is the function that does the rebuild. It is a new public RPC beyond the locked L-14 list. Dave approved the behavior; this function is the mechanism awaiting confirmation. It is not a second auth mode on the Edge Function (SEC-09). The Edge Function still checks only `x-cron-secret`.
 
+### Slot length for materialized availability
+
+```
+Decided by Dave (2026-12-04). Not to be reopened.
+```
+
+**Answer:** Slots are 60 minutes long. Each weekly range is split into 60-minute slots, and a leftover under 60 minutes is dropped. Implemented in `20261204110701_create_availability_materialization.sql`.
+
 ---
 
 ## Open
@@ -390,6 +398,8 @@ Recommend: A — closes the failure without changing DB-05. The range bounds on 
 Meanwhile: No code or migration changed. Recommend holding the hosted apply and deploy of 2D-1 until this is decided.
 ```
 
+**Resolved (2026-12-04): A, widened (Dave).** `20261204132251_harden_availability_templates.sql` adds CHECK constraints (at least 60 minutes, whole 15-minute marks, end before 24:00) and a BEFORE INSERT OR UPDATE trigger (known time zone, at most 3 ranges a day and 21 a tutor, no overlap or touch), and makes `private.materialize_slots` skip a stored row with an unknown time zone. Option B, revoking the client write grants, was rejected because DB-05 and DB-06 say tutors write and delete their own templates directly. Making `save_availability` the only write path would be a separate rule change and task. Proved by `availability_templates_hardening.test.sql`.
+
 ### 2D-1: keyboard and screen-reader gaps on `/availability`
 
 ```
@@ -400,12 +410,23 @@ Recommend: A — small change, and both affect people who do not use a pointer.
 Meanwhile: No change; tab order matches visual order and every control has a name.
 ```
 
-### 2D-1: nightly schedule for `materialize-availability` not built
+**Resolved (2026-12-04): A.** Fixed in commit `16a2ef7`: focus stays on "Save availability" through a save, moves to the first invalid field when validation fails, moves to "Add hours" or the day's switch after a removal, and each time field has its own name when a day has two or more ranges.
+
+### 2D-1: nightly schedule for `materialize-availability` is task 2D-3
 
 ```
-Blocked on: PRD §7 asks for nightly materialization. The Edge Function exists, but no `pg_cron` schedule migration does, and this log has no answer for O-01 (`pg_cron` and `pg_net` enabled on the Supabase project).
-I read: PRD §7; R-03; O-01; L-12
-Options: A) Confirm both extensions can be enabled, then add the schedule in a new migration in a later Phase 2 task B) They are not available, so stop and decide another scheduler
-Recommend: A — R-03 already names `pg_cron` with `pg_net`.
-Meanwhile: Slots refresh when a tutor saves; the nightly run needs a manual invoke until the schedule exists.
+Not a gap. The `pg_cron` schedule is task 2D-3, not part of 2D-1.
+I read: PRD §7; R-03; O-01
+```
+
+**Answered (2026-12-04):** Dave answered O-01: `pg_cron` and `pg_net` are enabled on the hosted PeerConnect Free project (Database, Extensions). Until 2D-3 adds the schedule, slots refresh when a tutor saves, and the nightly run needs a manual invoke. Dave updates the O-01 line in `AGENTS.md` himself.
+
+### 2D-1b: focus is still lost after a third range and after the time-zone button
+
+```
+Blocked on: Nothing blocking 2D-1b. Seen in its keyboard trace (2026-12-04): (1) Enter on "Add hours" for a third range removes that button, and focus falls to the page body. (2) Enter on "Use <time zone> instead" removes the notice, and focus falls to the page body.
+I read: PRD §7; C-11; U-02
+Options: A) Move focus to the new range's start field after a third add, and to "Save availability" after the time-zone button B) Leave both until Phase 5 QA
+Recommend: A — small change, same kind of gap as the two just fixed.
+Meanwhile: No change; both are outside the two gaps 2D-1b named.
 ```
