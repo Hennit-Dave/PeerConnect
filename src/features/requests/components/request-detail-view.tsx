@@ -45,12 +45,19 @@ function RequestDetailSkeleton() {
   );
 }
 
-function DetailHeader() {
+type DetailHeaderProps = {
+  // The unavailable state already ends with its own back button, so it skips the top link.
+  showBackLink?: boolean;
+};
+
+function DetailHeader({ showBackLink = true }: DetailHeaderProps) {
   return (
     <div className="flex flex-col gap-2">
-      <TextLink href="/requests" weight="normal" className="self-start text-sm">
-        Back to open requests
-      </TextLink>
+      {showBackLink ? (
+        <TextLink href="/requests" weight="normal" className="self-start text-sm">
+          Back to open requests
+        </TextLink>
+      ) : null}
       <h1 className="text-2xl font-semibold text-on-surface">Request</h1>
     </div>
   );
@@ -163,7 +170,7 @@ export function RequestDetailView({ requestId, viewerId }: RequestDetailViewProp
   if (!detail) {
     return (
       <PageContainer>
-        <DetailHeader />
+        <DetailHeader showBackLink={false} />
         {claimMutation.error ? (
           <div className="flex flex-col items-start gap-4 rounded-card border border-outline-variant bg-surface-container-lowest p-6 shadow-card">
             <p
