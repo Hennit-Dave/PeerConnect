@@ -44,30 +44,33 @@ export function validateRequestSubjects(subjectIds: readonly string[]): string |
   return undefined;
 }
 
+export const END_BEFORE_START_ERROR = 'End time must be after start time.';
+export const START_IN_FUTURE_ERROR = 'Start time must be in the future.';
+
 export function validatePreferredTimes(times: readonly UtcTimeRange[]): {
   formError?: string;
   rowErrors: Record<number, string>;
 } {
-  const rowErrors: Record<number, string> = {};
   if (times.length > REQUEST_TIMES_MAX) {
     return {
       formError: `Add at most ${REQUEST_TIMES_MAX} preferred time ranges.`,
-      rowErrors,
+      rowErrors: {},
     };
   }
 
+  const nextRowErrors: Record<number, string> = {};
   times.forEach((range, index) => {
     const status = checkUtcRange(range);
     if (status === 'end_before_start') {
-      rowErrors[index] = 'End time must be after start time.';
+      nextRowErrors[index] = END_BEFORE_START_ERROR;
     } else if (status === 'past') {
-      rowErrors[index] = 'Start time must be in the future.';
+      nextRowErrors[index] = START_IN_FUTURE_ERROR;
     } else if (status === 'invalid') {
-      rowErrors[index] = 'Choose a valid date and time range.';
+      nextRowErrors[index] = 'Choose a valid date and time range.';
     }
   });
 
-  return { rowErrors };
+  return { rowErrors: nextRowErrors };
 }
 
 export function validateCreateRequestForm(input: CreateRequestFormInput): CreateRequestFormErrors {
