@@ -463,6 +463,6 @@ The PRD was silent or contradictory on these seven points. Dave decided each one
   - Every animation honours `prefers-reduced-motion`, and the page reads fully without motion (CS-S20, DS-S06).
   - Durations and easings come from the motion tokens in `docs/design/DESIGN.md`. If a token is missing, stop and ask (DS-01).
 
-### Open item
+### Resolved item
 
-- **O-01.** Dave confirms that `pg_cron` and `pg_net` can be enabled on the Supabase project, before Phase 2 scheduler work (R-03).
+- **O-01. Resolved 2026-12-04.** Dave confirmed that `pg_cron` and `pg_net` are enabled on the hosted PeerConnect Free project (Database, Extensions: `pg_cron` in `pg_catalog`, `pg_net` in `extensions`). Phase 2 scheduler work (R-03) may go ahead.
