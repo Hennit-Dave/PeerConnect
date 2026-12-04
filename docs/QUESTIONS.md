@@ -143,6 +143,17 @@ I read: PRD §3, §7; R-01, R-02, R-03; L-14
 - **D4.** No cancel button and no tutor notification in 2D-2. The cancel button belongs to `/bookings/[id]` (R-02). The notification is an open question below.
 - **D5.** Expiry is the database function `public.expire_open_requests()`, executable by `service_role` only, with the `expire-requests` Edge Function as a thin caller. It is an addition to the L-14 list, like `materialize_availability_slots`.
 
+### 2D-3 slot booking gaps and schedules (D1 to D3)
+
+```
+Decided by Dave's reviewer (2026-12-04). Dave can veto.
+I read: PRD §3, §7, §12; R-01, R-03; N-08; O-01
+```
+
+- **D1.** `book_slot` and the requester's slot read refuse a blocked pair, in either direction, and a suspended tutor. Both refusals raise `not_allowed`.
+- **D2.** `materialize-availability` runs at `0 3 * * *` and `expire-requests` at `30 3 * * *`, both UTC.
+- **D3.** `sweep-no-shows` is Phase 4. It is neither scheduled nor built.
+
 ---
 
 ## Open
@@ -457,6 +468,8 @@ Recommend: A — the tutor has to learn the time to attend, and nothing tells th
 Meanwhile: Nothing built.
 ```
 
+**Still open (2026-12-04, 2D-3):** no decision yet. Nothing was built.
+
 ### 2D-2: `book_slot` does not check blocks or the tutor's suspension
 
 ```
@@ -467,6 +480,8 @@ Recommend: A — a suspension is meant to take effect at once, and Dave can alre
 Meanwhile: No change; `book_slot` and the slot policies are as they were.
 ```
 
+**Resolved (2026-12-04): A (2D-3, D1).** `20261204200541_refuse_blocked_or_suspended_slot_booking.sql`, proved by `book_slot_blocks_and_suspension.test.sql`.
+
 ### 2D-2: the tutor's panel still says a time is coming after it is booked
 
 ```
@@ -475,4 +490,26 @@ I read: PRD §6, §7; R-01
 Options: A) Show the session time on the tutor's panel too B) Leave it until `/bookings/[id]` exists in Phase 3
 Recommend: A — the sentence becomes wrong once a time is set.
 Meanwhile: No change; 2D-2 asked for no other change on that screen.
+```
+
+**Resolved (2026-12-04): A (2D-3).** The claiming tutor reads the same session line as the requester, or that the booking was cancelled (commit `2045d57`).
+
+### 2D-3: a missing `project_url` writes part of the cron secret to the logs
+
+```
+Blocked on: Nothing blocking 2D-3. If the Vault secret `project_url` is missing or misnamed while `cron_secret` exists, the scheduled job fails with a Postgres error whose detail echoes the request headers. The first characters of the cron secret (nine in the local run, with the fake value) are then stored in `cron.job_run_details.return_message` and written to the database log. With `cron_secret` missing instead, the function just answers 403.
+I read: PRD §3, §7; R-03; SEC-05, SEC-07; edge-function-job skill, skeleton 4
+Options: A) A new migration reschedules both jobs so each checks that both Vault values exist and raises a fixed error naming the missing one B) Keep the skill's shape, create `project_url` first, and change the secret if such an error ever appears
+Recommend: A — it removes the leak instead of relying on the order of two manual steps. It departs from the skill's exact shape, so it needs approval.
+Meanwhile: Kept the skill's shape. The hosted steps create `project_url` first.
+```
+
+### 2D-3: the local env file and the seed hold different cron secrets
+
+```
+Blocked on: Nothing blocking 2D-3. A scheduled call on the local stack gets 403 when the functions are served with `supabase/.env.local`, because its `CRON_SECRET` is not the fake value that `supabase/seed.sql` stores in Vault (seen 2026-12-04; the file was not read).
+I read: SEC-05, SEC-09; DB-S05; edge-function-job skill, skeleton 4
+Options: A) Dave sets `CRON_SECRET` in `supabase/.env.local` to the seed's fake value B) Leave it, and local scheduled runs stay refused
+Recommend: A — a one-line local change, and the env file is Dave's to edit.
+Meanwhile: The 2D-3 local run used a temporary env file outside the repository.
 ```
