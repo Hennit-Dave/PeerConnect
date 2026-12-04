@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Deno Edge Functions are not part of the Next.js typecheck (B-05).
+    "supabase/functions/**",
   ]),
 ]);
 

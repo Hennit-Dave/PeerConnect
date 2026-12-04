@@ -475,6 +475,13 @@
     // },
   },
 
+  // SEC-09: pg_cron calls this function with x-cron-secret. JWT verification is off for this one function.
+  "functions": {
+    "materialize-availability": {
+      "verify_jwt": false
+    }
+  },
+
   "analytics": {
     "enabled": true,
     "port": 54327,
