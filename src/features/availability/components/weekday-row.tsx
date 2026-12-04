@@ -1,5 +1,9 @@
+import { useRef } from 'react';
+import { flushSync } from 'react-dom';
+
 import { MAX_RANGES_PER_DAY, TIME_INPUT_STEP_SECONDS } from '../constants';
 import type { RangeDraft } from '../draft';
+import { rangeFieldLabel, type RangeField } from '../range-label';
 import type { FieldError } from '../schemas';
 
 type WeekdayRowProps = {
@@ -22,7 +26,7 @@ function fieldError(
   fieldErrors: readonly FieldError[],
   dayOfWeek: number,
   rangeIndex: number,
-  field: 'start' | 'end',
+  field: RangeField,
 ): string | undefined {
   return fieldErrors.find(
     (error) =>
@@ -42,11 +46,21 @@ export function WeekdayRow({
   onAdd,
   onRemove,
 }: WeekdayRowProps) {
+  const switchRef = useRef<HTMLButtonElement>(null);
+  const addButtonRef = useRef<HTMLButtonElement>(null);
+
+  function removeRange(id: string) {
+    // The pressed button leaves the page, so render first and then move focus within the day.
+    flushSync(() => onRemove(id));
+    (addButtonRef.current ?? switchRef.current)?.focus();
+  }
+
   return (
     <li className="flex flex-col gap-3 rounded-card border border-outline-variant bg-surface-container-low p-3">
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-base font-semibold text-on-surface">{label}</h2>
         <button
+          ref={switchRef}
           type="button"
           role="switch"
           aria-checked={isOn}
@@ -74,7 +88,7 @@ export function WeekdayRow({
               <li key={range.id} className="flex flex-col gap-2">
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
                   <label className="flex min-w-0 flex-1 flex-col gap-1 text-xs font-semibold text-on-surface">
-                    <span>{label} start</span>
+                    <span>{rangeFieldLabel(label, 'start', index, ranges.length)}</span>
                     <input
                       type="time"
                       step={TIME_INPUT_STEP_SECONDS}
@@ -87,7 +101,7 @@ export function WeekdayRow({
                     />
                   </label>
                   <label className="flex min-w-0 flex-1 flex-col gap-1 text-xs font-semibold text-on-surface">
-                    <span>{label} end</span>
+                    <span>{rangeFieldLabel(label, 'end', index, ranges.length)}</span>
                     <input
                       type="time"
                       step={TIME_INPUT_STEP_SECONDS}
@@ -103,7 +117,7 @@ export function WeekdayRow({
                     type="button"
                     disabled={isDisabled}
                     aria-label={`Remove ${label} hours ${index + 1}`}
-                    onClick={() => onRemove(range.id)}
+                    onClick={() => removeRange(range.id)}
                     className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-button px-3 text-sm text-on-surface-variant underline hover:text-on-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-50"
                   >
                     Remove
@@ -125,6 +139,7 @@ export function WeekdayRow({
           {ranges.length < MAX_RANGES_PER_DAY ? (
             <li>
               <button
+                ref={addButtonRef}
                 type="button"
                 disabled={isDisabled}
                 aria-label={`Add hours on ${label}`}

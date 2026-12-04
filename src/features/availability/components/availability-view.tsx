@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
+import { flushSync } from 'react-dom';
 
 import { Button } from '@/components/ui/button';
 import { ErrorState } from '@/components/ui/error-state';
@@ -13,6 +14,7 @@ import { useAvailabilitySlots } from '../hooks/use-availability-slots';
 import { useAvailabilityTemplate } from '../hooks/use-availability-template';
 import { useSaveAvailability } from '../hooks/use-save-availability';
 import { validateAvailability, type FieldError } from '../schemas';
+import { SaveControls } from './save-controls';
 import { SlotPreview } from './slot-preview';
 import { WeekdayRow } from './weekday-row';
 
@@ -27,11 +29,6 @@ function makeId(): string {
   return `range-${nextRangeId}`;
 }
 
-function savedMessage(count: number): string {
-  if (count === 1) return 'Saved. You have 1 open slot in the next 14 days.';
-  return `Saved. You have ${count} open slots in the next 14 days.`;
-}
-
 export function AvailabilityView({ userId }: AvailabilityViewProps) {
   const template = useAvailabilityTemplate(userId);
   const slots = useAvailabilitySlots(userId);
@@ -40,6 +37,7 @@ export function AvailabilityView({ userId }: AvailabilityViewProps) {
   const [fieldErrors, setFieldErrors] = useState<FieldError[]>([]);
   const [formError, setFormError] = useState<string | null>(null);
   const [savedCount, setSavedCount] = useState<number | null>(null);
+  const saveButtonRef = useRef<HTMLButtonElement>(null);
 
   function editDraft(update: (current: EditorDraft) => EditorDraft) {
     setDraft((current) => (current ? update(current) : current));
@@ -57,17 +55,25 @@ export function AvailabilityView({ userId }: AvailabilityViewProps) {
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!draft) return;
+    if (!draft || save.isPending) return;
+    const form = event.currentTarget;
     const result = validateAvailability(draft.timeZone, draft.days);
     if (!result.ok) {
-      setFieldErrors(result.fieldErrors);
-      setFormError(result.formError);
-      setSavedCount(null);
+      // Render the errors now, so the invalid field is marked before we look for it.
+      flushSync(() => {
+        setFieldErrors(result.fieldErrors);
+        setFormError(result.formError);
+        setSavedCount(null);
+      });
+      const invalidField = form.querySelector<HTMLElement>('[aria-invalid="true"]');
+      (invalidField ?? saveButtonRef.current)?.focus();
       return;
     }
     setFieldErrors([]);
     setFormError(null);
     setSavedCount(null);
+    // Enter in a time field also submits, and the fields are disabled while saving.
+    saveButtonRef.current?.focus();
     save.mutate(
       { timeZone: draft.timeZone, ranges: result.ranges },
       { onSuccess: (count) => setSavedCount(count) },
@@ -197,19 +203,12 @@ export function AvailabilityView({ userId }: AvailabilityViewProps) {
             {formError}
           </p>
         ) : null}
-        {save.isError ? (
-          <p role="alert" className="text-sm text-error-on-container">
-            {save.error.message}
-          </p>
-        ) : null}
-        {savedCount !== null ? (
-          <p role="status" className="text-sm text-on-surface">
-            {savedMessage(savedCount)}
-          </p>
-        ) : null}
-        <Button type="submit" isPending={save.isPending}>
-          {save.isPending ? 'Saving' : 'Save availability'}
-        </Button>
+        <SaveControls
+          isPending={save.isPending}
+          errorMessage={save.isError ? save.error.message : null}
+          savedCount={savedCount}
+          buttonRef={saveButtonRef}
+        />
       </form>
       <SlotPreview
         slots={slots.data}
