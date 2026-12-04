@@ -113,6 +113,27 @@ body {
 }
 
 /*
+ * Tailwind v4 resets buttons to the arrow cursor. Give every enabled control the hand
+ * pointer, once, here. Disabled and aria-disabled controls get the not-allowed cursor.
+ * This sits in the base layer, so a component's own cursor utility still wins.
+ */
+@layer base {
+  button:not(:disabled),
+  [role='button']:not(:disabled),
+  [role='switch']:not(:disabled),
+  select:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  select:disabled,
+  [aria-disabled='true'] {
+    cursor: not-allowed;
+  }
+}
+
+/*
  * Landing anchor links scroll smoothly, CSS only (R-07). Scoped to the landing page so
  * Next.js route changes elsewhere keep instant scrolling; off under reduced motion.
  */
