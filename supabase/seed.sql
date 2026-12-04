@@ -7,8 +7,9 @@ insert into public.subjects (name, normalized_name) values
   ('Intro to Psychology', 'intro to psychology'),
   ('Data Structures', 'data structures');
 
--- Fake Vault values for the local scheduled jobs. The secret is the throwaway that the untracked
--- local env file gives the Edge Functions. Never put a real value here.
+-- Fake Vault values for the local scheduled jobs. Never put a real value here.
+-- A local scheduled call succeeds only if the untracked local env file sets CRON_SECRET to the
+-- same fake value; otherwise the function answers 403.
 select vault.create_secret('http://host.docker.internal:54321', 'project_url')
  where not exists (select 1 from vault.secrets where name = 'project_url');
 select vault.create_secret('local-dev-secret', 'cron_secret')
