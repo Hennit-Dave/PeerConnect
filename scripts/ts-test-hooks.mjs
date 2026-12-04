@@ -1,3 +1,5 @@
+// Lets `npm test` run src/**/*.test.ts in plain Node: resolves the `@/` alias and
+// extensionless relative imports to .ts files, so no test-runner dependency is needed.
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 

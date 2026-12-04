@@ -13,6 +13,7 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
+    "test": "node --import ./scripts/register-node-tests.mjs --test \"src/**/*.test.ts\"",
     "tokens": "node convert-tokens-to-css.js",
     "tokens:json": "node convert-tokens-to-css.js --json ./docs/design/tokens/tokens.json",
     "build:css": "node convert-tokens-to-css.js"
