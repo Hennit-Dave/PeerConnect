@@ -32,7 +32,7 @@ export function NewRequestForm({ userId }: NewRequestFormProps) {
   const [hasTouchedDesc, setHasTouchedDesc] = useState(false);
   const [selectedSubjects, setSelectedSubjects] = useState<ResolvedSubject[]>([]);
   const [timeRows, setTimeRows] = useState<LocalTimeRow[]>([]);
-  const [isPosted, setIsPosted] = useState(false);
+  const [postedRequestId, setPostedRequestId] = useState<string | null>(null);
 
   const preferredTimes: UtcTimeRange[] = timeRows.map(
     (row) =>
@@ -53,7 +53,7 @@ export function NewRequestForm({ userId }: NewRequestFormProps) {
 
     createRequest.mutate(
       { description, subjectIds, preferredTimes },
-      { onSuccess: () => setIsPosted(true) },
+      { onSuccess: (newId) => setPostedRequestId(newId) },
     );
   }
 
@@ -62,7 +62,7 @@ export function NewRequestForm({ userId }: NewRequestFormProps) {
     setHasTouchedDesc(false);
     setSelectedSubjects([]);
     setTimeRows([]);
-    setIsPosted(false);
+    setPostedRequestId(null);
     createRequest.reset();
   }
 
@@ -84,8 +84,8 @@ export function NewRequestForm({ userId }: NewRequestFormProps) {
     );
   }
 
-  if (isPosted) {
-    return <RequestPostedPanel onPostAnother={resetForm} />;
+  if (postedRequestId) {
+    return <RequestPostedPanel requestId={postedRequestId} onPostAnother={resetForm} />;
   }
 
   return (

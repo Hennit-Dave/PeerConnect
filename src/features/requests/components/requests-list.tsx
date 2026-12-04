@@ -11,6 +11,7 @@ import { PageContainer } from '@/components/ui/page-container';
 import { useOpenRequests } from '../hooks/use-open-requests';
 import { useSubjectFilterOptions } from '../hooks/use-subject-filter-options';
 import { RequestCard } from './request-card';
+import { YourRequestsSection } from './your-requests-section';
 
 type RequestsListProps = {
   viewerId: string;
@@ -90,6 +91,8 @@ export function RequestsList({ viewerId }: RequestsListProps) {
             Post a request
           </Link>
         </header>
+
+        <YourRequestsSection viewerId={viewerId} />
 
         <div className="flex flex-col gap-1.5 sm:max-w-xs">
           <label htmlFor="subject-filter" className="text-sm font-medium text-on-surface">

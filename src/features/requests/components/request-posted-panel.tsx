@@ -4,10 +4,11 @@ import { Button } from '@/components/ui/button';
 import { PageContainer } from '@/components/ui/page-container';
 
 type RequestPostedPanelProps = {
+  requestId: string;
   onPostAnother: () => void;
 };
 
-export function RequestPostedPanel({ onPostAnother }: RequestPostedPanelProps) {
+export function RequestPostedPanel({ requestId, onPostAnother }: RequestPostedPanelProps) {
   return (
     <PageContainer>
       <section className="flex flex-col gap-4 rounded-card border border-outline-variant bg-surface-container-lowest p-6 shadow-card">
@@ -16,6 +17,12 @@ export function RequestPostedPanel({ onPostAnother }: RequestPostedPanelProps) {
           Request posted. Matching tutors have been notified. It stays open for 7 days.
         </p>
         <div className="flex flex-wrap items-center gap-3">
+          <Link
+            href={`/requests/${requestId}`}
+            className="inline-flex min-h-11 items-center justify-center rounded-button bg-tertiary px-4 text-sm font-semibold text-tertiary-on hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          >
+            View your request
+          </Link>
           <Button type="button" variant="secondary" onClick={onPostAnother}>
             Post another
           </Button>
