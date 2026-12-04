@@ -263,6 +263,12 @@ isOneToOne: false
 { Args: Record<PropertyKey, never>; Returns: {
               "age_eligibility_confirmed": boolean,"policy_accepted_at": string
             }[]
+                           },
+"materialize_availability_slots":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
+"save_availability":
+{ Args: { "p_ranges": Json,"p_timezone": string }; Returns: number
                            }
           }
           Enums: {
