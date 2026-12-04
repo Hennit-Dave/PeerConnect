@@ -130,6 +130,19 @@ Decided by Dave (2026-12-04). Not to be reopened.
 
 **Answer:** Slots are 60 minutes long. Each weekly range is split into 60-minute slots, and a leftover under 60 minutes is dropped. Implemented in `20261204110701_create_availability_materialization.sql`.
 
+### 2D-2 slot booking and request expiry (D1 to D5)
+
+```
+Decided by Dave's reviewer (2026-12-04). Dave can veto.
+I read: PRD §3, §7; R-01, R-02, R-03; L-14
+```
+
+- **D1.** The picker is a calendar plus a time list. The reader chooses a day, then a time, then confirms. Days with no open slot are disabled. It uses `react-day-picker`, styled with tokens only.
+- **D2.** Booking is one confirm step with no modal: a line naming the time and a "Book this time" button, which is the only way to book.
+- **D3.** After booking, `/requests/[id]/book` shows a booked panel with the day and time in the requester's time zone and a link back to the request. `/bookings/[id]` stays in Phase 3.
+- **D4.** No cancel button and no tutor notification in 2D-2. The cancel button belongs to `/bookings/[id]` (R-02). The notification is an open question below.
+- **D5.** Expiry is the database function `public.expire_open_requests()`, executable by `service_role` only, with the `expire-requests` Edge Function as a thin caller. It is an addition to the L-14 list, like `materialize_availability_slots`.
+
 ---
 
 ## Open
@@ -429,4 +442,37 @@ I read: PRD §7; C-11; U-02
 Options: A) Move focus to the new range's start field after a third add, and to "Save availability" after the time-zone button B) Leave both until Phase 5 QA
 Recommend: A — small change, same kind of gap as the two just fixed.
 Meanwhile: No change; both are outside the two gaps 2D-1b named.
+```
+
+**Resolved (2026-12-04):** Fixed in 2D-2 (commit `d4220c2`). After "Add hours", focus moves to the new range's start field. After the time-zone button, focus moves to the "Times are in" line.
+
+
+### 2D-2: the tutor is not told when a time is booked
+
+```
+Blocked on: Nothing blocking 2D-2. `book_slot` writes the session time and creates no notification, and PRD §15 lists no trigger event for a booked time.
+I read: PRD §7, §15; R-01; R-02; L-10; DB-17
+Options: A) Notify the tutor when the time is booked. It needs a new notification type, so a migration that changes the `notifications.type` CHECK, and Dave's approval B) Send nothing; the tutor sees the time on `/bookings/[id]` from Phase 3
+Recommend: A — the tutor has to learn the time to attend, and nothing tells them today.
+Meanwhile: Nothing built.
+```
+
+### 2D-2: `book_slot` does not check blocks or the tutor's suspension
+
+```
+Blocked on: Nothing blocking 2D-2. `book_slot` checks that the caller is eligible and is the requester. It does not check for a `blocks` row between the two people, or that the tutor is not suspended. Both can change after the claim.
+I read: PRD §7, §12; N-05, N-07, N-08; DB-11
+Options: A) New migration so `book_slot` refuses a blocked pair or a suspended tutor, and the slot read does the same B) Leave it to Phase 4, when the block and report screens arrive
+Recommend: A — a suspension is meant to take effect at once, and Dave can already suspend a user in the table editor.
+Meanwhile: No change; `book_slot` and the slot policies are as they were.
+```
+
+### 2D-2: the tutor's panel still says a time is coming after it is booked
+
+```
+Blocked on: Nothing blocking 2D-2. On `/requests/[id]`, the claiming tutor reads "You claimed this request. The requester will pick a time next." even after the requester has booked.
+I read: PRD §6, §7; R-01
+Options: A) Show the session time on the tutor's panel too B) Leave it until `/bookings/[id]` exists in Phase 3
+Recommend: A — the sentence becomes wrong once a time is set.
+Meanwhile: No change; 2D-2 asked for no other change on that screen.
 ```
