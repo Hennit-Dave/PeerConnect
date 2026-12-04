@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
 import { ErrorState } from '@/components/ui/error-state';
 import { PageContainer } from '@/components/ui/page-container';
+import { TextLink } from '@/components/ui/text-link';
 
 import { useOpenRequests } from '../hooks/use-open-requests';
 import { useSubjectFilterOptions } from '../hooks/use-subject-filter-options';
@@ -86,6 +87,7 @@ export function RequestsList({ viewerId }: RequestsListProps) {
             <p className="text-sm text-on-surface-variant">
               Browse open tutoring requests from other students.
             </p>
+            <TextLink href="/availability">Set your availability</TextLink>
           </div>
           <Link href="/requests/new" className={POST_LINK_CLASS}>
             Post a request

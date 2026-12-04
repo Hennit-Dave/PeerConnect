@@ -106,6 +106,24 @@ Dave: "The eligibility page should be attached to the create account page and no
 
 ---
 
+## Answered (2026-12-04)
+
+### Immediate slot refresh when weekly hours are saved
+
+```
+Blocked on: PRD §7 materializes slots with a nightly job and does not say whether saving hours rebuilds them immediately, or through which function
+I read: PRD §7; L-14; R-03; SEC-09
+Options: A) Rebuild that tutor's future unbooked slots on save, through a new public.save_availability function B) Wait for the nightly job only
+Recommend: A — the editor would otherwise keep yesterday's open slots until the next night
+Meanwhile: Nightly materialize-availability still runs for every tutor
+```
+
+**Answer (behavior):** Dave approved immediate refresh on 2026-12-04. Saving weekly hours rebuilds that tutor's future unbooked slots at once. The nightly job still runs.
+
+**Awaiting confirmation (mechanism):** `public.save_availability(p_timezone text, p_ranges jsonb)` is the function that does the rebuild. It is a new public RPC beyond the locked L-14 list. Dave approved the behavior; this function is the mechanism awaiting confirmation. It is not a second auth mode on the Edge Function (SEC-09). The Edge Function still checks only `x-cron-secret`.
+
+---
+
 ## Open
 
 ### DESIGN.md §8 spacing vs DS-04
