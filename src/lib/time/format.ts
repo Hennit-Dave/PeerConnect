@@ -139,6 +139,56 @@ export function formatLocalDateLabel(date: Date): string {
   }).format(date);
 }
 
+/** "2:00 PM" in the given zone. Locale defaults to the browser. */
+export function formatLocalTimeOfDay(isoUtc: string, timeZone?: string, locale?: string): string {
+  const date = new Date(isoUtc);
+  if (Number.isNaN(date.getTime())) return '';
+
+  return new Intl.DateTimeFormat(locale, {
+    hour: 'numeric',
+    minute: '2-digit',
+    timeZone: timeZone ?? getBrowserTimeZone(),
+  }).format(date);
+}
+
+/** "Tuesday, Mar 9" in the given zone. Locale defaults to the browser. */
+export function formatLocalDateHeading(isoUtc: string, timeZone?: string, locale?: string): string {
+  const date = new Date(isoUtc);
+  if (Number.isNaN(date.getTime())) return '';
+
+  return new Intl.DateTimeFormat(locale, {
+    weekday: 'long',
+    month: 'short',
+    day: 'numeric',
+    timeZone: timeZone ?? getBrowserTimeZone(),
+  }).format(date);
+}
+
+/** YYYY-MM-DD in the given zone, for grouping only. Not shown to the user. */
+export function localDateKey(isoUtc: string, timeZone?: string): string {
+  const date = new Date(isoUtc);
+  if (Number.isNaN(date.getTime())) return '';
+
+  return new Intl.DateTimeFormat('en-CA', {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    timeZone: timeZone ?? getBrowserTimeZone(),
+  }).format(date);
+}
+
+/** Display window around a clock reading. The database still decides which slots exist. */
+export function previewWindowUtc(
+  nowMs: number,
+  dayCount: number,
+): { startIso: string; endIso: string } {
+  const msPerDay = 24 * 60 * 60 * 1000;
+  return {
+    startIso: new Date(nowMs).toISOString(),
+    endIso: new Date(nowMs + dayCount * msPerDay).toISOString(),
+  };
+}
+
 export function formatTimeAgo(isoUtc: string): string {
   const thenMs = Date.parse(isoUtc);
   if (Number.isNaN(thenMs)) return '';
