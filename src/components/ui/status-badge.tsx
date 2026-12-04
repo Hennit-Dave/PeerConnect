@@ -66,7 +66,7 @@ const STATUS_META: Record<RequestStatus, { label: string; classes: string; icon:
   },
   cancelled: {
     label: 'Cancelled',
-    // L-21: red container uses dark error-on-container text (#4A0C0C on #F4E1E1, 12.38:1).
+    // L-21: red container uses dark error-on-container text (12.38:1 contrast).
     classes: 'bg-error-container text-error-on-container',
     icon: (
       <svg
