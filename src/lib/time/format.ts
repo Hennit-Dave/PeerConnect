@@ -71,33 +71,6 @@ export function checkUtcRange(range: UtcTimeRange): 'ok' | 'invalid' | 'end_befo
   return 'ok';
 }
 
-export function formatUtcRangeInLocalTime(
-  startUtc: string,
-  endUtc: string,
-  timeZone?: string,
-): string {
-  const start = new Date(startUtc);
-  const end = new Date(endUtc);
-  if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return '';
-
-  const tz = timeZone ?? getBrowserTimeZone();
-  const startFmt = new Intl.DateTimeFormat(undefined, {
-    weekday: 'short',
-    month: 'short',
-    day: 'numeric',
-    hour: 'numeric',
-    minute: '2-digit',
-    timeZone: tz,
-  });
-  const endFmt = new Intl.DateTimeFormat(undefined, {
-    hour: 'numeric',
-    minute: '2-digit',
-    timeZoneName: 'short',
-    timeZone: tz,
-  });
-  return `${startFmt.format(start)} – ${endFmt.format(end)}`;
-}
-
 export function getDefaultFutureDate(): Date {
   const tomorrow = new Date();
   tomorrow.setDate(tomorrow.getDate() + 1);
