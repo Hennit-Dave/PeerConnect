@@ -504,6 +504,10 @@ Recommend: A — it removes the leak instead of relying on the order of two manu
 Meanwhile: Kept the skill's shape. The hosted steps create `project_url` first.
 ```
 
+**Resolved (2026-12-04, reviewer, 2D-3b):** A, as one function. `20261204204042_call_edge_functions_from_one_checked_function.sql` adds `private.invoke_edge_function`, which checks both Vault values and raises only fixed messages, and both jobs now call it. Proved by `cron_schedules.test.sql` and a scheduler run with `project_url` missing: the run details read `cron_not_configured` and the database log held no part of the secret.
+
+Left for Dave: skeleton 4 of `.agents/skills/edge-function-job/SKILL.md` still shows the inline form that leaked (not edited, GIT-07). Separately, a `vault.create_secret` statement typed by hand that fails is written to the database log with its value (seen locally with a throwaway value).
+
 ### 2D-3: the local env file and the seed hold different cron secrets
 
 ```
@@ -513,3 +517,5 @@ Options: A) Dave sets `CRON_SECRET` in `supabase/.env.local` to the seed's fake 
 Recommend: A — a one-line local change, and the env file is Dave's to edit.
 Meanwhile: The 2D-3 local run used a temporary env file outside the repository.
 ```
+
+**Still open (2026-12-04, 2D-3b):** Dave's own `supabase/.env.local` does not hold the seed's fake secret, so the local jobs get 403 if the functions are served with it. The file was not read or changed.
