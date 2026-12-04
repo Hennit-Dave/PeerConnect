@@ -40,6 +40,8 @@ export type RequestViewerBooking = {
   tutorId: string;
   requesterId: string;
   status: BookingStatus;
+  scheduledStartUtc: string | null;
+  scheduledEndUtc: string | null;
 };
 
 export type RequestDetail = {
@@ -76,6 +78,8 @@ type RawBooking = {
   tutor_id: string;
   requester_id: string;
   status: BookingStatus;
+  scheduled_start_utc: string | null;
+  scheduled_end_utc: string | null;
 };
 
 type RawOpenRequestRow = {
@@ -230,7 +234,7 @@ export async function getRequestDetail({
   const { data, error } = await supabase
     .from('requests')
     .select(
-      'id, requester_id, description, status, preferred_times, created_at, expires_at, profiles!requests_requester_id_fkey(avg_rating, rating_count), request_subjects(subjects(id, name, normalized_name)), bookings(id, tutor_id, requester_id, status)',
+      'id, requester_id, description, status, preferred_times, created_at, expires_at, profiles!requests_requester_id_fkey(avg_rating, rating_count), request_subjects(subjects(id, name, normalized_name)), bookings(id, tutor_id, requester_id, status, scheduled_start_utc, scheduled_end_utc)',
     )
     .eq('id', requestId)
     .maybeSingle();
@@ -247,6 +251,8 @@ export async function getRequestDetail({
           tutorId: rawBooking.tutor_id,
           requesterId: rawBooking.requester_id,
           status: rawBooking.status,
+          scheduledStartUtc: rawBooking.scheduled_start_utc,
+          scheduledEndUtc: rawBooking.scheduled_end_utc,
         }
       : null;
 

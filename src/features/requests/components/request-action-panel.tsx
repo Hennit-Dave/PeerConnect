@@ -9,6 +9,8 @@ import { StatusBadge } from '@/components/ui/status-badge';
 import { ClaimRequestError } from '../error-messages';
 import type { RequestDetail } from '../queries';
 
+import { ClaimedOwnerStep } from './claimed-owner-step';
+
 type RequestActionPanelProps = {
   detail: RequestDetail;
   viewerId: string;
@@ -200,9 +202,7 @@ export function RequestActionPanel({
             {cancelError.message}
           </p>
         ) : null}
-        <p className="text-sm text-on-surface">
-          A tutor has claimed this request. Choosing a time comes next.
-        </p>
+        <ClaimedOwnerStep requestId={detail.id} booking={detail.booking} />
       </ActionCard>
     );
   }
