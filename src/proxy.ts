@@ -90,10 +90,10 @@ export async function proxy(request: NextRequest) {
     );
   }
 
-  // Answered QUESTIONS (2026-12-01): signed-in `/` → own profile until Phase 2.
+  // Answered QUESTIONS (2026-12-04): signed-in `/` → `/requests` (R-07).
   if (pathname === '/') {
     const url = request.nextUrl.clone();
-    url.pathname = `/profile/${user.id}`;
+    url.pathname = '/requests';
     return withSessionCookies(NextResponse.redirect(url), supabaseResponse);
   }
 
