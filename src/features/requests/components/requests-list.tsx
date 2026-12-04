@@ -95,22 +95,37 @@ export function RequestsList({ viewerId }: RequestsListProps) {
           <label htmlFor="subject-filter" className="text-sm font-medium text-on-surface">
             Filter by subject
           </label>
-          <select
-            id="subject-filter"
-            value={selectedSubject ?? ''}
-            onChange={(event) => handleSubjectChange(event.target.value)}
-            className="min-h-11 w-full rounded-input border border-outline bg-surface-container-lowest px-3 text-base text-on-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-          >
-            <option value="">All subjects</option>
-            {subjectOptions.map((option) => (
-              <option key={option.id} value={option.normalizedName}>
-                {option.name}
-              </option>
-            ))}
-            {selectedSubject && !activeOption ? (
-              <option value={selectedSubject}>{selectedSubject}</option>
-            ) : null}
-          </select>
+          <div className="relative">
+            <select
+              id="subject-filter"
+              value={selectedSubject ?? ''}
+              onChange={(event) => handleSubjectChange(event.target.value)}
+              className="min-h-11 w-full appearance-none rounded-input border border-outline bg-surface-container-lowest pl-3 pr-10 text-base text-on-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            >
+              <option value="">All subjects</option>
+              {subjectOptions.map((option) => (
+                <option key={option.id} value={option.normalizedName}>
+                  {option.name}
+                </option>
+              ))}
+              {selectedSubject && !activeOption ? (
+                <option value={selectedSubject}>{selectedSubject}</option>
+              ) : null}
+            </select>
+            {/* Native arrow is hidden (appearance-none) so its inset matches the text's left padding. */}
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 20 20"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="pointer-events-none absolute right-3 top-1/2 size-5 -translate-y-1/2 text-on-surface-variant"
+            >
+              <path d="m5 7.5 5 5 5-5" />
+            </svg>
+          </div>
         </div>
 
         {isLoading ? (
