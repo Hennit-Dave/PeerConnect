@@ -1,7 +1,7 @@
 import { createClient } from '@/lib/supabase/browser';
+import { MAX_SLOTS_IN_WINDOW } from '@/lib/time/slot-window';
 import type { Json } from '@/types/database.types';
 
-import { SLOT_PREVIEW_LIMIT } from './constants';
 import { toAvailabilityUserMessage } from './error-messages';
 import type { SaveRange } from './schemas';
 
@@ -35,7 +35,7 @@ export async function fetchAvailabilityTemplate(userId: string): Promise<Availab
     .eq('tutor_id', userId)
     .order('day_of_week', { ascending: true })
     .order('local_start_time', { ascending: true })
-    .limit(SLOT_PREVIEW_LIMIT);
+    .limit(MAX_SLOTS_IN_WINDOW);
 
   if (error) throw new Error(toAvailabilityUserMessage(error.message));
 
@@ -61,7 +61,7 @@ export async function fetchOwnSlots(
     .gt('start_utc', window.startIso)
     .lt('start_utc', window.endIso)
     .order('start_utc', { ascending: true })
-    .limit(SLOT_PREVIEW_LIMIT);
+    .limit(MAX_SLOTS_IN_WINDOW);
 
   if (error) throw new Error(toAvailabilityUserMessage(error.message));
 

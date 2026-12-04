@@ -1,9 +1,9 @@
 import { EmptyState } from '@/components/ui/empty-state';
 import { ErrorState } from '@/components/ui/error-state';
 import { formatLocalTimeOfDay, getBrowserTimeZone } from '@/lib/time/format';
+import { groupByLocalDate } from '@/lib/time/group-by-local-date';
+import { MAX_SLOTS_IN_WINDOW } from '@/lib/time/slot-window';
 
-import { SLOT_PREVIEW_LIMIT } from '../constants';
-import { groupSlotsByLocalDate } from '../group-slots';
 import type { AvailabilitySlot } from '../queries';
 
 type SlotPreviewProps = {
@@ -39,11 +39,11 @@ export function SlotPreview({
       ) : (
         <>
           <ul className="flex flex-col gap-4">
-            {groupSlotsByLocalDate(slots, timeZone).map((group) => (
+            {groupByLocalDate(slots, timeZone).map((group) => (
               <li key={group.key} className="flex flex-col gap-2">
                 <h3 className="text-sm font-semibold text-on-surface">{group.heading}</h3>
                 <ul className="flex flex-col gap-2">
-                  {group.slots.map((slot) => (
+                  {group.items.map((slot) => (
                     <li
                       key={slot.id}
                       className="flex min-h-11 items-center justify-between gap-3 rounded-card bg-surface-container-lowest px-3 py-2"
@@ -63,9 +63,9 @@ export function SlotPreview({
               </li>
             ))}
           </ul>
-          {slots.length === SLOT_PREVIEW_LIMIT ? (
+          {slots.length === MAX_SLOTS_IN_WINDOW ? (
             <p className="text-sm text-on-surface-variant">
-              This list shows the first {SLOT_PREVIEW_LIMIT} hours.
+              This list shows the first {MAX_SLOTS_IN_WINDOW} hours.
             </p>
           ) : null}
         </>

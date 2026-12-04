@@ -1,8 +1,5 @@
 'use client';
 
-import Link from 'next/link';
-
-import { EmptyState } from '@/components/ui/empty-state';
 import { ErrorState } from '@/components/ui/error-state';
 import { PageContainer } from '@/components/ui/page-container';
 import { StatusBadge } from '@/components/ui/status-badge';
@@ -10,21 +7,18 @@ import { SubjectChip } from '@/components/ui/subject-chip';
 import { TextLink } from '@/components/ui/text-link';
 import { formatLocalDateTime, formatTimeAgo, formatUtcRangeInLocalTime } from '@/lib/time/format';
 
-import { REQUEST_UNAVAILABLE_MESSAGE } from '../error-messages';
 import { useCancelRequest } from '../hooks/use-cancel-request';
 import { useClaimRequest } from '../hooks/use-claim-request';
 import { useRequestDetail } from '../hooks/use-request-detail';
 import type { RequestDetail } from '../queries';
 
 import { RequestActionPanel } from './request-action-panel';
+import { BackToOpenRequestsLink, RequestUnavailable } from './request-unavailable';
 
 type RequestDetailViewProps = {
   requestId: string;
   viewerId: string;
 };
-
-const BACK_BUTTON_LINK_CLASS =
-  'inline-flex min-h-11 items-center justify-center rounded-button border border-outline bg-surface-container-lowest px-4 text-sm font-semibold text-on-surface hover:bg-surface-container-high focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary';
 
 function RequestDetailSkeleton() {
   return (
@@ -179,19 +173,10 @@ export function RequestDetailView({ requestId, viewerId }: RequestDetailViewProp
             >
               {claimMutation.error.message}
             </p>
-            <Link href="/requests" className={BACK_BUTTON_LINK_CLASS}>
-              Back to open requests
-            </Link>
+            <BackToOpenRequestsLink />
           </div>
         ) : (
-          <EmptyState
-            message={REQUEST_UNAVAILABLE_MESSAGE}
-            action={
-              <Link href="/requests" className={BACK_BUTTON_LINK_CLASS}>
-                Back to open requests
-              </Link>
-            }
-          />
+          <RequestUnavailable />
         )}
       </PageContainer>
     );

@@ -3,8 +3,8 @@
 import { useQuery } from '@tanstack/react-query';
 
 import { currentPreviewWindowUtc } from '@/lib/time/format';
+import { SLOT_WINDOW_DAYS } from '@/lib/time/slot-window';
 
-import { SLOT_WINDOW_DAYS } from '../constants';
 import { availabilityKeys } from '../keys';
 import { fetchOwnSlots } from '../queries';
 

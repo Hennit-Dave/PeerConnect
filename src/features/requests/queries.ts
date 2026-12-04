@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/browser';
+import { isUuid } from '@/lib/text/is-uuid';
 import type { UtcTimeRange } from '@/lib/time/format';
 import type { Enums } from '@/types/database.types';
 
@@ -85,8 +86,6 @@ type RawOpenRequestRow = {
   profiles: RawProfile | RawProfile[] | null;
   request_subjects: RawRequestSubject[] | null;
 };
-
-const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function unwrapOne<T>(value: T | T[] | null | undefined): T | null {
   if (!value) return null;
@@ -225,7 +224,7 @@ export async function getRequestDetail({
   requestId,
   viewerId,
 }: GetRequestDetailParams): Promise<RequestDetail | null> {
-  if (!UUID_PATTERN.test(requestId) || !UUID_PATTERN.test(viewerId)) return null;
+  if (!isUuid(requestId) || !isUuid(viewerId)) return null;
 
   const supabase = createClient();
   const { data, error } = await supabase

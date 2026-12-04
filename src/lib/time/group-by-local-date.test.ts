@@ -1,10 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { groupSlotsByLocalDate } from './group-slots';
-import type { AvailabilitySlot } from './queries';
+import { groupByLocalDate } from './group-by-local-date';
 
-const slots: AvailabilitySlot[] = [
+const slots = [
   {
     id: 'early',
     startUtc: '2027-03-08T14:00:00.000Z',
@@ -20,10 +19,10 @@ const slots: AvailabilitySlot[] = [
 ];
 
 test('slots group by the browser zone calendar day', () => {
-  const groups = groupSlotsByLocalDate(slots, 'Asia/Tokyo');
+  const groups = groupByLocalDate(slots, 'Asia/Tokyo');
   assert.deepEqual(
     groups.map((group) => group.key),
     ['2027-03-08', '2027-03-09'],
   );
-  assert.equal(groups[1]?.slots[0]?.isBooked, true);
+  assert.equal(groups[1]?.items[0]?.isBooked, true);
 });
