@@ -394,8 +394,18 @@ Meanwhile: No code or migration changed. Recommend holding the hosted apply and 
 
 ```
 Blocked on: Nothing blocking 2D-1. (1) After Enter on "Remove" and after Enter on "Save availability", focus falls to the page body. (2) With two or more ranges on one day, the time fields share a name (two "Tuesday start", two "Tuesday end"), while the Remove buttons are numbered.
-I read: PRD §7; C-11; DS-09
+I read: PRD §7; C-11
 Options: A) Move focus to "Add hours" after a removal, keep it on Save after saving, and number the time-field names when a day has more than one range B) Leave as is until Phase 5 QA
 Recommend: A — small change, and both affect people who do not use a pointer.
 Meanwhile: No change; tab order matches visual order and every control has a name.
+```
+
+### 2D-1: nightly schedule for `materialize-availability` not built
+
+```
+Blocked on: PRD §7 asks for nightly materialization. The Edge Function exists, but no `pg_cron` schedule migration does, and this log has no answer for O-01 (`pg_cron` and `pg_net` enabled on the Supabase project).
+I read: PRD §7; R-03; O-01; L-12
+Options: A) Confirm both extensions can be enabled, then add the schedule in a new migration in a later Phase 2 task B) They are not available, so stop and decide another scheduler
+Recommend: A — R-03 already names `pg_cron` with `pg_net`.
+Meanwhile: Slots refresh when a tutor saves; the nightly run needs a manual invoke until the schedule exists.
 ```
