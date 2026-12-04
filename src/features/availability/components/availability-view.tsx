@@ -38,6 +38,7 @@ export function AvailabilityView({ userId }: AvailabilityViewProps) {
   const [formError, setFormError] = useState<string | null>(null);
   const [savedCount, setSavedCount] = useState<number | null>(null);
   const saveButtonRef = useRef<HTMLButtonElement>(null);
+  const timeZoneLineRef = useRef<HTMLParagraphElement>(null);
 
   function editDraft(update: (current: EditorDraft) => EditorDraft) {
     setDraft((current) => (current ? update(current) : current));
@@ -51,6 +52,12 @@ export function AvailabilityView({ userId }: AvailabilityViewProps) {
       ...current,
       days: current.days.map((day) => (day.dayOfWeek === dayOfWeek ? update(day) : day)),
     }));
+  }
+
+  function switchTimeZone(timeZone: string) {
+    // The notice and its button leave the page, so move focus to the line that changed.
+    flushSync(() => editDraft((current) => ({ ...current, timeZone })));
+    timeZoneLineRef.current?.focus();
   }
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
@@ -132,17 +139,19 @@ export function AvailabilityView({ userId }: AvailabilityViewProps) {
     <PageContainer>
       <AvailabilityHeader />
       <form className="flex flex-col gap-4" onSubmit={onSubmit}>
-        <p className="text-sm text-on-surface">Times are in {draft.timeZone}.</p>
+        <p
+          ref={timeZoneLineRef}
+          tabIndex={-1}
+          className="text-sm text-on-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        >
+          Times are in {draft.timeZone}.
+        </p>
         {showZoneNotice ? (
           <div className="flex flex-col items-start gap-2 rounded-card bg-surface-container-low p-3">
             <p className="text-sm text-on-surface">
               These hours were saved in {savedZone}. Your browser is set to {browserZone}.
             </p>
-            <Button
-              type="button"
-              variant="secondary"
-              onClick={() => editDraft((current) => ({ ...current, timeZone: browserZone }))}
-            >
+            <Button type="button" variant="secondary" onClick={() => switchTimeZone(browserZone)}>
               Use {browserZone} instead
             </Button>
           </div>

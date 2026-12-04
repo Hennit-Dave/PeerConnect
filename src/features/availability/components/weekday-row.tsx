@@ -48,6 +48,7 @@ export function WeekdayRow({
 }: WeekdayRowProps) {
   const switchRef = useRef<HTMLButtonElement>(null);
   const addButtonRef = useRef<HTMLButtonElement>(null);
+  const rowRef = useRef<HTMLLIElement>(null);
 
   function removeRange(id: string) {
     // The pressed button leaves the page, so render first and then move focus within the day.
@@ -55,8 +56,17 @@ export function WeekdayRow({
     (addButtonRef.current ?? switchRef.current)?.focus();
   }
 
+  function addRange() {
+    flushSync(onAdd);
+    const starts = rowRef.current?.querySelectorAll<HTMLInputElement>('input[data-field="start"]');
+    starts?.[starts.length - 1]?.focus();
+  }
+
   return (
-    <li className="flex flex-col gap-3 rounded-card border border-outline-variant bg-surface-container-low p-3">
+    <li
+      ref={rowRef}
+      className="flex flex-col gap-3 rounded-card border border-outline-variant bg-surface-container-low p-3"
+    >
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-base font-semibold text-on-surface">{label}</h2>
         <button
@@ -91,6 +101,7 @@ export function WeekdayRow({
                     <span>{rangeFieldLabel(label, 'start', index, ranges.length)}</span>
                     <input
                       type="time"
+                      data-field="start"
                       step={TIME_INPUT_STEP_SECONDS}
                       disabled={isDisabled}
                       value={range.start}
@@ -143,7 +154,7 @@ export function WeekdayRow({
                 type="button"
                 disabled={isDisabled}
                 aria-label={`Add hours on ${label}`}
-                onClick={onAdd}
+                onClick={addRange}
                 className="inline-flex min-h-11 items-center justify-center rounded-button px-3 text-sm font-semibold text-primary underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-50"
               >
                 Add hours
