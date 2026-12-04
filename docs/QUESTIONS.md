@@ -295,6 +295,8 @@ Recommend: A — `/requests` is now built and is the natural home screen for sig
 Meanwhile: Left `src/proxy.ts` untouched; signed-in `/` still redirects to `/profile/[userId]` and signed-out `/` still shows the landing page.
 ```
 
+**Resolved (2026-12-04): A.** Changed the signed-in `/` redirect line in `src/proxy.ts` (line 96) from `/profile/${user.id}` to `/requests`.
+
 ### Phase 2B-2 viewing and cancelling own open requests before 2C
 
 ```
