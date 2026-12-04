@@ -1,8 +1,8 @@
 import { ButtonLink } from '@/components/ui/button-link';
-import { CLOSED_BOOKING_MESSAGES } from '@/features/bookings/constants';
-import { formatLocalSession, getBrowserTimeZone } from '@/lib/time/format';
 
 import type { RequestViewerBooking } from '../queries';
+
+import { BookingSummary } from './booking-summary';
 
 type ClaimedOwnerStepProps = {
   requestId: string;
@@ -18,25 +18,20 @@ export function ClaimedOwnerStep({ requestId, booking }: ClaimedOwnerStepProps) 
       </p>
     );
   }
-  if (booking.status !== 'confirmed') {
-    return <p className="text-sm text-on-surface">{CLOSED_BOOKING_MESSAGES[booking.status]}</p>;
-  }
-  if (booking.scheduledStartUtc && booking.scheduledEndUtc) {
-    const timeZone = getBrowserTimeZone();
-    return (
-      <p className="text-sm text-on-surface">
-        Session: {formatLocalSession(booking.scheduledStartUtc, booking.scheduledEndUtc, timeZone)}{' '}
-        ({timeZone})
-      </p>
-    );
-  }
 
   return (
-    <>
-      <p className="text-sm text-on-surface">A tutor has claimed this request. Pick a time next.</p>
-      <ButtonLink href={`/requests/${requestId}/book`} className="w-full text-sm">
-        Pick a time
-      </ButtonLink>
-    </>
+    <BookingSummary
+      booking={booking}
+      waiting={
+        <>
+          <p className="text-sm text-on-surface">
+            A tutor has claimed this request. Pick a time next.
+          </p>
+          <ButtonLink href={`/requests/${requestId}/book`} className="w-full text-sm">
+            Pick a time
+          </ButtonLink>
+        </>
+      }
+    />
   );
 }

@@ -9,6 +9,7 @@ import { StatusBadge } from '@/components/ui/status-badge';
 import { ClaimRequestError } from '../error-messages';
 import type { RequestDetail } from '../queries';
 
+import { BookingSummary } from './booking-summary';
 import { ClaimedOwnerStep } from './claimed-owner-step';
 
 type RequestActionPanelProps = {
@@ -139,9 +140,14 @@ export function RequestActionPanel({
   if (!isOwner && (hasJustClaimed || (detail.status === 'claimed' && isBookingTutor))) {
     return (
       <ActionCard>
-        <p className="text-sm text-on-surface">
-          You claimed this request. The requester will pick a time next.
-        </p>
+        <BookingSummary
+          booking={detail.booking}
+          waiting={
+            <p className="text-sm text-on-surface">
+              You claimed this request. The requester will pick a time next.
+            </p>
+          }
+        />
         <Link href="/requests" className={OUTLINE_LINK_CLASS}>
           Back to open requests
         </Link>
