@@ -164,6 +164,34 @@ export function formatLocalDateHeading(isoUtc: string, timeZone?: string, locale
   }).format(date);
 }
 
+/** "2:00 PM to 3:00 PM" in the given zone, naming the second day if the span crosses midnight. */
+export function formatLocalTimeSpan(
+  startUtc: string,
+  endUtc: string,
+  timeZone?: string,
+  locale?: string,
+): string {
+  const start = formatLocalTimeOfDay(startUtc, timeZone, locale);
+  const end = formatLocalTimeOfDay(endUtc, timeZone, locale);
+  if (!start || !end) return '';
+  if (localDateKey(startUtc, timeZone) === localDateKey(endUtc, timeZone)) {
+    return `${start} to ${end}`;
+  }
+  return `${start} to ${formatLocalDateHeading(endUtc, timeZone, locale)}, ${end}`;
+}
+
+/** "Tuesday, Mar 9, 2:00 PM to 3:00 PM" in the given zone. */
+export function formatLocalSession(
+  startUtc: string,
+  endUtc: string,
+  timeZone?: string,
+  locale?: string,
+): string {
+  const span = formatLocalTimeSpan(startUtc, endUtc, timeZone, locale);
+  if (!span) return '';
+  return `${formatLocalDateHeading(startUtc, timeZone, locale)}, ${span}`;
+}
+
 /** YYYY-MM-DD in the given zone, for grouping only. Not shown to the user. */
 export function localDateKey(isoUtc: string, timeZone?: string): string {
   const date = new Date(isoUtc);

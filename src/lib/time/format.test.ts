@@ -3,7 +3,9 @@ import test from 'node:test';
 
 import {
   formatLocalDateHeading,
+  formatLocalSession,
   formatLocalTimeOfDay,
+  formatLocalTimeSpan,
   localDateKey,
   previewWindowUtc,
 } from './format';
@@ -37,4 +39,23 @@ test('formatters return an empty string for a bad timestamp', () => {
   assert.equal(formatLocalTimeOfDay('not-a-time', TOKYO, 'en-US'), '');
   assert.equal(formatLocalDateHeading('not-a-time', TOKYO, 'en-US'), '');
   assert.equal(localDateKey('not-a-time', TOKYO), '');
+});
+
+test('formatLocalSession names the day and both times in the given zone', () => {
+  assert.equal(
+    formatLocalSession('2027-03-08T20:00:00Z', '2027-03-08T21:00:00Z', 'America/Chicago', 'en-US'),
+    'Monday, Mar 8, 2:00 PM to 3:00 PM',
+  );
+  assert.equal(
+    formatLocalSession('2027-03-08T20:00:00Z', '2027-03-08T21:00:00Z', TOKYO, 'en-US'),
+    'Tuesday, Mar 9, 5:00 AM to 6:00 AM',
+  );
+});
+
+test('formatLocalTimeSpan names the second day when the span crosses midnight', () => {
+  assert.equal(
+    formatLocalTimeSpan('2027-03-08T14:00:00Z', '2027-03-08T15:00:00Z', TOKYO, 'en-US'),
+    '11:00 PM to Tuesday, Mar 9, 12:00 AM',
+  );
+  assert.equal(formatLocalTimeSpan('bad', 'bad', TOKYO, 'en-US'), '');
 });
