@@ -248,6 +248,8 @@ Recommend: A — preserves block privacy while keeping the distinct `blocked` er
 Meanwhile: Nothing built now; waiting for Phase 2C.
 ```
 
+**Resolved (2026-12-04): A.** `toClaimRequestError` in `src/features/requests/error-messages.ts` maps `blocked`, `not_found`, `own_request`, and `not_allowed` to one generic `"This request isn't available."` message.
+
 ### Phase 2B-1 matching notifications: database function instead of Edge Function (L-14)
 
 ```
@@ -284,6 +286,8 @@ Recommend: A — avoids linking to a route that does not exist yet while giving 
 Meanwhile: Nothing built yet; applies to 2B-2 UI.
 ```
 
+**Resolved (2026-12-04): A.** `RequestPostedPanel` now includes a `"View your request"` link to `/requests/[id]` using the id returned by `create_request` (Dave's decision 1, 2026-12-04).
+
 
 ### Phase 2B-2 signed-in `/` redirect requires editing `src/proxy.ts`
 
@@ -307,6 +311,8 @@ Recommend: A — gives requesters a clear way to manage and cancel their own ope
 Meanwhile: `/requests/new` shows the live cap message when 5 open requests exist and does not build ahead (P-01).
 ```
 
+**Resolved (2026-12-04): A.** Added a `"Your requests"` section above the open list on `/requests` showing the viewer's own `open` and `claimed` requests (limit 10, newest first, empty state renders nothing) linking to `/requests/[id]` (Dave's decision 1, 2026-12-04).
+
 ### Phase 2B-2 "post as flexible" affordance on `/requests/new`
 
 ```
@@ -315,4 +321,43 @@ I read: PRD §3; AGENTS.md U-02, U-05.
 Options: A) Keep the current optional picker with helper text (zero extra controls, clean flow). B) Add an explicit "Flexible / Specific times" segmented choice or checkbox that collapses the picker when flexible.
 Recommend: A — leaving the list empty is already zero-friction and matches the PRD's optional preferred times without adding state.
 Meanwhile: Implemented option A on `/requests/new`.
+```
+
+
+### Phase 2C booking and slot-selection links deferred (P-01, R-01)
+
+```
+Decided by Dave (2026-12-04). Not to be reopened.
+```
+
+**Resolved (2026-12-04):** Claiming on `/requests/[id]` creates the `bookings` row (`status = 'confirmed'`, NULL scheduled times), while `/requests/[id]/book` arrives in 2D and `/bookings/[id]` (with chat and booking cancel) arrives in Phase 3. `/requests/[id]` shows plain next-step text with no links to unbuilt routes.
+
+### Phase 2C requester name or profile link on `/requests/[id]`
+
+```
+Blocked on: Nothing blocking 2C. PRD §5 and §6 list subject tags, description, and requester `avg_rating`, without naming the requester or linking to `/profile/[userId]`.
+I read: PRD §2, §5, §6; AGENTS.md U-02, U-05.
+Options: A) Keep `/requests/[id]` anonymous until a booking exists (show rating only, reveal names on `/bookings/[id]` in Phase 3). B) Show the requester's `full_name` linking to `/profile/[userId]` on `/requests/[id]`.
+Recommend: A — keeps open requests focused on the academic topic and rating while preserving requester privacy before a match.
+Meanwhile: Built `/requests/[id]` without the requester's name or profile link.
+```
+
+### Phase 2C claimed-by-another-tutor requests show `"This request isn't available."`
+
+```
+Blocked on: Nothing blocking 2C. Once Tutor T claims a request, RLS hides that `claimed` row from non-participant Tutor T2 on a fresh load, so `/requests/[id]` renders `"This request isn't available."` identically to blocked, suspended, expired, or missing requests.
+I read: PRD §5, §6; AGENTS.md N-07, N-08, U-02, U-05; security.md SEC-06.
+Options: A) Keep one identical `"This request isn't available."` screen on fresh loads for all non-visible rows (while a stale-page race click still shows `"Someone else claimed this request first."`). B) Expose a separate public status read for claimed requests.
+Recommend: A — avoids widening RLS or leaking whether a hidden request was claimed versus blocked or suspended.
+Meanwhile: Implemented option A through existing RLS and `getRequestDetail`.
+```
+
+### Phase 2C `"Your requests"` history scope on `/requests`
+
+```
+Blocked on: Nothing blocking 2C. `"Your requests"` on `/requests` currently queries the viewer's newest 10 `open` and `claimed` requests, omitting `cancelled` and `expired` rows so the active browse page stays compact.
+I read: PRD §3, §5; AGENTS.md R-02, U-02, U-05.
+Options: A) Keep `"Your requests"` scoped to active (`open` and `claimed`, limit 10) requests. B) Add a toggle or pagination later to view past `cancelled` and `expired` requests.
+Recommend: A — keeps `/requests` focused on active requests while direct links to `/requests/[id]` still show `cancelled` and `expired` states.
+Meanwhile: Implemented option A (`status in ('open', 'claimed')`, limit 10).
 ```
