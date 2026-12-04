@@ -379,3 +379,23 @@ Options: A) Keep `"Your requests"` scoped to active (`open` and `claimed`, limit
 Recommend: A — keeps `/requests` focused on active requests while direct links to `/requests/[id]` still show `cancelled` and `expired` states.
 Meanwhile: Implemented option A (`status in ('open', 'claimed')`, limit 10).
 ```
+
+### 2D-1: a direct insert with a bad time zone stops materialization for every tutor
+
+```
+Blocked on: `authenticated` may INSERT and UPDATE its own `availability_templates` rows directly, and the table only checks the length of `timezone`. One row with `Mars/Olympus` makes `materialize_availability_slots()` raise `time zone "Mars/Olympus" not recognized`, so the nightly job adds no slots for anyone (reproduced locally on 2026-12-04, rolled back). The same path skips the `save_availability` range bounds.
+I read: PRD §7; DB-05, DB-17; SEC-12; B-02; L-12
+Options: A) New migration with a BEFORE INSERT OR UPDATE trigger on `availability_templates` that rejects a time zone missing from `pg_timezone_names`, and make `private.materialize_slots` skip any bad row already stored; DB-05 direct writes stay B) New migration that revokes direct INSERT, UPDATE and DELETE so `save_availability` is the only write path; needs DB-05 changed first
+Recommend: A — closes the failure without changing DB-05. The range bounds on direct writes would still need a decision.
+Meanwhile: No code or migration changed. Recommend holding the hosted apply and deploy of 2D-1 until this is decided.
+```
+
+### 2D-1: keyboard and screen-reader gaps on `/availability`
+
+```
+Blocked on: Nothing blocking 2D-1. (1) After Enter on "Remove" and after Enter on "Save availability", focus falls to the page body. (2) With two or more ranges on one day, the time fields share a name (two "Tuesday start", two "Tuesday end"), while the Remove buttons are numbered.
+I read: PRD §7; C-11; DS-09
+Options: A) Move focus to "Add hours" after a removal, keep it on Save after saving, and number the time-field names when a day has more than one range B) Leave as is until Phase 5 QA
+Recommend: A — small change, and both affect people who do not use a pointer.
+Meanwhile: No change; tab order matches visual order and every control has a name.
+```
