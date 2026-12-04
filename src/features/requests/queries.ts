@@ -1,7 +1,13 @@
 import { createClient } from '@/lib/supabase/browser';
+import type { UtcTimeRange } from '@/lib/time/format';
+import type { Enums } from '@/types/database.types';
 
-import { REQUEST_PAGE_SIZE } from './constants';
+import { OWN_REQUESTS_LIMIT, REQUEST_PAGE_SIZE } from './constants';
 import { toRequestUserMessage } from './error-messages';
+import { parsePreferredTimesJson } from './schemas';
+
+export type RequestStatus = Enums<'request_status'>;
+export type BookingStatus = Enums<'booking_status'>;
 
 export type RequestSubjectTag = {
   id: string;
@@ -19,6 +25,36 @@ export type OpenRequestListItem = {
   subjects: RequestSubjectTag[];
 };
 
+export type OwnRequestListItem = {
+  id: string;
+  description: string;
+  status: RequestStatus;
+  createdAt: string;
+  expiresAt: string;
+  subjects: RequestSubjectTag[];
+};
+
+export type RequestViewerBooking = {
+  id: string;
+  tutorId: string;
+  requesterId: string;
+  status: BookingStatus;
+};
+
+export type RequestDetail = {
+  id: string;
+  requesterId: string;
+  description: string;
+  status: RequestStatus;
+  preferredTimes: UtcTimeRange[];
+  createdAt: string;
+  expiresAt: string;
+  requesterAvgRating: number | null;
+  requesterRatingCount: number;
+  subjects: RequestSubjectTag[];
+  booking: RequestViewerBooking | null;
+};
+
 type RawSubject = {
   id: string;
   name: string;
@@ -34,6 +70,13 @@ type RawProfile = {
   rating_count: number;
 };
 
+type RawBooking = {
+  id: string;
+  tutor_id: string;
+  requester_id: string;
+  status: BookingStatus;
+};
+
 type RawOpenRequestRow = {
   id: string;
   description: string;
@@ -43,15 +86,18 @@ type RawOpenRequestRow = {
   request_subjects: RawRequestSubject[] | null;
 };
 
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 function unwrapOne<T>(value: T | T[] | null | undefined): T | null {
   if (!value) return null;
   return Array.isArray(value) ? (value[0] ?? null) : value;
 }
 
-function mapOpenRequestRow(row: RawOpenRequestRow): OpenRequestListItem {
-  const profile = unwrapOne(row.profiles);
+function mapSubjectTags(
+  requestSubjects: RawRequestSubject[] | null | undefined,
+): RequestSubjectTag[] {
   const subjects: RequestSubjectTag[] = [];
-  for (const rs of row.request_subjects ?? []) {
+  for (const rs of requestSubjects ?? []) {
     const subject = unwrapOne(rs.subjects);
     if (subject) {
       subjects.push({
@@ -61,6 +107,11 @@ function mapOpenRequestRow(row: RawOpenRequestRow): OpenRequestListItem {
       });
     }
   }
+  return subjects;
+}
+
+function mapOpenRequestRow(row: RawOpenRequestRow): OpenRequestListItem {
+  const profile = unwrapOne(row.profiles);
   return {
     id: row.id,
     description: row.description,
@@ -68,7 +119,7 @@ function mapOpenRequestRow(row: RawOpenRequestRow): OpenRequestListItem {
     expiresAt: row.expires_at,
     requesterAvgRating: profile?.avg_rating ?? null,
     requesterRatingCount: profile?.rating_count ?? 0,
-    subjects,
+    subjects: mapSubjectTags(row.request_subjects),
   };
 }
 
@@ -92,28 +143,125 @@ export async function listOpenRequests({
 }: ListOpenRequestsParams): Promise<OpenRequestListItem[]> {
   const supabase = createClient();
 
-  const selectColumns = subjectNormalized
-    ? 'id, description, created_at, expires_at, profiles!requests_requester_id_fkey(avg_rating, rating_count), request_subjects(subjects(id, name, normalized_name)), filter_rs:request_subjects!inner(subjects!inner(normalized_name))'
-    : 'id, description, created_at, expires_at, profiles!requests_requester_id_fkey(avg_rating, rating_count), request_subjects(subjects(id, name, normalized_name))';
+  if (subjectNormalized) {
+    let filteredQuery = supabase
+      .from('requests')
+      .select(
+        'id, description, created_at, expires_at, profiles!requests_requester_id_fkey(avg_rating, rating_count), request_subjects(subjects(id, name, normalized_name)), filter_rs:request_subjects!inner(subjects!inner(normalized_name))',
+      )
+      .eq('status', 'open')
+      .neq('requester_id', viewerId)
+      .eq('filter_rs.subjects.normalized_name', subjectNormalized)
+      .order('created_at', { ascending: false })
+      .limit(limit);
 
-  let query = supabase
+    if (cursorCreatedAt) {
+      filteredQuery = filteredQuery.lt('created_at', cursorCreatedAt);
+    }
+
+    const { data, error } = await filteredQuery;
+    if (error) throw new Error(toRequestUserMessage(error.message));
+    return (data ?? []).map(mapOpenRequestRow);
+  }
+
+  let unfilteredQuery = supabase
     .from('requests')
-    .select(selectColumns)
+    .select(
+      'id, description, created_at, expires_at, profiles!requests_requester_id_fkey(avg_rating, rating_count), request_subjects(subjects(id, name, normalized_name))',
+    )
     .eq('status', 'open')
     .neq('requester_id', viewerId)
     .order('created_at', { ascending: false })
     .limit(limit);
 
-  if (subjectNormalized) {
-    query = query.eq('filter_rs.subjects.normalized_name', subjectNormalized);
-  }
   if (cursorCreatedAt) {
-    query = query.lt('created_at', cursorCreatedAt);
+    unfilteredQuery = unfilteredQuery.lt('created_at', cursorCreatedAt);
   }
 
-  const { data, error } = await query;
+  const { data, error } = await unfilteredQuery;
+  if (error) throw new Error(toRequestUserMessage(error.message));
+  return (data ?? []).map(mapOpenRequestRow);
+}
+
+/**
+ * Separate query for the viewer's own `open` and `claimed` requests on `/requests`
+ * (2026-12-04 decision). Never mixed into `listOpenRequests`.
+ */
+export async function listOwnRequests(viewerId: string): Promise<OwnRequestListItem[]> {
+  const supabase = createClient();
+  const { data, error } = await supabase
+    .from('requests')
+    .select(
+      'id, description, status, created_at, expires_at, request_subjects(subjects(id, name, normalized_name))',
+    )
+    .eq('requester_id', viewerId)
+    .in('status', ['open', 'claimed'])
+    .order('created_at', { ascending: false })
+    .limit(OWN_REQUESTS_LIMIT);
+
   if (error) throw new Error(toRequestUserMessage(error.message));
 
-  const rows = (data ?? []) as unknown as RawOpenRequestRow[];
-  return rows.map(mapOpenRequestRow);
+  return (data ?? []).map((row) => ({
+    id: row.id,
+    description: row.description,
+    status: row.status,
+    createdAt: row.created_at,
+    expiresAt: row.expires_at,
+    subjects: mapSubjectTags(row.request_subjects),
+  }));
+}
+
+export type GetRequestDetailParams = {
+  requestId: string;
+  viewerId: string;
+};
+
+/**
+ * Shared detail query for `/requests/[id]` (PRD §6, N-08).
+ * Visibility is decided entirely by RLS on `requests` and `bookings`; returns `null`
+ * whenever no row is visible so blocked, suspended, expired, and missing rows look identical.
+ */
+export async function getRequestDetail({
+  requestId,
+  viewerId,
+}: GetRequestDetailParams): Promise<RequestDetail | null> {
+  if (!UUID_PATTERN.test(requestId) || !UUID_PATTERN.test(viewerId)) return null;
+
+  const supabase = createClient();
+  const { data, error } = await supabase
+    .from('requests')
+    .select(
+      'id, requester_id, description, status, preferred_times, created_at, expires_at, profiles!requests_requester_id_fkey(avg_rating, rating_count), request_subjects(subjects(id, name, normalized_name)), bookings(id, tutor_id, requester_id, status)',
+    )
+    .eq('id', requestId)
+    .maybeSingle();
+
+  if (error) throw new Error(toRequestUserMessage(error.message));
+  if (!data) return null;
+
+  const profile = unwrapOne(data.profiles);
+  const rawBooking: RawBooking | null = unwrapOne(data.bookings);
+  const booking: RequestViewerBooking | null =
+    rawBooking && (rawBooking.requester_id === viewerId || rawBooking.tutor_id === viewerId)
+      ? {
+          id: rawBooking.id,
+          tutorId: rawBooking.tutor_id,
+          requesterId: rawBooking.requester_id,
+          status: rawBooking.status,
+        }
+      : null;
+
+  return {
+    id: data.id,
+    requesterId: data.requester_id,
+    description: data.description,
+    status: data.status,
+    preferredTimes: parsePreferredTimesJson(data.preferred_times),
+    createdAt: data.created_at,
+    expiresAt: data.expires_at,
+    requesterAvgRating: profile?.avg_rating ?? null,
+    requesterRatingCount: profile?.rating_count ?? 0,
+    subjects: mapSubjectTags(data.request_subjects),
+    booking,
+  };
 }

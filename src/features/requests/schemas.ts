@@ -1,5 +1,6 @@
 import { trimField } from '@/lib/text/trim-field';
 import { checkUtcRange, type UtcTimeRange } from '@/lib/time/format';
+import type { Json } from '@/types/database.types';
 
 import {
   REQUEST_DESC_MAX,
@@ -93,4 +94,24 @@ export function isCreateRequestFormValid(errors: CreateRequestFormErrors): boole
     !errors.preferredTimes &&
     Object.keys(errors.timeRowErrors).length === 0
   );
+}
+
+/**
+ * Typed boundary validator for `requests.preferred_times` jsonb rows read from Postgres.
+ * Accepts `{ start_utc, end_utc }` (stored by `create_request`) or `{ start, end }`.
+ */
+export function parsePreferredTimesJson(raw: Json): UtcTimeRange[] {
+  if (!Array.isArray(raw)) return [];
+  const parsed: UtcTimeRange[] = [];
+
+  for (const item of raw) {
+    if (item === null || typeof item !== 'object' || Array.isArray(item)) continue;
+    if (typeof item.start_utc === 'string' && typeof item.end_utc === 'string') {
+      parsed.push({ start_utc: item.start_utc, end_utc: item.end_utc });
+    } else if (typeof item.start === 'string' && typeof item.end === 'string') {
+      parsed.push({ start_utc: item.start, end_utc: item.end });
+    }
+  }
+
+  return parsed;
 }
