@@ -45,20 +45,20 @@ set local request.jwt.claims to
 
 select lives_ok(
   $$insert into public.subjects (name, normalized_name)
-    values ('Linear Algebra', 'Linear Algebra')
+    values ('PgTap Synthetic Subject 00a1', 'PgTap Synthetic Subject 00a1')
     returning normalized_name$$,
   'allowed_path: active user can insert a subject'
 );
 
 select is(
-  (select normalized_name from public.subjects where name = 'Linear Algebra' limit 1),
-  'linear algebra',
+  (select normalized_name from public.subjects where name = 'PgTap Synthetic Subject 00a1' limit 1),
+  'pgtap synthetic subject 00a1',
   'normalize: normalized_name stored lowercase trimmed'
 );
 
 select throws_ok(
   $$insert into public.subjects (name, normalized_name)
-    values ('Linear Algebra Dup', 'linear algebra')$$,
+    values ('PgTap Synthetic Subject 00a1 Dup', 'pgtap synthetic subject 00a1')$$,
   '23505',
   null,
   'constraints_reject: normalized_name unique'

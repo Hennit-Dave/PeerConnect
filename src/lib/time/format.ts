@@ -71,6 +71,59 @@ export function checkUtcRange(range: UtcTimeRange): 'ok' | 'invalid' | 'end_befo
   return 'ok';
 }
 
+export function formatUtcRangeInLocalTime(
+  startUtc: string,
+  endUtc: string,
+  timeZone?: string,
+): string {
+  const start = new Date(startUtc);
+  const end = new Date(endUtc);
+  if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return '';
+
+  const tz = timeZone ?? getBrowserTimeZone();
+  const dayFmt = new Intl.DateTimeFormat(undefined, {
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
+    timeZone: tz,
+  });
+  const startDay = dayFmt.format(start);
+  const endDay = dayFmt.format(end);
+
+  const startTimeFmt = new Intl.DateTimeFormat(undefined, {
+    hour: 'numeric',
+    minute: '2-digit',
+    timeZone: tz,
+  });
+  const endTimeFmt = new Intl.DateTimeFormat(undefined, {
+    hour: 'numeric',
+    minute: '2-digit',
+    timeZoneName: 'short',
+    timeZone: tz,
+  });
+
+  if (startDay === endDay) {
+    return `${startDay}, ${startTimeFmt.format(start)} – ${endTimeFmt.format(end)}`;
+  }
+  return `${startDay}, ${startTimeFmt.format(start)} – ${endDay}, ${endTimeFmt.format(end)}`;
+}
+
+export function formatLocalDateTime(isoUtc: string, timeZone?: string): string {
+  const date = new Date(isoUtc);
+  if (Number.isNaN(date.getTime())) return '';
+
+  const tz = timeZone ?? getBrowserTimeZone();
+  return new Intl.DateTimeFormat(undefined, {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+    timeZoneName: 'short',
+    timeZone: tz,
+  }).format(date);
+}
+
 export function getDefaultFutureDate(): Date {
   const tomorrow = new Date();
   tomorrow.setDate(tomorrow.getDate() + 1);
