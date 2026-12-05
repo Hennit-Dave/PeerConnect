@@ -1,0 +1,271 @@
+@import 'tailwindcss';
+@import '../../docs/design/tokens/peerconnect-tokens.css';
+
+/* Map design tokens into Tailwind v4 theme. No named spacing extensions (DS-04). */
+@theme inline {
+  --font-sans: var(--font-manrope), 'Manrope', 'Inter', ui-sans-serif, system-ui, sans-serif;
+
+  --color-primary: var(--color-primary);
+  --color-primary-on: var(--color-on-primary);
+  --color-primary-container: var(--color-primary-container);
+  --color-primary-on-container: var(--color-on-primary-container);
+  --color-primary-inverse: var(--color-inverse-primary);
+
+  --color-secondary: var(--color-secondary);
+  --color-secondary-on: var(--color-on-secondary);
+  --color-secondary-container: var(--color-secondary-container);
+  --color-secondary-on-container: var(--color-on-secondary-container);
+
+  --color-tertiary: var(--color-tertiary);
+  --color-tertiary-on: var(--color-on-tertiary);
+  --color-tertiary-container: var(--color-tertiary-container);
+  --color-tertiary-on-container: var(--color-on-tertiary-container);
+
+  --color-error: var(--color-error);
+  --color-error-on: var(--color-on-error);
+  --color-error-container: var(--color-error-container);
+  --color-error-on-container: var(--color-on-error-container);
+
+  --color-success: var(--color-success);
+  --color-success-on: var(--color-on-success);
+  --color-success-container: var(--color-success-container);
+  --color-success-on-container: var(--color-on-success-container);
+
+  --color-warning: var(--color-warning);
+  --color-warning-on: var(--color-on-warning);
+  --color-warning-container: var(--color-warning-container);
+  --color-warning-on-container: var(--color-on-warning-container);
+
+  --color-surface: var(--color-surface);
+  --color-surface-dim: var(--color-surface-dim);
+  --color-surface-bright: var(--color-surface-bright);
+  --color-surface-container-lowest: var(--color-surface-container-lowest);
+  --color-surface-container-low: var(--color-surface-container-low);
+  --color-surface-container: var(--color-surface-container);
+  --color-surface-container-high: var(--color-surface-container-high);
+  --color-surface-container-highest: var(--color-surface-container-highest);
+  --color-on-surface: var(--color-on-surface);
+  --color-on-surface-variant: var(--color-on-surface-variant);
+  --color-background: var(--color-background);
+  --color-on-background: var(--color-on-background);
+  --color-outline: var(--color-outline);
+  --color-outline-variant: var(--color-outline-variant);
+  --color-scrim: var(--color-scrim);
+  --color-inverse-surface: var(--color-inverse-surface);
+  --color-inverse-on-surface: var(--color-inverse-on-surface);
+
+  --radius-input: var(--radius-input);
+  --radius-button: var(--radius-button);
+  --radius-button-pill: var(--radius-button-pill);
+  --radius-card: var(--radius-card);
+  --radius-modal: var(--radius-modal);
+  --radius-avatar: var(--radius-avatar);
+  --radius-badge: var(--radius-badge);
+
+  --shadow-card: var(--shadow-card);
+  --shadow-modal: var(--shadow-modal);
+
+  --ease-standard: var(--motion-easing-standard);
+  --ease-decelerate: var(--motion-easing-decelerate);
+  --ease-accelerate: var(--motion-easing-accelerate);
+
+  --text-xs: 12px;
+  --text-xs--line-height: 16px;
+  --text-sm: 14px;
+  --text-sm--line-height: 20px;
+  --text-base: 16px;
+  --text-base--line-height: 24px;
+  --text-xl: 20px;
+  --text-xl--line-height: 28px;
+  --text-2xl: 24px;
+  --text-2xl--line-height: 32px;
+  --text-3xl: 32px;
+  --text-3xl--line-height: 40px;
+  --text-4xl: 40px;
+  --text-4xl--line-height: 48px;
+}
+
+/* Durations come from the motion tokens, which collapse under prefers-reduced-motion. */
+@utility duration-instant {
+  transition-duration: var(--motion-duration-instant);
+}
+@utility duration-short {
+  transition-duration: var(--motion-duration-short);
+}
+@utility duration-medium {
+  transition-duration: var(--motion-duration-medium);
+}
+@utility duration-long {
+  transition-duration: var(--motion-duration-long);
+}
+@utility duration-ambient {
+  transition-duration: var(--motion-duration-ambient);
+}
+
+html {
+  color-scheme: light;
+}
+
+body {
+  background-color: var(--color-background);
+  color: var(--color-on-background);
+  font-family: var(--font-sans);
+}
+
+/*
+ * Tailwind v4 resets buttons to the arrow cursor. Give every enabled control the hand
+ * pointer, once, here. Disabled and aria-disabled controls get the not-allowed cursor.
+ * This sits in the base layer, so a component's own cursor utility still wins.
+ */
+@layer base {
+  button:not(:disabled),
+  [role='button']:not(:disabled),
+  [role='switch']:not(:disabled),
+  select:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  select:disabled,
+  button[aria-disabled='true'],
+  [aria-disabled='true'] {
+    cursor: not-allowed;
+  }
+}
+
+/*
+ * Landing anchor links scroll smoothly, CSS only (R-07). Scoped to the landing page so
+ * Next.js route changes elsewhere keep instant scrolling; off under reduced motion.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.landing-page) {
+    scroll-behavior: smooth;
+  }
+}
+
+/* Landing motion (R-07). Timing from motion tokens only — no hardcoded ms/beziers. */
+@keyframes landing-hero-enter {
+  from {
+    opacity: 0;
+    transform: translateY(1rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes landing-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Blocking dialog (R-08): fades in with opacity only, timing from the motion tokens. */
+@keyframes modal-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.modal-fade-in[open],
+.modal-fade-in[open]::backdrop {
+  animation: modal-fade var(--motion-duration-medium) var(--motion-easing-decelerate) both;
+}
+
+@keyframes landing-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-0.25rem);
+  }
+}
+
+.landing-hero-enter {
+  animation: landing-hero-enter var(--motion-duration-long) var(--motion-easing-decelerate) both;
+}
+
+.landing-reveal {
+  opacity: 1;
+}
+
+/*
+ * Scroll-driven reveal. The range ends when the subject is fully inside the viewport, so
+ * anything fully on screen reads opacity 1. No animation-delay here: on a view timeline a
+ * delay turns into a scroll offset and siblings would appear one by one.
+ */
+@supports (animation-timeline: view()) {
+  .landing-reveal {
+    animation: landing-reveal var(--motion-duration-medium) var(--motion-easing-decelerate) both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 100%;
+  }
+
+  /*
+   * A group reveals as one. Its first child owns the view timeline and every child follows
+   * it, so the whole row (or stack) reaches opacity 1 once the first card is fully on screen.
+   */
+  .landing-reveal-group {
+    timeline-scope: --landing-reveal-group;
+  }
+
+  .landing-reveal-group > .landing-reveal:first-child {
+    view-timeline: --landing-reveal-group block;
+  }
+
+  .landing-reveal-group > .landing-reveal {
+    animation-timeline: --landing-reveal-group;
+  }
+}
+
+.landing-float-pill,
+.illustration-drift {
+  animation: landing-float var(--motion-duration-ambient) var(--motion-easing-standard) infinite;
+}
+
+/* Time-based stagger for the floating pills — --motion-stagger only (max 6 siblings). */
+.landing-float-pill:nth-child(1) {
+  animation-delay: calc(var(--motion-stagger) * 0);
+}
+.landing-float-pill:nth-child(2) {
+  animation-delay: calc(var(--motion-stagger) * 1);
+}
+.landing-float-pill:nth-child(3) {
+  animation-delay: calc(var(--motion-stagger) * 2);
+}
+.landing-float-pill:nth-child(4) {
+  animation-delay: calc(var(--motion-stagger) * 3);
+}
+.landing-float-pill:nth-child(5) {
+  animation-delay: calc(var(--motion-stagger) * 4);
+}
+.landing-float-pill:nth-child(6) {
+  animation-delay: calc(var(--motion-stagger) * 5);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modal-fade-in[open],
+  .modal-fade-in[open]::backdrop {
+    animation: none;
+  }
+
+  .landing-hero-enter,
+  .landing-reveal,
+  .landing-float-pill,
+  .illustration-drift {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+}

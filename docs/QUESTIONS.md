@@ -1,0 +1,521 @@
+# QUESTIONS.md — open items for Dave
+
+U-05 format. Append only; do not delete answered items — mark them answered.
+
+---
+
+## Answered (2026-12-01)
+
+### Signed-in `/` redirect in Phase 1
+
+```
+Blocked on: AGENTS.md sends signed-in users from `/` to `/requests`, which is Phase 2
+I read: AGENTS.md Routes; P-01; R-04
+Options: A) Redirect to own `/profile/[userId]` B) Redirect to `/guidelines`
+Recommend: A — profile is the only signed-in Phase 1 destination that is not onboarding
+Meanwhile: Building other Phase 1 work; `/` signed-out still goes to `/login`
+```
+
+**Answer:** A. Signed-in `/` redirects to the user's own `/profile/[userId]` until Phase 2.
+
+### DB-10 vs middleware eligibility fields
+
+```
+Blocked on: Middleware needs age_eligibility_confirmed and policy_accepted_at; DB-10 forbids exposing those for other users
+I read: DB-10, DB-12, N-01, N-05
+Options: A) SECURITY DEFINER get_own_eligibility() for auth.uid() only, with column-level SELECT on public profile columns B) Weaken DB-10
+Recommend: A — preserves DB-10
+Meanwhile: Designing grants and policies around A
+```
+
+**Answer:** A. `get_own_eligibility()` follows DB-12 (fixed `search_path`, execute revoked from public and anon, granted to authenticated). Reads only `auth.uid()`'s own row. Covered by a pgTAP test.
+
+### Google "G" icon vs UP-06
+
+```
+Blocked on: Google G icon vs UP-06 (no third-party or hand-drawn brand artwork)
+I read: UP-06, UP-07, DS-16, PRD §1 (Google OAuth)
+Options: A) Inline Google's official artwork as one component B) Text-only Google button C) Draw a stand-in
+Recommend: A — Google's brand rules require its own artwork and forbid redrawing or recolouring it
+Meanwhile: Google button stays text-only until the artwork arrives
+```
+
+**Resolved:** Dave approved option A. The official Google artwork is inlined as one component, `src/components/ui/google-mark.tsx` (2026-12-01). The exception covers that file only. Its paths and colours stay outside the design tokens and are never edited.
+
+### Password reset (not in PRD §1)
+
+```
+Blocked on: PRD §1 lists email/password and Google sign-in but says nothing about resetting a password
+I read: PRD §1, R-04, N-19, N-01, SEC-04
+Options: A) Build reset as views inside /login using Supabase Auth's own reset email B) Leave reset out
+Recommend: A — no new route, table, column or dependency; the reset email is Supabase Auth's own (N-19)
+Meanwhile: Sign-in and sign-up unchanged
+```
+
+**Resolved:** Dave asked for it in chat (2026-12-01) and chose A. Views live in `/login` (`?view=forgot`, `?view=set-password`); the reset link returns through `/auth/callback`. The proxy is unchanged: `/login` is exempt (R-04) and a user with unconfirmed eligibility still goes to `/onboarding/eligibility` (N-01).
+
+**For Dave, hosted project only (never applied by the agent, N-23):**
+- Add `https://<production-host>/auth/callback` to the Auth redirect URLs. The reset email redirects there.
+- Local `supabase/config.jsonc` has `minimum_password_length` 6, while the app validators require 8. Set the hosted value to 8 so the server enforces the same rule.
+
+### Password rules, trimming and the checklist (decided by Dave in chat, 2026-12-01)
+
+```
+Decided by Dave in chat. Not to be reopened.
+```
+
+- The sign-up checklist shows every unmet rule, in a fixed order (lowercase, uppercase, number, special character, length last), one per line. Each rule disappears the moment it is met, and the whole block disappears when all are met.
+- Passwords are trimmed with the same helper as every other field (`src/lib/text/trim-field.ts`), at three points: on blur, in the validator and in the value sent to Supabase. Trade-off, accepted: standard advice is not to alter a password. It is safe here only because sign-up, sign-in and set-new-password all use that one helper, so they always agree. A password with leading or trailing spaces set before this change would no longer sign in. Reversing is a one-line change at the password call sites.
+- "Special character" means any ASCII punctuation (`!"#$%&'()*+,-./:;<=>?@[\]^_`{|}~`), the set Supabase's `lower_upper_letters_digits_symbols` accepts. A space is not one. Sign-in only requires a non-empty password so older accounts still reach Supabase.
+
+### Password-handling audit (R-04, SEC-07, SEC-16), local stack only, 2026-12-01
+
+```
+Result: the app never stores, hashes, logs or puts a password in a URL.
+```
+
+- **Schema:** no column in `public` looks like `password`, `passwd` or `pwd`. `supabase/tests/database/no_password_columns.test.sql` fails if one appears (run: `supabase test db`, all 32 tests pass; checked it detects a rolled-back `password_hint` column).
+- **Hash:** Supabase Auth owns `auth.users.encrypted_password`. Measured over all 21 local users: prefix `$2a$10$`, length 60, which is bcrypt with cost factor 10. Salting: two users with the same password have different hashes and different 22-character salt segments. Supabase documents bcrypt but no setting for the cost, so this is a measurement.
+- **Logs:** no logging calls in `src/`, none in `next.config.ts` or `src/proxy.ts`, and `supabase/functions` does not exist yet. After a real sign-up, sign-in, reset and set-password with random throwaway passwords, the passwords were found 0 times in all 12 local Supabase containers, the Next dev log and the production server output. The reset token appeared once, in the Kong API gateway's access log (Supabase's own component, the request line when the email link is opened); the app's logs held 0.
+- **URLs:** across 198 requests, 22 redirects, 17 navigations and 7 referrers, the email and password appeared 0 times. With JavaScript disabled: sign-up cannot be submitted (the button is disabled), sign-in and forgot-password POST to the same page and show it again with no query string, and set-password renders no form.
+- **Sent values:** captured auth request bodies show the email and the password trimmed.
+
+**For Dave, hosted project only (never applied by the agent, N-23):** set minimum password length to 8 and password requirements to `lower_upper_letters_digits_symbols` (same as local `supabase/config.jsonc`), and add `https://<production-host>/auth/callback` to the redirect URLs.
+
+### Eligibility as a blocking modal (R-08, decided by Dave in chat, 2026-12-01)
+
+```
+Decided by Dave in chat. Not to be reopened.
+```
+
+Dave: "The eligibility page should be attached to the create account page and not having its own page, it should be a pop up modal in whatever screen." He chose: the modal appears on the first screen after sign-in for anyone who has not confirmed (email sign-ups, Google, password resets), and it is server-blocked. The sign-up form has no eligibility step.
+
+**How it works.** `src/proxy.ts` rewrites a signed-in, unconfirmed user's request for any gated route to `/onboarding/eligibility`; the browser URL stays as asked, and only the modal over a plain backdrop is rendered, so none of the real screen's HTML or RSC payload is sent. A direct visit to `/onboarding/eligibility` redirects to `/`. Exempt routes: `/signup`, `/login`, `/guidelines`, `/auth/callback`. No database change.
+
+**Evidence (local stack, a new user per run, both `localhost:3000` and `127.0.0.1:3000`).**
+- Unconfirmed user on `/profile/<id>`, `/profile/edit`, `/` and an unbuilt route (`/requests`): URL unchanged, modal open, and distinctive profile text (name, bio, school) absent from the DOM and from the raw HTML fetched with the user's cookies and no JavaScript (0 leaks). Dev: an `RSC: 1` fetch of the gated routes returns the identical gate payload (no page component or profile text), while a confirmed user's is larger and names the page. Production: Next's own server insists on a computed `_rsc` hash, so a hand-made `RSC: 1` fetch cannot be used; instead a real client-side navigation to `/profile/edit` received a 76-byte RSC response naming no page component, the DOM showed the modal and none of the real page's text. A confirmed user gets the real page, and a 404 on `/requests`.
+- **Found by the production run:** `next start` runs the proxy again on the rewrite target (the dev server does not), which turned the "direct visit to `/onboarding/eligibility` goes home" rule into a redirect loop (`ERR_TOO_MANY_REDIRECTS`). The proxy now marks its own rewrite with an internal request header and lets a marked request through on that path. A forged header reaches only the modal-only page, which holds none of a gated screen's content.
+- Escape (x3), backdrop clicks and Tab never get past the dialog; focus starts on the first checkbox; one box ticked shows an inline error and writes nothing; both ticked then Continue shows the real page at the same URL and a reload stays there.
+- After confirming, `age_eligibility_confirmed` is true and `policy_accepted_at` is set (set by the `now()` trigger, no client value). `supabase test db`: 32 of 32 pass, including `client cannot update policy_accepted_at`.
+- Direct `/onboarding/eligibility`: signed out, unconfirmed and confirmed all end at `/` (landing, modal, profile) with no loop. Exempt routes never show the modal to an unconfirmed user.
+- 20 consecutive navigations never signed the user out. A request with an expired access token gets the gate and a refreshed auth cookie on the rewrite response. Before this change every redirect in the proxy dropped those cookies; now redirects and the rewrite all carry them.
+- A new email sign-up and its confirmation link, then the first screen, shows the modal. A password reset for an unconfirmed user ends with the modal open at `/`.
+- Not run: Google sign-in (needs real Google credentials), so the Google path is unverified.
+
+**Resolved (2026-12-01) — "at onboarding" wording:** Dave approved "when you first sign in" across `landing-audience.tsx`, `guidelines-content.tsx`, and `eligibility-modal.tsx` (commit `249845a`). Remaining notes: before the page hydrates, a user sees only the plain backdrop for a moment, and without JavaScript the modal never opens (the server still withholds the real screen). The modal's Tab order wraps through the browser's own controls and back; it never reaches the page behind.
+
+---
+
+## Answered (2026-12-04)
+
+### Immediate slot refresh when weekly hours are saved
+
+```
+Blocked on: PRD §7 materializes slots with a nightly job and does not say whether saving hours rebuilds them immediately, or through which function
+I read: PRD §7; L-14; R-03; SEC-09
+Options: A) Rebuild that tutor's future unbooked slots on save, through a new public.save_availability function B) Wait for the nightly job only
+Recommend: A — the editor would otherwise keep yesterday's open slots until the next night
+Meanwhile: Nightly materialize-availability still runs for every tutor
+```
+
+**Answer (behavior):** Dave approved immediate refresh on 2026-12-04. Saving weekly hours rebuilds that tutor's future unbooked slots at once. The nightly job still runs.
+
+**Awaiting confirmation (mechanism):** `public.save_availability(p_timezone text, p_ranges jsonb)` is the function that does the rebuild. It is a new public RPC beyond the locked L-14 list. Dave approved the behavior; this function is the mechanism awaiting confirmation. It is not a second auth mode on the Edge Function (SEC-09). The Edge Function still checks only `x-cron-secret`.
+
+### Slot length for materialized availability
+
+```
+Decided by Dave (2026-12-04). Not to be reopened.
+```
+
+**Answer:** Slots are 60 minutes long. Each weekly range is split into 60-minute slots, and a leftover under 60 minutes is dropped. Implemented in `20261204110701_create_availability_materialization.sql`.
+
+### 2D-2 slot booking and request expiry (D1 to D5)
+
+```
+Decided by Dave's reviewer (2026-12-04). Dave can veto.
+I read: PRD §3, §7; R-01, R-02, R-03; L-14
+```
+
+- **D1.** The picker is a calendar plus a time list. The reader chooses a day, then a time, then confirms. Days with no open slot are disabled. It uses `react-day-picker`, styled with tokens only.
+- **D2.** Booking is one confirm step with no modal: a line naming the time and a "Book this time" button, which is the only way to book.
+- **D3.** After booking, `/requests/[id]/book` shows a booked panel with the day and time in the requester's time zone and a link back to the request. `/bookings/[id]` stays in Phase 3.
+- **D4.** No cancel button and no tutor notification in 2D-2. The cancel button belongs to `/bookings/[id]` (R-02). The notification is an open question below.
+- **D5.** Expiry is the database function `public.expire_open_requests()`, executable by `service_role` only, with the `expire-requests` Edge Function as a thin caller. It is an addition to the L-14 list, like `materialize_availability_slots`.
+
+### 2D-3 slot booking gaps and schedules (D1 to D3)
+
+```
+Decided by Dave's reviewer (2026-12-04). Dave can veto.
+I read: PRD §3, §7, §12; R-01, R-03; N-08; O-01
+```
+
+- **D1.** `book_slot` and the requester's slot read refuse a blocked pair, in either direction, and a suspended tutor. Both refusals raise `not_allowed`.
+- **D2.** `materialize-availability` runs at `0 3 * * *` and `expire-requests` at `30 3 * * *`, both UTC.
+- **D3.** `sweep-no-shows` is Phase 4. It is neither scheduled nor built.
+
+---
+
+## Open
+
+### DESIGN.md §8 spacing vs DS-04
+
+```
+Blocked on: DESIGN.md §8 extends Tailwind theme.spacing with named tokens (compact, tight, …); DS-04 allows only the default 4 px scale
+I read: DESIGN.md §8; DS-04; L-20
+Options: A) Follow DS-04 and use default Tailwind spacing classes only B) Extend spacing as DESIGN.md §8 shows
+Recommend: A — design-system-rule Laws win over DESIGN.md handoff snippets when they conflict; AGENTS.md says stop and ask
+Meanwhile: Building UI with default spacing (p-4, gap-4, etc.); not extending theme.spacing
+```
+
+### Missing icon set
+
+```
+Blocked on: DS-S02 requires one approved icon set; DESIGN.md names none
+I read: DS-S02; DESIGN.md; UP-07
+Options: A) Pick Lucide (MIT, tree-shakeable) B) Pick Heroicons C) Inline SVG only until Dave names a set
+Recommend: C for Phase 1 — no new runtime dependency without approval (L-04); initials avatars need no icons
+Meanwhile: No icon package installed; text labels and initials only
+```
+
+### Input component puts the error text inside its label
+
+```
+Blocked on: Nothing blocking. src/components/ui/input.tsx renders the error span inside the <label>, so a field with an error is announced as "<label><error>"
+I read: C-11, DS-10, DS-14
+Options: A) Move the error span outside the label and keep aria-describedby B) Leave as is
+Recommend: A — a cleaner accessible name; small change to a shared component used by every form
+Meanwhile: Left unchanged; out of scope for the login/signup pass
+```
+
+**Resolved (2026-12-01):** A. `Input` and `Textarea` now wrap only the label text; the error and any adornment sit outside it, linked by `aria-describedby`.
+
+### Remaining red error text fails AA
+
+```
+Blocked on: Nothing blocking. text-error (#EF4444) on the page surface measures 3.60:1; AA needs 4.5:1 for 14px text. The shared Input/Textarea and the four auth forms now use error-on-container (14.9:1). Still on text-error: eligibility-form, eligibility-screen, profile-edit-form, subject-editor, checkbox.
+I read: DS-07, DS-06
+Options: A) Switch those to error-on-container too B) Define a darker text-red token
+Recommend: A — one token swap, no design change
+Meanwhile: Left as is; outside this pass
+```
+
+**Resolved (2026-12-01):** A. The last four uses (`checkbox.tsx`, `profile-edit-form.tsx`, `subject-editor.tsx` x2) now use `error-on-container` (14.9:1 on the page surface, 14.5:1 on surface-container-low). The eligibility screen and modal already did. None of them sat on a coral or red fill, so the L-21 dark-text rule did not apply.
+
+### Dev server does not hydrate at 127.0.0.1
+
+```
+Blocked on: Nothing blocking. With `next dev`, the page at http://127.0.0.1:3000 never hydrates (no React on the inputs) and its HMR WebSocket is refused; http://localhost:3000 works. Next 16 blocks dev resources from origins not in allowedDevOrigins.
+I read: next.config.ts, SEC-13
+Options: A) Add allowedDevOrigins: ['127.0.0.1'] to next.config.ts (dev only) B) Always use localhost:3000 for interactive checks
+Recommend: B for now; A if you want 127.0.0.1 to work (next.config.ts is security-sensitive, so your call)
+Meanwhile: Interactive checks ran on localhost:3000 and on a production build at 127.0.0.1:3100
+```
+
+**Resolved (2026-12-01):** A. `allowedDevOrigins: ['127.0.0.1']` added to `next.config.ts` (Next 16.4.6 types it as `string[]`; `block-cross-site-dev.js` otherwise answers 403 to `/_next` resources from any host but `localhost`). Dev server only, no change to the CSP or headers. Reason: earlier guidance to open `http://127.0.0.1:3000` was wrong for `next dev`, so those pages never hydrated (no eye icon, no live checklist, no disabled-state logic). Both addresses now hydrate.
+
+### Signed-in app shell (parked until Phase 2)
+
+```
+Blocked on: Nothing is blocked. This is a proposal for a signed-in app shell, parked until Phase 2.
+I read: U-02 (no scope beyond the PRD), PRD §5 (`/requests`), Routes list in AGENTS.md section 4, L-23.
+Proposal: One shared signed-in app shell. Desktop: a left sidebar with the BrandLogo and account block at the top, then nav links, then the notification bell. Mobile: a compact top bar. Nav targets are existing routes only: `/requests`, `/availability`, `/notifications`, own `/profile/[userId]`. It adds no new page route.
+Reference (layout and flow only, tokens win): Linktree editor sidebar, https://mobbin.com/screens/c7221385-7841-43ab-b619-a6a2bd3cbe92 . Also noted: Flodesk top-left wordmark, https://mobbin.com/screens/b089f7fe-8329-40f2-882d-42b8985de553 .
+Why it matters:
+- There is no home screen in the PRD. `/` redirects to the own profile today. The natural home is `/requests` (§5), which Phase 2 builds.
+- The shell is where the BrandLogo would sit on signed-in screens, so `/profile/[userId]`, `/profile/edit` and `/guidelines` stay without a logo until Dave decides. Do not add a stopgap logo.
+- `/guidelines` has a stopgap Back link for signed-in users; the shell would replace that too.
+Options: A) Build the shell at the start of Phase 2, before `/requests`. B) Add it later, after the core loop works, and give each screen its own header meanwhile.
+Recommend: A — every Phase 2 screen needs navigation to be reachable.
+Meanwhile: Nothing changes in code.
+```
+
+### Phase 2A schema details: `notifications.created_at` and `availability_templates.id`
+
+```
+Blocked on: PRD §15 lists `notifications (id, user_id, type, payload, read_at)` without `created_at`, and PRD §7 lists `availability_templates (tutor_id, day_of_week, local_start_time, local_end_time, timezone)` without naming a primary key column.
+I read: PRD §7, §15; AGENTS.md L-10; database-schema.md DB-16, DB-17.
+Options: A) Keep `id uuid primary key default gen_random_uuid()` on `availability_templates` (per DB-16) and add `created_at timestamptz not null default now()` to `notifications` for chronological ordering in `/notifications`. B) Omit `notifications.created_at` strictly per PRD §15 until Phase 4.
+Recommend: A — `/availability` needs row IDs to edit/delete templates, and `/notifications` will need `created_at` to sort newest-first.
+Meanwhile: Created `availability_templates` with `id uuid primary key default gen_random_uuid()` (DB-16) and `notifications` with only the 5 PRD §15 columns (`id, user_id, type, payload, read_at`) so no unlisted column is added without approval (L-10).
+```
+
+**Resolved (2026-12-03): A.** Added `notifications.created_at timestamptz not null default now()` in `20261203074600_add_notifications_created_at.sql` (Dave approved under L-10); `availability_templates.id` kept.
+
+### Phase 2A §5 browse: suspended requester's open requests
+
+```
+Blocked on: PRD §5 hides blocked requesters' open requests (both directions) but is silent on whether open requests posted by a now-suspended user should also be hidden from `/requests`.
+I read: PRD §5, §12; AGENTS.md N-05, N-08.
+Options: A) Hide open requests whose `requester_id` has `is_suspended = true` in the `requests` SELECT policy. B) Leave them visible until expired or cancelled.
+Recommend: A — hiding them prevents tutors from trying to claim requests from suspended users.
+Meanwhile: Implemented the `requests` SELECT policy with the PRD §5 block filter only (matching `db-add-table` skeleton); waiting on Dave before adding a suspended-requester filter.
+```
+
+**Resolved (2026-12-03): A.** Updated `requests_select_own_or_open` via `is_profile_active(requester_id)` in `20261203074700_hide_suspended_requesters_in_browse.sql`, and added the matching `claim_request` guard raising `not_found` for a suspended requester in `20261203074701_guard_claim_request_expired_and_suspended.sql`.
+
+### Phase 2A `claim_request`: claiming an `open` request past `expires_at`
+
+```
+Blocked on: PRD §6 checks `status = 'open'` in `claim_request`, while `expire-requests` runs daily (§3), leaving a window where `expires_at < now()` on an `open` row.
+I read: PRD §3, §6; AGENTS.md N-07, DB-11.
+Options: A) Reject with `'expired'` in `claim_request` when `expires_at < now()`. B) Rely strictly on `status = 'open'` and let the daily `expire-requests` job flip expired rows.
+Recommend: A — prevents tutors from claiming stale requests that expired hours earlier.
+Meanwhile: Implemented `claim_request` strictly per PRD §6 / N-07 (`WHERE id = $1 AND status = 'open' RETURNING id`), waiting on Dave to approve adding the `expires_at` guard.
+```
+
+**Resolved (2026-12-03): A.** Added `and r.expires_at > now()` to the atomic `UPDATE` in `claim_request` (`20261203074701_guard_claim_request_expired_and_suspended.sql`), raising `expired` when an open row is past `expires_at`.
+
+### Phase 2A `book_slot`: re-booking after a `cancelled` booking
+
+```
+Blocked on: Confirming that `book_slot` must reject a `cancelled` booking (no re-booking on a cancelled booking).
+I read: AGENTS.md R-01, R-02; database-schema.md DB-11.
+Options: A) Keep `cancelled` final — `book_slot` accepts only `status = 'confirmed'` with NULL times, and the requester reposts a new request (R-02). B) Allow re-booking a cancelled booking.
+Recommend: A — directly matches R-02 ("The request stays claimed as history. The requester reposts a new request.") and DB-11.
+Meanwhile: Implemented `book_slot` requiring `status = 'confirmed'` and both scheduled times NULL.
+```
+
+**Resolved (2026-12-03): A.** Already enforced in `book_slot` (`status = 'confirmed'` and NULL scheduled times) and covered by `r02_no_rebook_cancelled` in `book_slot_and_cancel.test.sql`.
+
+### Phase 2B §5 browse: hiding own requests in `/requests`
+
+```
+Blocked on: Nothing blocking 2A (to be decided in 2B). Own requests are hidden from `/requests` only by the browse query (`.neq('requester_id', viewerId)`), because RLS lets requesters read their own rows. N-08 allows "in the query", but a client could omit it.
+I read: PRD §5; AGENTS.md N-08, U-02.
+Options: A) Keep the query filter and add a test and a shared query function so it cannot be forgotten. B) Add a database view or function for browse.
+Recommend: A — stays inside the PRD schema (L-10) and matches N-08 ("in the query, RLS or trigger").
+Meanwhile: Nothing built now; waiting for Phase 2B.
+```
+
+### Phase 2C `claim_request`: map `blocked` error to generic copy
+
+```
+Blocked on: Nothing blocking 2A (to be decided in 2C). `claim_request` raises `blocked` per N-07, which reaches the caller as an error code.
+I read: PRD §6; AGENTS.md N-07, N-08; security.md SEC-06; design-system-rule.md DS-14.
+Options: A) Map `blocked` in the 2C UI error mapper to a generic "This request is not available." message so a tutor does not learn they were blocked. B) Show a block-specific error message.
+Recommend: A — preserves block privacy while keeping the distinct `blocked` error code in Postgres for pgTAP tests and server logs.
+Meanwhile: Nothing built now; waiting for Phase 2C.
+```
+
+**Resolved (2026-12-04): A.** `toClaimRequestError` in `src/features/requests/error-messages.ts` maps `blocked`, `not_found`, `own_request`, and `not_allowed` to one generic `"This request isn't available."` message.
+
+### Phase 2B-1 matching notifications: database function instead of Edge Function (L-14)
+
+```
+Decided by Dave (via reviewer, 2026-12-03). Not to be reopened.
+```
+
+**Resolved (2026-12-03):** Matching notifications run in Postgres via `private.notify_matching_tutors(p_request_id)` inside the same transaction as `create_request` (PRD §4 allows a trigger or Edge Function; no `pg_net` needed; testable with pgTAP). Replaces the `notify-matching-tutors` Edge Function from L-14. Implemented in `20261203110501_create_notify_matching_tutors.sql`.
+
+### Phase 2B-1 request creation: single `create_request` database function (L-14)
+
+```
+Decided by Dave (via reviewer, 2026-12-03). Not to be reopened.
+```
+
+**Resolved (2026-12-03):** Dave approved adding `public.create_request(description, preferred_times, subject_ids)` so `requests`, `request_subjects`, and matching notifications run in one transaction, with direct client INSERT revoked on `requests` and `request_subjects`. Implemented in `20261203110500_create_request_function.sql` (Dave updates `AGENTS.md` L-14 himself per U-04 / GIT-07).
+
+### Phase 2B-1 `create_request` numeric validation bounds
+
+```
+Blocked on: Nothing blocking. The numeric bounds in `create_request` (description 10–500 chars after trim, 1–5 distinct subjects, 0–3 preferred time ranges) were set by Dave's reviewer, not by the PRD.
+I read: PRD §3; AGENTS.md U-02, U-05, L-12.
+Options: A) Keep these bounds (all defined as constants at the top of `create_request`) and adjust later with a new migration if needed. B) Change any bound now with a follow-up migration.
+Recommend: A — bounds are isolated in one `declare` block so a future migration can tune them cleanly without touching callers.
+Meanwhile: Implemented with 10–500 chars, 1–5 subjects, and 0–3 time ranges in `20261203110500_create_request_function.sql`.
+```
+
+### Phase 2B-2 post-submit state on `/requests/new` before `/requests/[id]` exists
+
+```
+Blocked on: Nothing blocking. After posting a request in 2B-2, a requester has no detail screen to view their request until `/requests/[id]` is built in 2C.
+I read: PRD §3, §6; AGENTS.md P-01, U-02, U-05.
+Options: A) Show an inline confirmation/success state on `/requests/new` in 2B-2 (with options to post another or browse `/requests`), then wire linking to `/requests/[id]` in 2C. B) Redirect to `/requests` immediately after posting.
+Recommend: A — avoids linking to a route that does not exist yet while giving clear confirmation that the request was posted.
+Meanwhile: Nothing built yet; applies to 2B-2 UI.
+```
+
+**Resolved (2026-12-04): A.** `RequestPostedPanel` now includes a `"View your request"` link to `/requests/[id]` using the id returned by `create_request` (Dave's decision 1, 2026-12-04).
+
+
+### Phase 2B-2 signed-in `/` redirect requires editing `src/proxy.ts`
+
+```
+Blocked on: Changing signed-in `/` from `/profile/[userId]` to `/requests` requires editing `src/proxy.ts` (line 95), because `src/app/page.tsx` delegates all signed-in redirects to `src/proxy.ts`. Per the 2B-2 brief, `src/proxy.ts` must not be edited without Dave's explicit approval.
+I read: AGENTS.md N-01, R-04, R-07, R-08, U-01, U-05; `src/app/page.tsx`; `src/proxy.ts`.
+Options: A) Approve a 1-line change in `src/proxy.ts` changing `url.pathname = \`/profile/${user.id}\`` to `url.pathname = '/requests'` (keeping the eligibility gate, exempt routes, and signed-out landing page untouched). B) Keep signed-in `/` redirecting to `/profile/[userId]` until the signed-in app shell lands.
+Recommend: A — `/requests` is now built and is the natural home screen for signed-in users.
+Meanwhile: Left `src/proxy.ts` untouched; signed-in `/` still redirects to `/profile/[userId]` and signed-out `/` still shows the landing page.
+```
+
+**Resolved (2026-12-04): A.** Changed the signed-in `/` redirect line in `src/proxy.ts` (line 96) from `/profile/${user.id}` to `/requests`.
+
+### Phase 2B-2 viewing and cancelling own open requests before 2C
+
+```
+Blocked on: Nothing blocking 2B-2. `/requests` hides the viewer's own open requests (PRD §5, N-08) and `/requests/[id]` (with request cancel) arrives in 2C, so a requester who hits the 5-open-request cap has no UI screen yet to view or cancel their own open requests.
+I read: PRD §3, §5, §6; AGENTS.md P-01, N-08, N-13, R-02, U-02, U-05.
+Options: A) Wait for 2C and add a "My requests" section or tab (or link on `/profile/[userId]`) alongside `/requests/[id]` cancel. B) Keep own requests accessible only via `/requests/[id]` links in 2C without a separate list.
+Recommend: A — gives requesters a clear way to manage and cancel their own open requests when they reach the 5-request cap.
+Meanwhile: `/requests/new` shows the live cap message when 5 open requests exist and does not build ahead (P-01).
+```
+
+**Resolved (2026-12-04): A.** Added a `"Your requests"` section above the open list on `/requests` showing the viewer's own `open` and `claimed` requests (limit 10, newest first, empty state renders nothing) linking to `/requests/[id]` (Dave's decision 1, 2026-12-04).
+
+### Phase 2B-2 "post as flexible" affordance on `/requests/new`
+
+```
+Blocked on: Nothing blocking 2B-2. Preferred times are optional (0–3 ranges) on `/requests/new` and the helper text says "Optional. Leave empty if your schedule is flexible, or add up to 3 time windows.", but there is no explicit "I'm flexible" toggle or chip.
+I read: PRD §3; AGENTS.md U-02, U-05.
+Options: A) Keep the current optional picker with helper text (zero extra controls, clean flow). B) Add an explicit "Flexible / Specific times" segmented choice or checkbox that collapses the picker when flexible.
+Recommend: A — leaving the list empty is already zero-friction and matches the PRD's optional preferred times without adding state.
+Meanwhile: Implemented option A on `/requests/new`.
+```
+
+
+### Phase 2C booking and slot-selection links deferred (P-01, R-01)
+
+```
+Decided by Dave (2026-12-04). Not to be reopened.
+```
+
+**Resolved (2026-12-04):** Claiming on `/requests/[id]` creates the `bookings` row (`status = 'confirmed'`, NULL scheduled times), while `/requests/[id]/book` arrives in 2D and `/bookings/[id]` (with chat and booking cancel) arrives in Phase 3. `/requests/[id]` shows plain next-step text with no links to unbuilt routes.
+
+### Phase 2C requester name or profile link on `/requests/[id]`
+
+```
+Blocked on: Nothing blocking 2C. PRD §5 and §6 list subject tags, description, and requester `avg_rating`, without naming the requester or linking to `/profile/[userId]`.
+I read: PRD §2, §5, §6; AGENTS.md U-02, U-05.
+Options: A) Keep `/requests/[id]` anonymous until a booking exists (show rating only, reveal names on `/bookings/[id]` in Phase 3). B) Show the requester's `full_name` linking to `/profile/[userId]` on `/requests/[id]`.
+Recommend: A — keeps open requests focused on the academic topic and rating while preserving requester privacy before a match.
+Meanwhile: Built `/requests/[id]` without the requester's name or profile link.
+```
+
+### Phase 2C claimed-by-another-tutor requests show `"This request isn't available."`
+
+```
+Blocked on: Nothing blocking 2C. Once Tutor T claims a request, RLS hides that `claimed` row from non-participant Tutor T2 on a fresh load, so `/requests/[id]` renders `"This request isn't available."` identically to blocked, suspended, expired, or missing requests.
+I read: PRD §5, §6; AGENTS.md N-07, N-08, U-02, U-05; security.md SEC-06.
+Options: A) Keep one identical `"This request isn't available."` screen on fresh loads for all non-visible rows (while a stale-page race click still shows `"Someone else claimed this request first."`). B) Expose a separate public status read for claimed requests.
+Recommend: A — avoids widening RLS or leaking whether a hidden request was claimed versus blocked or suspended.
+Meanwhile: Implemented option A through existing RLS and `getRequestDetail`.
+```
+
+### Phase 2C `"Your requests"` history scope on `/requests`
+
+```
+Blocked on: Nothing blocking 2C. `"Your requests"` on `/requests` currently queries the viewer's newest 10 `open` and `claimed` requests, omitting `cancelled` and `expired` rows so the active browse page stays compact.
+I read: PRD §3, §5; AGENTS.md R-02, U-02, U-05.
+Options: A) Keep `"Your requests"` scoped to active (`open` and `claimed`, limit 10) requests. B) Add a toggle or pagination later to view past `cancelled` and `expired` requests.
+Recommend: A — keeps `/requests` focused on active requests while direct links to `/requests/[id]` still show `cancelled` and `expired` states.
+Meanwhile: Implemented option A (`status in ('open', 'claimed')`, limit 10).
+```
+
+### 2D-1: a direct insert with a bad time zone stops materialization for every tutor
+
+```
+Blocked on: `authenticated` may INSERT and UPDATE its own `availability_templates` rows directly, and the table only checks the length of `timezone`. One row with `Mars/Olympus` makes `materialize_availability_slots()` raise `time zone "Mars/Olympus" not recognized`, so the nightly job adds no slots for anyone (reproduced locally on 2026-12-04, rolled back). The same path skips the `save_availability` range bounds.
+I read: PRD §7; DB-05, DB-17; SEC-12; B-02; L-12
+Options: A) New migration with a BEFORE INSERT OR UPDATE trigger on `availability_templates` that rejects a time zone missing from `pg_timezone_names`, and make `private.materialize_slots` skip any bad row already stored; DB-05 direct writes stay B) New migration that revokes direct INSERT, UPDATE and DELETE so `save_availability` is the only write path; needs DB-05 changed first
+Recommend: A — closes the failure without changing DB-05. The range bounds on direct writes would still need a decision.
+Meanwhile: No code or migration changed. Recommend holding the hosted apply and deploy of 2D-1 until this is decided.
+```
+
+**Resolved (2026-12-04): A, widened (Dave).** `20261204132251_harden_availability_templates.sql` adds CHECK constraints (at least 60 minutes, whole 15-minute marks, end before 24:00) and a BEFORE INSERT OR UPDATE trigger (known time zone, at most 3 ranges a day and 21 a tutor, no overlap or touch), and makes `private.materialize_slots` skip a stored row with an unknown time zone. Option B, revoking the client write grants, was rejected because DB-05 and DB-06 say tutors write and delete their own templates directly. Making `save_availability` the only write path would be a separate rule change and task. Proved by `availability_templates_hardening.test.sql`.
+
+### 2D-1: keyboard and screen-reader gaps on `/availability`
+
+```
+Blocked on: Nothing blocking 2D-1. (1) After Enter on "Remove" and after Enter on "Save availability", focus falls to the page body. (2) With two or more ranges on one day, the time fields share a name (two "Tuesday start", two "Tuesday end"), while the Remove buttons are numbered.
+I read: PRD §7; C-11
+Options: A) Move focus to "Add hours" after a removal, keep it on Save after saving, and number the time-field names when a day has more than one range B) Leave as is until Phase 5 QA
+Recommend: A — small change, and both affect people who do not use a pointer.
+Meanwhile: No change; tab order matches visual order and every control has a name.
+```
+
+**Resolved (2026-12-04): A.** Fixed in commit `16a2ef7`: focus stays on "Save availability" through a save, moves to the first invalid field when validation fails, moves to "Add hours" or the day's switch after a removal, and each time field has its own name when a day has two or more ranges.
+
+### 2D-1: nightly schedule for `materialize-availability` is task 2D-3
+
+```
+Not a gap. The `pg_cron` schedule is task 2D-3, not part of 2D-1.
+I read: PRD §7; R-03; O-01
+```
+
+**Answered (2026-12-04):** Dave answered O-01: `pg_cron` and `pg_net` are enabled on the hosted PeerConnect Free project (Database, Extensions). Until 2D-3 adds the schedule, slots refresh when a tutor saves, and the nightly run needs a manual invoke. Dave updates the O-01 line in `AGENTS.md` himself.
+
+### 2D-1b: focus is still lost after a third range and after the time-zone button
+
+```
+Blocked on: Nothing blocking 2D-1b. Seen in its keyboard trace (2026-12-04): (1) Enter on "Add hours" for a third range removes that button, and focus falls to the page body. (2) Enter on "Use <time zone> instead" removes the notice, and focus falls to the page body.
+I read: PRD §7; C-11; U-02
+Options: A) Move focus to the new range's start field after a third add, and to "Save availability" after the time-zone button B) Leave both until Phase 5 QA
+Recommend: A — small change, same kind of gap as the two just fixed.
+Meanwhile: No change; both are outside the two gaps 2D-1b named.
+```
+
+**Resolved (2026-12-04):** Fixed in 2D-2 (commit `d4220c2`). After "Add hours", focus moves to the new range's start field. After the time-zone button, focus moves to the "Times are in" line.
+
+
+### 2D-2: the tutor is not told when a time is booked
+
+```
+Blocked on: Nothing blocking 2D-2. `book_slot` writes the session time and creates no notification, and PRD §15 lists no trigger event for a booked time.
+I read: PRD §7, §15; R-01; R-02; L-10; DB-17
+Options: A) Notify the tutor when the time is booked. It needs a new notification type, so a migration that changes the `notifications.type` CHECK, and Dave's approval B) Send nothing; the tutor sees the time on `/bookings/[id]` from Phase 3
+Recommend: A — the tutor has to learn the time to attend, and nothing tells them today.
+Meanwhile: Nothing built.
+```
+
+**Still open (2026-12-04, 2D-3):** no decision yet. Nothing was built.
+
+### 2D-2: `book_slot` does not check blocks or the tutor's suspension
+
+```
+Blocked on: Nothing blocking 2D-2. `book_slot` checks that the caller is eligible and is the requester. It does not check for a `blocks` row between the two people, or that the tutor is not suspended. Both can change after the claim.
+I read: PRD §7, §12; N-05, N-07, N-08; DB-11
+Options: A) New migration so `book_slot` refuses a blocked pair or a suspended tutor, and the slot read does the same B) Leave it to Phase 4, when the block and report screens arrive
+Recommend: A — a suspension is meant to take effect at once, and Dave can already suspend a user in the table editor.
+Meanwhile: No change; `book_slot` and the slot policies are as they were.
+```
+
+**Resolved (2026-12-04): A (2D-3, D1).** `20261204200541_refuse_blocked_or_suspended_slot_booking.sql`, proved by `book_slot_blocks_and_suspension.test.sql`.
+
+### 2D-2: the tutor's panel still says a time is coming after it is booked
+
+```
+Blocked on: Nothing blocking 2D-2. On `/requests/[id]`, the claiming tutor reads "You claimed this request. The requester will pick a time next." even after the requester has booked.
+I read: PRD §6, §7; R-01
+Options: A) Show the session time on the tutor's panel too B) Leave it until `/bookings/[id]` exists in Phase 3
+Recommend: A — the sentence becomes wrong once a time is set.
+Meanwhile: No change; 2D-2 asked for no other change on that screen.
+```
+
+**Resolved (2026-12-04): A (2D-3).** The claiming tutor reads the same session line as the requester, or that the booking was cancelled (commit `2045d57`).
+
+### 2D-3: a missing `project_url` writes part of the cron secret to the logs
+
+```
+Blocked on: Nothing blocking 2D-3. If the Vault secret `project_url` is missing or misnamed while `cron_secret` exists, the scheduled job fails with a Postgres error whose detail echoes the request headers. The first characters of the cron secret (nine in the local run, with the fake value) are then stored in `cron.job_run_details.return_message` and written to the database log. With `cron_secret` missing instead, the function just answers 403.
+I read: PRD §3, §7; R-03; SEC-05, SEC-07; edge-function-job skill, skeleton 4
+Options: A) A new migration reschedules both jobs so each checks that both Vault values exist and raises a fixed error naming the missing one B) Keep the skill's shape, create `project_url` first, and change the secret if such an error ever appears
+Recommend: A — it removes the leak instead of relying on the order of two manual steps. It departs from the skill's exact shape, so it needs approval.
+Meanwhile: Kept the skill's shape. The hosted steps create `project_url` first.
+```
+
+**Resolved (2026-12-04, reviewer, 2D-3b):** A, as one function. `20261204204042_call_edge_functions_from_one_checked_function.sql` adds `private.invoke_edge_function`, which checks both Vault values and raises only fixed messages, and both jobs now call it. Proved by `cron_schedules.test.sql` and a scheduler run with `project_url` missing: the run details read `cron_not_configured` and the database log held no part of the secret.
+
+Left for Dave: skeleton 4 of `.agents/skills/edge-function-job/SKILL.md` still shows the inline form that leaked (not edited, GIT-07). Separately, a `vault.create_secret` statement typed by hand that fails is written to the database log with its value (seen locally with a throwaway value).
+
+### 2D-3: the local env file and the seed hold different cron secrets
+
+```
+Blocked on: Nothing blocking 2D-3. A scheduled call on the local stack gets 403 when the functions are served with `supabase/.env.local`, because its `CRON_SECRET` is not the fake value that `supabase/seed.sql` stores in Vault (seen 2026-12-04; the file was not read).
+I read: SEC-05, SEC-09; DB-S05; edge-function-job skill, skeleton 4
+Options: A) Dave sets `CRON_SECRET` in `supabase/.env.local` to the seed's fake value B) Leave it, and local scheduled runs stay refused
+Recommend: A — a one-line local change, and the env file is Dave's to edit.
+Meanwhile: The 2D-3 local run used a temporary env file outside the repository.
+```
+
+**Still open (2026-12-04, 2D-3b):** Dave's own `supabase/.env.local` does not hold the seed's fake secret, so the local jobs get 403 if the functions are served with it. The file was not read or changed.

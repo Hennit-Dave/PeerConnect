@@ -289,6 +289,7 @@ function extractTokens(markdownContent) {
     spacing: [],
     shape: [],
     elevation: [],
+    motion: [],
   };
 
   // 1. Process Colors
@@ -410,6 +411,24 @@ function extractTokens(markdownContent) {
         value: resolveTokenReference(item.$value, rootObj),
         description: item.$description || '',
       });
+    }
+  }
+
+  // 6. Process Motion (durations, easings, stagger)
+  if (rootObj.peerconnect?.motion?.sys) {
+    for (const [group, entry] of Object.entries(rootObj.peerconnect.motion.sys)) {
+      const leaves = '$value' in entry ? [[group, entry]] : Object.entries(entry).map(([k, v]) => [`${group}-${k}`, v]);
+      for (const [name, item] of leaves) {
+        // cubicBezier values are arrays in the W3C format; CSS needs cubic-bezier(a, b, c, d).
+        const raw = resolveTokenReference(item.$value, rootObj);
+        result.motion.push({
+          key: name,
+          cssVar: toCssVarName(name, 'motion'),
+          value: Array.isArray(raw) ? `cubic-bezier(${raw.join(', ')})` : raw,
+          type: item.$type,
+          description: item.$description || '',
+        });
+      }
     }
   }
 
@@ -595,10 +614,30 @@ function generateCssVariables(tokens, config = DEFAULT_CONFIG) {
     lines.push(`  ${el.cssVar}: ${el.value};${comment}`);
   }
 
+  // 13. Motion Tokens
+  writeSectionHeader('13. Motion Tokens (Durations, Easings, Stagger)');
+  for (const m of tokens.motion) {
+    const comment = m.description ? ` /* ${m.description} */` : '';
+    lines.push(`  ${m.cssVar}: ${m.value};${comment}`);
+  }
+
   lines.push('}');
   lines.push('');
 
-  // 13. Optional Component Utility Rules / Base Classes
+  // Reduced motion: collapse every time-based token so no component needs its own check.
+  const timeTokens = tokens.motion.filter((m) => m.type === 'duration');
+  if (timeTokens.length > 0) {
+    lines.push('@media (prefers-reduced-motion: reduce) {');
+    lines.push('  :root {');
+    for (const m of timeTokens) {
+      lines.push(`    ${m.cssVar}: ${m.key === 'stagger' ? '0ms' : '0.01ms'};`);
+    }
+    lines.push('  }');
+    lines.push('}');
+    lines.push('');
+  }
+
+  // 14. Optional Component Utility Rules / Base Classes
   if (config.includeComponentUtilities) {
     lines.push('/* ========================================================================== */');
     lines.push('/* PeerConnect Component Role Presets & Rules                                 */');
@@ -750,6 +789,7 @@ export async function convertDesignTokens(userConfig = {}) {
   console.log(`      ✓ Spacing tokens:   ${tokens.spacing.length} tokens`);
   console.log(`      ✓ Shape tokens:     ${tokens.shape.length} radius tokens`);
   console.log(`      ✓ Elevation tokens: ${tokens.elevation.length} shadow tokens`);
+  console.log(`      ✓ Motion tokens:    ${tokens.motion.length} tokens`);
 
   console.log('[3/4] Generating CSS custom properties with WCAG AA compliance notes...');
   const cssContent = generateCssVariables(tokens, config);

@@ -4,7 +4,7 @@
  * ============================================================================
  *
  * Auto-generated from `DESIGN.md` design specification.
- * Generated at: 2026-12-01T13:12:36.085Z
+ * Generated at: 2026-12-01T16:29:09.072Z
  *
  * CRITICAL COLOR ROLE GUIDELINES:
  * ----------------------------------------------------------------------------
@@ -235,6 +235,30 @@
   /* -------------------------------------------------------------------------- */
   --shadow-card: 0 1px 2px 0 rgb(0 0 0 / 0.05); /* Tutor/request cards — barely-there elevation */
   --shadow-modal: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1); /* Booking confirmation, video call launch overlay */
+
+  /* -------------------------------------------------------------------------- */
+  /* 13. MOTION TOKENS (DURATIONS, EASINGS, STAGGER) */
+  /* -------------------------------------------------------------------------- */
+  --motion-duration-instant: 100ms; /* Hover, press and focus feedback */
+  --motion-duration-short: 200ms; /* Buttons, tags, small reveals */
+  --motion-duration-medium: 300ms; /* Cards, panels, section fade-ins */
+  --motion-duration-long: 500ms; /* Landing hero entrance */
+  --motion-duration-ambient: 4000ms; /* One looping background drift. R-07 caps any loop at 5 seconds */
+  --motion-easing-standard: cubic-bezier(0.2, 0, 0, 1); /* Default for movement on screen */
+  --motion-easing-decelerate: cubic-bezier(0, 0, 0, 1); /* Elements entering */
+  --motion-easing-accelerate: cubic-bezier(0.3, 0, 1, 1); /* Elements leaving */
+  --motion-stagger: 80ms; /* Delay between siblings in a reveal. Max 6 siblings */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-duration-instant: 0.01ms;
+    --motion-duration-short: 0.01ms;
+    --motion-duration-medium: 0.01ms;
+    --motion-duration-long: 0.01ms;
+    --motion-duration-ambient: 0.01ms;
+    --motion-stagger: 0ms;
+  }
 }
 
 /* ========================================================================== */

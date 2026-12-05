@@ -164,6 +164,28 @@ Literal Tailwind shadow values rather than M3's full tonal-elevation system (whi
 | `elevation.card` | `shadow-sm` | `0 1px 2px 0 rgb(0 0 0 / 0.05)` | Tutor/request cards |
 | `elevation.modal` | `shadow-lg` | `0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)` | Booking confirmation, video call launch |
 
+## 5.1 Motion
+
+Short, calm, tutoring-friendly. Motion explains where things came from. It never decorates a screen the user is trying to use.
+
+| Token | Value | Usage |
+|---|---|---|
+| `motion.duration.instant` | 100ms | Hover, press and focus feedback |
+| `motion.duration.short` | 200ms | Buttons, tags, small reveals |
+| `motion.duration.medium` | 300ms | Cards, panels, section fade-ins |
+| `motion.duration.long` | 500ms | Landing hero entrance |
+| `motion.duration.ambient` | 4000ms | One looping background drift (R-07 caps loops at 5 seconds) |
+| `motion.easing.standard` | `cubic-bezier(0.2, 0, 0, 1)` | Default for movement on screen |
+| `motion.easing.decelerate` | `cubic-bezier(0, 0, 0, 1)` | Elements entering |
+| `motion.easing.accelerate` | `cubic-bezier(0.3, 0, 1, 1)` | Elements leaving |
+| `motion.stagger` | 80ms | Delay between siblings in a reveal. Max 6 siblings |
+
+Rules:
+- Travel distance uses the spacing tokens: `spacing.tight` (8px), `spacing.default` (16px) or `spacing.comfortable` (24px). There is no separate distance token.
+- Animate `transform` and `opacity` only. Never animate width, height, top, left, margin or colour.
+- Enter with `decelerate`, leave with `accelerate`, everything else with `standard`.
+- Under `prefers-reduced-motion: reduce`, every duration resolves to near zero and `stagger` to zero. Looping animations are removed with `motion-reduce:animate-none`. Content stays fully readable.
+
 ---
 
 ## 6. Deviations from M3 spec (documented, matching prior projects' practice)
@@ -261,6 +283,28 @@ Literal Tailwind shadow values rather than M3's full tonal-elevation system (whi
   /* Elevation */
   --shadow-card: 0 1px 2px 0 rgb(0 0 0 / 0.05);
   --shadow-modal: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+
+  /* Motion */
+  --motion-duration-instant: 100ms;
+  --motion-duration-short: 200ms;
+  --motion-duration-medium: 300ms;
+  --motion-duration-long: 500ms;
+  --motion-duration-ambient: 4000ms;
+  --motion-easing-standard: cubic-bezier(0.2, 0, 0, 1);
+  --motion-easing-decelerate: cubic-bezier(0, 0, 0, 1);
+  --motion-easing-accelerate: cubic-bezier(0.3, 0, 1, 1);
+  --motion-stagger: 80ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-duration-instant: 0.01ms;
+    --motion-duration-short: 0.01ms;
+    --motion-duration-medium: 0.01ms;
+    --motion-duration-long: 0.01ms;
+    --motion-duration-ambient: 0.01ms;
+    --motion-stagger: 0ms;
+  }
 }
 ```
 
@@ -326,6 +370,18 @@ module.exports = {
       boxShadow: {
         card: '0 1px 2px 0 rgb(0 0 0 / 0.05)',
         modal: '0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)',
+      },
+      transitionDuration: {
+        instant: '100ms',
+        short: '200ms',
+        medium: '300ms',
+        long: '500ms',
+        ambient: '4000ms',
+      },
+      transitionTimingFunction: {
+        standard: 'cubic-bezier(0.2, 0, 0, 1)',
+        decelerate: 'cubic-bezier(0, 0, 0, 1)',
+        accelerate: 'cubic-bezier(0.3, 0, 1, 1)',
       },
     },
   },
@@ -506,6 +562,32 @@ Source of truth if wiring up Style Dictionary or another token pipeline — ref/
       "sys": {
         "card":  {"$value":"{peerconnect.elevation.ref.sm}","$type":"shadow","$description":"Tutor/request cards — barely-there elevation"},
         "modal": {"$value":"{peerconnect.elevation.ref.lg}","$type":"shadow","$description":"Booking confirmation, video call launch overlay"}
+      }
+    }
+  }
+}
+```
+
+### 10.4 Motion tokens
+
+```json
+{
+  "peerconnect": {
+    "motion": {
+      "sys": {
+        "duration": {
+          "instant": {"$value":"100ms","$type":"duration","$description":"Hover, press and focus feedback"},
+          "short":   {"$value":"200ms","$type":"duration","$description":"Buttons, tags, small reveals"},
+          "medium":  {"$value":"300ms","$type":"duration","$description":"Cards, panels, section fade-ins"},
+          "long":    {"$value":"500ms","$type":"duration","$description":"Landing hero entrance"},
+          "ambient": {"$value":"4000ms","$type":"duration","$description":"One looping background drift. R-07 caps any loop at 5 seconds"}
+        },
+        "easing": {
+          "standard":   {"$value":[0.2,0,0,1],"$type":"cubicBezier","$description":"Default for movement on screen"},
+          "decelerate": {"$value":[0,0,0,1],"$type":"cubicBezier","$description":"Elements entering"},
+          "accelerate": {"$value":[0.3,0,1,1],"$type":"cubicBezier","$description":"Elements leaving"}
+        },
+        "stagger": {"$value":"80ms","$type":"duration","$description":"Delay between siblings in a reveal. Max 6 siblings"}
       }
     }
   }

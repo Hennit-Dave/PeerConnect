@@ -1,9 +1,19 @@
 {
   "name": "peerconnect",
   "version": "1.0.0",
-  "description": "PeerConnect Design System and Token Converter",
+  "private": true,
   "type": "module",
+  "description": "PeerConnect peer-to-peer academic tutoring PWA",
+  "engines": {
+    "node": ">=24 <25"
+  },
   "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "test": "node --import ./scripts/register-node-tests.mjs --test \"src/**/*.test.ts\"",
     "tokens": "node convert-tokens-to-css.js",
     "tokens:json": "node convert-tokens-to-css.js --json ./docs/design/tokens/tokens.json",
     "build:css": "node convert-tokens-to-css.js"
@@ -16,5 +26,26 @@
     "color-roles"
   ],
   "author": "PeerConnect Team",
-  "license": "UNLICENSED"
+  "license": "UNLICENSED",
+  "dependencies": {
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.120.0",
+    "@tanstack/react-query": "^5.108.4",
+    "next": "^16.4.6",
+    "next-pwa": "^5.6.0",
+    "react": "^19.3.0",
+    "react-day-picker": "^10.0.2",
+    "react-dom": "^19.3.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/turbopack": "^4.3.3",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.4.6",
+    "prettier": "^3.10.1",
+    "tailwindcss": "^4.3.3",
+    "typescript": "^6.0.3"
+  }
 }

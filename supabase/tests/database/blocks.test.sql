@@ -1,0 +1,105 @@
+-- PRD §12 (Phase 2). Proves N-01, N-05, L-13, DB-03 for blocks.
+begin;
+select plan(10);
+
+insert into auth.users (id, email) values
+  ('00000000-0000-0000-0000-000000000201', 'blocker@example.test'),
+  ('00000000-0000-0000-0000-000000000202', 'blocked@example.test'),
+  ('00000000-0000-0000-0000-000000000203', 'suspended@example.test'),
+  ('00000000-0000-0000-0000-000000000204', 'ineligible@example.test');
+
+update public.profiles
+   set age_eligibility_confirmed = true
+ where id in (
+   '00000000-0000-0000-0000-000000000201',
+   '00000000-0000-0000-0000-000000000202',
+   '00000000-0000-0000-0000-000000000203'
+ );
+update public.profiles
+   set is_suspended = true
+ where id = '00000000-0000-0000-0000-000000000203';
+
+select ok(
+  (select relrowsecurity from pg_class where oid = 'public.blocks'::regclass),
+  'rls_enabled: blocks has RLS on'
+);
+
+set local role anon;
+select throws_ok(
+  $$select id from public.blocks$$,
+  '42501', null,
+  'anon_denied: anon cannot select blocks'
+);
+reset role;
+
+set local role authenticated;
+set local request.jwt.claims to
+  '{"sub":"00000000-0000-0000-0000-000000000203","role":"authenticated"}';
+select throws_ok(
+  $$insert into public.blocks (blocker_id, blocked_id)
+    values ('00000000-0000-0000-0000-000000000203', '00000000-0000-0000-0000-000000000202')$$,
+  '42501', null,
+  'suspended_denied: suspended user cannot insert block'
+);
+reset role;
+
+set local role authenticated;
+set local request.jwt.claims to
+  '{"sub":"00000000-0000-0000-0000-000000000204","role":"authenticated"}';
+select throws_ok(
+  $$insert into public.blocks (blocker_id, blocked_id)
+    values ('00000000-0000-0000-0000-000000000204', '00000000-0000-0000-0000-000000000202')$$,
+  '42501', null,
+  'ineligible_denied: unconfirmed user cannot insert block (N-01)'
+);
+reset role;
+
+set local role authenticated;
+set local request.jwt.claims to
+  '{"sub":"00000000-0000-0000-0000-000000000201","role":"authenticated"}';
+
+select throws_ok(
+  $$insert into public.blocks (blocker_id, blocked_id)
+    values ('00000000-0000-0000-0000-000000000202', '00000000-0000-0000-0000-000000000201')$$,
+  '42501', null,
+  'identity_pin: cannot insert block with forged blocker_id'
+);
+
+select throws_ok(
+  $$insert into public.blocks (blocker_id, blocked_id)
+    values ('00000000-0000-0000-0000-000000000201', '00000000-0000-0000-0000-000000000201')$$,
+  '23514', null,
+  'constraints_reject: cannot block self'
+);
+
+select lives_ok(
+  $$insert into public.blocks (blocker_id, blocked_id)
+    values ('00000000-0000-0000-0000-000000000201', '00000000-0000-0000-0000-000000000202')$$,
+  'allowed_path: eligible user inserts block'
+);
+
+select throws_ok(
+  $$insert into public.blocks (blocker_id, blocked_id)
+    values ('00000000-0000-0000-0000-000000000201', '00000000-0000-0000-0000-000000000202')$$,
+  '23505', null,
+  'l13_unique: duplicate (blocker_id, blocked_id) rejected'
+);
+
+select is(
+  (select count(*) from public.blocks),
+  1::bigint,
+  'allowed_path: blocker sees own block row'
+);
+reset role;
+
+set local role authenticated;
+set local request.jwt.claims to
+  '{"sub":"00000000-0000-0000-0000-000000000202","role":"authenticated"}';
+select is_empty(
+  $$select id from public.blocks$$,
+  'privacy: blocked user cannot see blocks targeting them'
+);
+reset role;
+
+select * from finish();
+rollback;

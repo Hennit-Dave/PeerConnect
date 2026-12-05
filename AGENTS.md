@@ -22,9 +22,19 @@ Read this whole file before every task. It tells you **how to behave**. The PRD 
   | `.agents/rules/uploads-and-storage.md` | `UP-` | any file input, image, attachment, avatar, recording, storage, static asset, font, script or embed |
 
   If a rules file conflicts with this file, this file wins. If it conflicts with the PRD on WHAT to build, the PRD wins. Stop and ask (U-01).
+- **Skills.** A skill teaches HOW to do one task that repeats, in numbered steps. A skill holds no rules of its own. Not every agent loads `.agents/skills/` on its own, so this table is the loader. Before a task of a kind below, open that skill's `SKILL.md` and follow its steps in order. If you cannot open one, stop and say so. Name every skill you used in the end-of-task report. If a skill step conflicts with this file or a rules file, this file wins. Stop and ask (U-01).
+
+  | Skill | Load when |
+  |---|---|
+  | `.agents/skills/db-add-table/SKILL.md` | you create a table, a migration, an enum, an RLS policy, a grant or an index |
+  | `.agents/skills/db-rule-function/SKILL.md` | you write a database function or trigger that enforces a never-rule |
+  | `.agents/skills/pgtap-rule-test/SKILL.md` | you write or run a test that proves a database rule |
+  | `.agents/skills/edge-function-job/SKILL.md` | you build an Edge Function or a `pg_cron` schedule |
+  | `.agents/skills/build-ui/SKILL.md` | you build or change a screen or a shared component |
+  | `.agents/skills/task-closeout/SKILL.md` | you finish any task: checks, scan, commit and report |
 - **Rules marked "set by this file"** are not in the PRD. This file adds them. Treat them as binding like every other rule.
 
-**Current phase: 1**
+**Current phase: 2**
 
 Only Dave edits the line above. Never change it yourself.
 
@@ -45,7 +55,7 @@ The flow is fixed: a student posts a help request → matching tutors are notifi
 
 | Phase | Name | Build only these PRD parts |
 |---|---|---|
-| 1 | Foundation | §1 auth and eligibility gate, §2 profile and subject tagging, §14 Guidelines page |
+| 1 | Foundation | §1 auth and eligibility gate, §2 profile and subject tagging, §14 Guidelines page, plus the signed-out landing page at `/` (R-07) |
 | 2 | Core Loop | §3 post request, §4 subject-match notification, §5 browse, §6 claim flow, booking creation, availability template (`/availability`) and nightly materialization job, the slot-booking screen `/requests/[id]/book` (R-01), and request cancel plus the `cancel_booking` function (R-02) |
 | 3 | Session Delivery | §8 chat, §9 video (including `create-daily-room`, wired to slot booking, and `complete_booking`), §7 booking confirmation screen with dual-timezone display and the booking cancel button, §13 reschedule |
 | 4 | Trust and Feedback | §11 ratings, §12 report/block and suspension screen, §10 no-show sweep, §15 `/notifications` screen |
@@ -115,9 +125,10 @@ The flow is fixed: a student posts a help request → matching tutors are notifi
   - `blocks` UNIQUE on (`blocker_id`, `blocked_id`)
 - **L-14.** These server-side units are locked. Build them as database functions or Supabase Edge Functions as named. Do not replace them with Next.js code. The function names are set by this file.
   - Postgres function `claim_request(request_id, tutor_id)` (PRD §6)
+  - Postgres function `create_request(description, preferred_times, subject_ids)` (PRD §3, §4). It is the only way to create a request, and it sends the matching notifications by calling the private function `private.notify_matching_tutors`. Dave approved both on 2026-12-03: the database option replaces the `notify-matching-tutors` Edge Function (PRD §4 allows a trigger or an Edge Function).
   - Postgres functions `cancel_booking(booking_id)` (R-02) and `complete_booking(booking_id)` (R-06)
   - Postgres functions `book_slot(booking_id, slot_id)` and `reschedule_booking(booking_id, new_slot_id)`, because N-09 and N-16 need one transaction each (details in `.agents/rules/database-schema.md` DB-11)
-  - Edge Functions: `materialize-availability` (nightly, §7), `expire-requests` (daily, §3), `notify-matching-tutors` (§4, a trigger may call it), `sweep-no-shows` (hourly, §10), `create-daily-room` (§9), `limit-chat-rate` (§8, a database trigger is allowed), `notify-report` (§12)
+  - Edge Functions: `materialize-availability` (nightly, §7), `expire-requests` (daily, §3), `sweep-no-shows` (hourly, §10), `create-daily-room` (§9), `limit-chat-rate` (§8, a database trigger is allowed), `notify-report` (§12)
   - The triggers and helper functions that the never-rules in section 3 require are allowed. So is the trigger that creates a `profiles` row for each new auth user. They are not new features.
 
 ### Design system
@@ -135,6 +146,8 @@ The flow is fixed: a student posts a help request → matching tutors are notifi
   | Status badges (request and booking status) | Dub |
   | Chat input | Attio |
   | Chat after a match | Tinder, "Writing message after match" journey |
+  | Landing page (`/`) | `find_ui_materials` (website design systems), then `get_journey` for the sign-up flow |
+  | `/login`, `/signup`, forgot and reset password views | Mobbin web screens in Dave's collection "PeerConnect – login, sign-up, reset password" (split layout with illustration, centred card, Google-first stack, reset flow); uxkin `get_journey` for the reset sequence |
 
 ### Tools
 
@@ -148,7 +161,7 @@ The flow is fixed: a student posts a help request → matching tutors are notifi
 
 ### Who may use the app
 
-- **N-01.** Never let a signed-in user reach any screen outside `/onboarding/*` and `/login` until `profiles.age_eligibility_confirmed = true` and `profiles.policy_accepted_at` is set. Enforce the redirect to `/onboarding/eligibility` in Next.js middleware (named `proxy` in newer Next.js versions), not in a client-side effect. Also require `age_eligibility_confirmed = true` in the write policies of `requests`, `bookings`, `messages`, `ratings`, `reports` and `blocks`. The exempt routes are listed in R-04. (PRD §1; the policy requirement is set by this file)
+- **N-01.** Never let a signed-in user reach any screen outside `/login` and the other exempt routes in R-04 until `profiles.age_eligibility_confirmed = true` and `profiles.policy_accepted_at` is set. Enforce it in Next.js middleware (named `proxy` in newer Next.js versions), not in a client-side effect: for a gated route the proxy rewrites the request to the eligibility modal (R-08), so none of that screen's content is sent. Also require `age_eligibility_confirmed = true` in the write policies of `requests`, `bookings`, `messages`, `ratings`, `reports` and `blocks`. The exempt routes are listed in R-04. (PRD §1 as amended by R-08; the policy requirement is set by this file)
 - **N-02.** Never add a `.edu` email check, a school-domain allow-list or any other identity check at any layer. (PRD §1, Assumptions)
 - **N-03.** Never describe eligibility as "verified" anywhere: UI copy, code comments, variable names or docs. Call it "confirmed by you" or "self-attested". (PRD §1, Risks)
 - **N-04.** Never let a client write `profiles.is_suspended`, `profiles.avg_rating` or `profiles.rating_count`. Restrict these with column-level privileges or a trigger. Only the developer (through the Supabase table editor) changes `is_suspended`, and only database triggers change the two rating fields. Set `policy_accepted_at` with the server's `now()`, never with a client-supplied value. (PRD §2, §11, §12)
@@ -168,7 +181,7 @@ The flow is fixed: a student posts a help request → matching tutors are notifi
   Never split these steps across client calls. Never check them in the UI only. If the function is `SECURITY DEFINER`, set its `search_path` explicitly. (PRD §6, Assumptions)
 - **N-08.** Never filter blocked or suspended users on the client. Exclude them on the server, in the query, RLS or trigger:
   - `/requests` hides the viewer's own requests and every request from a user in a `blocks` row with the viewer, in either direction.
-  - `notify-matching-tutors` skips the requester, anyone in a `blocks` row with the requester in either direction, and anyone with `is_suspended = true`.
+  - `private.notify_matching_tutors` skips the requester, anyone in a `blocks` row with the requester in either direction, and anyone with `is_suspended = true`.
 
   (PRD §4, §5)
 - **N-09.** Never allow two bookings for one request or two bookings for one slot. Keep the UNIQUE constraint in L-13. Book a slot with a single atomic statement of the form `UPDATE availability_slots SET is_booked = true WHERE id = $1 AND is_booked = false RETURNING id`. Never read-then-write. (PRD §6, §7, Assumptions)
@@ -222,6 +235,13 @@ CLAUDE.md                     one line: @AGENTS.md
     git-conventions.md
     security.md
     uploads-and-storage.md
+  skills/                     step-by-step procedures listed in "Skills" at the top
+    db-add-table/SKILL.md
+    db-rule-function/SKILL.md
+    pgtap-rule-test/SKILL.md
+    edge-function-job/SKILL.md
+    build-ui/SKILL.md
+    task-closeout/SKILL.md
 docs/
   PRD.md                      source of truth for WHAT
   QUESTIONS.md                open questions for Dave (section 7)
@@ -233,11 +253,11 @@ supabase/
   functions/
     materialize-availability/
     expire-requests/
-    notify-matching-tutors/
     sweep-no-shows/
     create-daily-room/
     limit-chat-rate/
     notify-report/
+    _shared/                  helpers used by more than one function (guard.ts)
   tests/                      pgTAP tests for every never-rule that lives in the database
   seed.sql                    local fake data only
 src/
@@ -260,9 +280,9 @@ public/                       icons and PWA manifest
 
 ### Routes (exactly these)
 
-`/signup`, `/login`, `/onboarding/eligibility`, `/profile/[userId]`, `/profile/edit`, `/requests/new`, `/requests`, `/requests/[id]`, `/availability`, `/requests/[id]/book`, `/bookings/[id]`, `/bookings/[id]/call`, `/guidelines`, `/notifications`.
+`/signup`, `/login`, `/profile/[userId]`, `/profile/edit`, `/requests/new`, `/requests`, `/requests/[id]`, `/availability`, `/requests/[id]/book`, `/bookings/[id]`, `/bookings/[id]/call`, `/guidelines`, `/notifications`.
 
-Do not add another page route. Two technical routes are allowed, and both are set by this file: `/` only redirects (to `/requests` when signed in, otherwise to `/login`), and `/auth/callback` is the route handler that finishes OAuth and email-confirmation sign-in (B-01).
+Do not add another page route. Three technical routes are allowed, and all are set by this file: `/` renders the landing page for signed-out visitors and redirects to `/requests` for signed-in users (R-07), `/auth/callback` is the route handler that finishes OAuth and email-confirmation sign-in (B-01), and `/onboarding/eligibility` is an internal rewrite target that renders only the eligibility modal (R-08). It is never linked or redirected to, and a direct visit redirects to `/`.
 
 ### Boundaries (what must stay separate)
 
@@ -355,6 +375,7 @@ A task is done only when **every** item below is true.
 
 ### Scope
 - Rules files read: <list of .agents/rules files>
+- Skills used: <list of .agents/skills>
 - New dependencies: none / <list, with approval reference>
 - Migrations created (not applied to hosted): <list>
 - Gaps or questions raised in docs/QUESTIONS.md: <list or none>
@@ -393,11 +414,11 @@ Mark a requirement **met** only if you can point to evidence. A never-rule marke
 
 ### Not in the MVP (never build, never propose in code)
 
-Dark mode. Push, email or SMS notifications. Payments. Chat attachments, images, link previews or typing indicators. Profile photos. A moderation admin panel or automated suspension. Multiple languages. A browse-tutors-first flow. A `.edu` check. Group sessions. Automated no-show penalties. Analytics. A landing page. A staging environment. School or LMS integration.
+Dark mode. Push, email or SMS notifications. Payments. Chat attachments, images, link previews or typing indicators. Profile photos. A moderation admin panel or automated suspension. Multiple languages. A browse-tutors-first flow. A `.edu` check. Group sessions. Automated no-show penalties. Analytics. A staging environment. School or LMS integration.
 
 ### Dave's decisions that fill PRD gaps (locked 2026-12-01)
 
-The PRD was silent or contradictory on these six points. Dave decided each one. Follow them as written. Do not reopen them.
+The PRD was silent or contradictory on these seven points. Dave decided each one. Follow them as written. Do not reopen them.
 
 - **R-01. Booking lifecycle (gap in §6, §7, §9).**
   - `claim_request` creates the `bookings` row with `scheduled_start_utc` and `scheduled_end_utc` both NULL and `status = 'confirmed'`. Both columns are nullable. NULL times mean "waiting for a time". Add no new status value (L-11).
@@ -417,13 +438,31 @@ The PRD was silent or contradictory on these six points. Dave decided each one. 
   - Never use Vercel Cron. Hobby runs once per day, with timing off by up to 59 minutes.
   - Before any scheduler work, ask Dave to confirm `pg_cron` and `pg_net` are enabled on the Supabase project. The Supabase docs do not state whether the free plan includes them. If Dave says they are not available, stop (U-01).
   - A paused free project stops all jobs. This is why Phase 5 wakes the project before a demo.
-- **R-04. Gate exemptions (gap in §1).** These routes skip the eligibility redirect: `/signup`, `/login`, `/onboarding/*`, `/guidelines` and `/auth/callback`. `/guidelines` is readable without signing in. Every other route stays gated (N-01).
+- **R-04. Gate exemptions (gap in §1).** These routes skip the eligibility gate: `/signup`, `/login`, `/guidelines` and `/auth/callback`. `/` is exempt while the visitor is signed out (R-07). `/guidelines` is readable without signing in. Every other route stays gated (N-01).
 - **R-05. Suspended users (conflict between §12 and §15).** Do not create an "account suspended" notification, and remove it from the §15 trigger list. The "your account has been suspended" screen from §12 is the notice. N-05 has no exception.
 - **R-06. End of call (gap in §9).**
   - Build `complete_booking(booking_id)` as a database function. Only a participant may call it, only after `scheduled_start_utc`, and only while `status = 'confirmed'`. Calling it twice is harmless.
   - The client calls it when a participant leaves the call, then shows the rating modal. The client never writes `bookings.status` directly.
   - Known trade-off, accepted: if a participant's connection drops, the session counts as completed. Do not build a Daily webhook for this.
 
-### Open item
+- **R-08. Eligibility as a modal (Dave, 2026-12-01).** Amends PRD §1 and N-01. Dave chose this in chat: "the eligibility page should be attached to the create account page and not having its own page, it should be a pop up modal in whatever screen."
+  - There is no eligibility page. A signed-in user who has not confirmed eligibility sees a blocking modal on whatever gated screen they open first (after email confirmation, Google sign-in or a password reset). The sign-up form has no eligibility step.
+  - Server-blocked: the proxy rewrites the gated request to `/onboarding/eligibility`. The URL in the browser stays the one the user asked for. Only the modal over a plain backdrop is rendered, so no content or data payload of the gated screen is sent, including the RSC payload fetched on client navigation. The rewrite response keeps the session cookies the proxy refreshed.
+  - The modal cannot be dismissed (no close button, Escape and backdrop clicks do nothing). Its two checkboxes and wording are the PRD §1 ones. Confirming uses the same write and the same `now()` trigger as before (DB-09, N-04), then refreshes the same URL, which the proxy now lets through.
+  - No database change. The write-policy requirement in N-01 and every RLS policy stay as they are.
+  - A direct visit to `/onboarding/eligibility` redirects to `/`. Signed-out visitors to a gated route still go to `/login?next=`.
 
-- **O-01.** Dave confirms that `pg_cron` and `pg_net` can be enabled on the Supabase project, before Phase 2 scheduler work (R-03).
+- **R-07. Landing page and motion (Dave, 2026-12-01).**
+  - `/` is the signed-out landing page. It explains what PeerConnect is, shows the four-step flow from the PRD Overview, and links to `/signup` and `/login`. It adds no new route.
+  - Signed-in users who open `/` are redirected to `/requests`.
+  - The intro block on `/login` and `/signup` moves to `/`. Those two screens keep only the form.
+  - Copy stays inside the PRD. No "verified" (N-03). No payment, rating-count or school claims.
+  - No analytics, tracking or third-party fonts (N-18). No image files unless `uploads-and-storage.md` allows them. Use inline SVG and CSS.
+  - Motion is CSS transitions and keyframes only. No new dependency (L-04).
+  - Animate `transform` and `opacity` only. No layout shift. No scroll-jacking. No autoplay loop longer than 5 seconds.
+  - Every animation honours `prefers-reduced-motion`, and the page reads fully without motion (CS-S20, DS-S06).
+  - Durations and easings come from the motion tokens in `docs/design/DESIGN.md`. If a token is missing, stop and ask (DS-01).
+
+### Resolved item
+
+- **O-01. Resolved 2026-12-04.** Dave confirmed that `pg_cron` and `pg_net` are enabled on the hosted PeerConnect Free project (Database, Extensions: `pg_cron` in `pg_catalog`, `pg_net` in `extensions`). Phase 2 scheduler work (R-03) may go ahead.
