@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import {
+  formatChatTimestamp,
   formatLocalDateHeading,
   formatLocalSession,
   formatLocalTimeOfDay,
@@ -58,4 +59,14 @@ test('formatLocalTimeSpan names the second day when the span crosses midnight', 
     '11:00 PM to Tuesday, Mar 9, 12:00 AM',
   );
   assert.equal(formatLocalTimeSpan('bad', 'bad', TOKYO, 'en-US'), '');
+});
+
+test('formatChatTimestamp shows only time today and includes date on earlier days', () => {
+  const nowIso = '2027-03-08T18:00:00.000Z';
+  assert.equal(formatChatTimestamp('2027-03-08T16:00:00.000Z', nowIso, TOKYO, 'en-US'), '1:00 AM');
+  assert.equal(
+    formatChatTimestamp('2027-03-08T14:00:00.000Z', nowIso, TOKYO, 'en-US'),
+    'Mar 8, 11:00 PM',
+  );
+  assert.equal(formatChatTimestamp('bad', nowIso, TOKYO, 'en-US'), '');
 });

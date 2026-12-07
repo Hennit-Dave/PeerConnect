@@ -235,3 +235,33 @@ export function formatTimeAgo(isoUtc: string): string {
   if (absSec < 86400) return rtf.format(Math.round(diffSec / 3600), 'hour');
   return rtf.format(Math.round(diffSec / 86400), 'day');
 }
+
+/** ISO-8601 timestamp for now, keeping callers outside `src/lib/time/` out of the clock. */
+export function currentUtcIso(): string {
+  return new Date().toISOString();
+}
+
+/** Chat message time: time of day if on the viewer's today, otherwise "Mar 9, 2:00 PM". */
+export function formatChatTimestamp(
+  isoUtc: string,
+  nowIso?: string,
+  timeZone?: string,
+  locale?: string,
+): string {
+  const date = new Date(isoUtc);
+  if (Number.isNaN(date.getTime())) return '';
+
+  const zone = timeZone ?? getBrowserTimeZone();
+  const referenceIso = nowIso ?? new Date().toISOString();
+  if (localDateKey(isoUtc, zone) === localDateKey(referenceIso, zone)) {
+    return formatLocalTimeOfDay(isoUtc, zone, locale);
+  }
+
+  return new Intl.DateTimeFormat(locale, {
+    month: 'short',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+    timeZone: zone,
+  }).format(date);
+}
