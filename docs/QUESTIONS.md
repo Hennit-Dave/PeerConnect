@@ -624,3 +624,17 @@ Options: A) Publish only `public.messages` to `supabase_realtime`, refreshing cl
 Recommend: A — keeps Realtime replication minimal (N-06) while enforcing closed-booking immutability cleanly in Postgres.
 Meanwhile: Built with A (`alter publication supabase_realtime add table public.messages;`) and `ChatSendError.isClosed` invalidation.
 ```
+
+### 3B follow-up: sign-out now removes the Realtime channels first (reviewer decision, Dave to confirm)
+
+3B added `removeAllChannels()` to `src/features/auth/hooks/use-sign-out.ts`. The 3B prompt did not name that file and the 3B report did not list the change under Deviations. The reason: the booking chat opens a Realtime channel that would otherwise outlive the session. As first written, a failed removal also stopped the sign-out. That is fixed in `src/features/auth/end-session.ts`.
+
+```
+Blocked on: Nothing blocking; for reviewer sign-off.
+I read: CS-01, C-06, PRD §8, N-06
+Options: A) Remove every channel, then sign out; if the removal fails, sign out anyway and load /login as a full page, which closes the socket B) Take the channel removal out of sign-out and rely on the chat panel closing its own channel when it unmounts
+Recommend: A — CS-01 asks for the channels to be removed before the redirect, and sign-out can no longer be blocked by it.
+Meanwhile: Built with A, with four Node tests in `src/features/auth/end-session.test.ts`.
+```
+
+Seen while checking this, older than the change and not fixed: signing out from `/profile/[userId]` logs two 401 errors in the browser console. The query cache is cleared while the page is still mounted, so it asks for the profile and its subjects once more without a session, and the database refuses. Nothing is shown to the user. Fixing it is a separate small task.
