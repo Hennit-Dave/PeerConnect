@@ -638,3 +638,31 @@ Meanwhile: Built with A, with four Node tests in `src/features/auth/end-session.
 ```
 
 Seen while checking this, older than the change and not fixed: signing out from `/profile/[userId]` logs two 401 errors in the browser console. The query cache is cleared while the page is still mounted, so it asks for the profile and its subjects once more without a session, and the database refuses. Nothing is shown to the user. Fixing it is a separate small task.
+
+### 3B corrections: what should Enter do in the chat box? (reviewer decision, 2026-12-07)
+
+The 3B prompt said "Enter adds a new line; the button sends". The 3B build did the opposite (Enter sent, Shift+Enter added a line) and did not list that under Deviations. On a phone, which has no Shift+Enter, nobody could write two lines, and the return key sent half-written messages. Dave decided on 2026-12-07.
+
+```
+Blocked on: Nothing; decided by Dave, recorded for the file.
+I read: PRD §8, C-11, DS-S03, `src/features/chat/components/chat-composer.tsx`
+Options: A) Mouse or trackpad: Enter sends, Shift+Enter adds a line. Touch (coarse primary pointer): Enter adds a line, only Send sends B) Enter adds a line on every device and only Send sends, as the 3B prompt said
+Recommend: A — a phone gets multi-line messages and no accidental sends, and a desktop keeps the shortcut people expect from chat.
+Meanwhile: Built with A in `src/features/chat/should-send-on-enter.ts`, with a Node test for all 16 combinations. The hint under the box follows the same media query.
+```
+
+### 3B corrections: a first-time email confirmation showed "link has expired"
+
+Cause. The confirmation link uses the PKCE code exchange, not a token hash. Supabase's `/verify` confirms the address first, then redirects to `/auth/callback?code=...`. Turning that code into a session also needs a code-verifier cookie held by the browser that signed up. The exchange fails, with the account already confirmed, when the link is opened in another browser or device, when a later sign-up, reset request or Google click in the same browser replaced the verifier (`bad_code_verifier`), or when the app was opened at `127.0.0.1` while the link returns to `localhost`. In the same browser with nothing in between, the link signs the user in. The local Auth log holds one `bad_code_verifier` right after a `/verify` on 2026-12-07; it does not say whose attempt that was.
+
+Changed. For a missing or replaced verifier, `/login` now shows "If you were confirming your email, it is confirmed. Sign in below to continue." Used and expired links keep the old message. So does a password reset link opened in another browser, because the person still needs a new link. `src/proxy.ts`, the gate, session handling and the database are unchanged.
+
+Still true. The other browser is not signed in automatically, and a reset link must be opened in the browser that asked for it.
+
+```
+Blocked on: Nothing; for reviewer sign-off.
+I read: PRD §1, B-01, N-17, SEC-01, SEC-C03, `src/app/auth/callback/route.ts`
+Options: A) Keep the message fix: the user types their password once on the second device B) Change the confirmation and reset email templates to carry a token hash and verify it with `verifyOtp` on the server, which signs in from any browser; needs new email templates locally and in the hosted dashboard (Dave), callback changes, and a check on mail scanners that open links early
+Recommend: A for the MVP — the account works and the wording is now right; take B only if opening the link on a phone must sign the user in.
+Meanwhile: Built with A.
+```
