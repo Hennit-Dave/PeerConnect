@@ -1,0 +1,130 @@
+'use client';
+
+import type { FormEvent, KeyboardEvent } from 'react';
+import { useId, useRef, useState } from 'react';
+
+import { PendingButton } from '@/components/ui/pending-button';
+
+import { CHAT_CLOSED_COPY, CHAT_MAX_LENGTH } from '../constants';
+import { parseMessageDraft } from '../schemas';
+
+type ChatComposerProps = {
+  isClosed: boolean;
+  isPending: boolean;
+  errorMessage: string | null;
+  onSend: (content: string) => Promise<void>;
+  onClearError: () => void;
+};
+
+export function ChatComposer({
+  isClosed,
+  isPending,
+  errorMessage,
+  onSend,
+  onClearError,
+}: ChatComposerProps) {
+  const inputId = useId();
+  const errorId = `${inputId}-error`;
+  const [draft, setDraft] = useState('');
+  const [validationError, setValidationError] = useState<string | null>(null);
+  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+
+  if (isClosed) {
+    return (
+      <p
+        role="status"
+        className="rounded-input bg-surface-container-low px-3 py-3 text-sm text-on-surface-variant"
+      >
+        {CHAT_CLOSED_COPY}
+      </p>
+    );
+  }
+
+  const activeError = validationError ?? errorMessage;
+  const trimmedLength = draft.trim().length;
+
+  async function submitCurrentDraft() {
+    if (isPending) return;
+
+    const parsed = parseMessageDraft(draft);
+    if (!parsed.ok) {
+      setValidationError(parsed.error);
+      textareaRef.current?.focus();
+      return;
+    }
+
+    setValidationError(null);
+    try {
+      await onSend(parsed.content);
+      setDraft('');
+    } catch {
+      // Keep draft and allow the parent error banner to report what failed.
+    } finally {
+      textareaRef.current?.focus();
+    }
+  }
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    void submitCurrentDraft();
+  }
+
+  function handleKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
+    if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
+      event.preventDefault();
+      void submitCurrentDraft();
+    }
+  }
+
+  function handleChange(value: string) {
+    setDraft(value);
+    if (validationError) setValidationError(null);
+    if (errorMessage) onClearError();
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="flex flex-col gap-2" noValidate>
+      <div className="flex items-baseline justify-between gap-2">
+        <label htmlFor={inputId} className="text-sm font-semibold text-on-surface">
+          Message
+        </label>
+        {draft.length > 750 ? (
+          <span className="text-xs text-on-surface-variant">
+            {trimmedLength}/{CHAT_MAX_LENGTH}
+          </span>
+        ) : null}
+      </div>
+
+      <textarea
+        ref={textareaRef}
+        id={inputId}
+        name="message"
+        rows={2}
+        value={draft}
+        onChange={(event) => handleChange(event.target.value)}
+        onKeyDown={handleKeyDown}
+        placeholder="Write a message..."
+        aria-invalid={activeError ? true : undefined}
+        aria-describedby={activeError ? errorId : undefined}
+        className="min-h-14 w-full rounded-input border border-outline bg-surface-container-lowest px-3 py-2 text-base text-on-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+      />
+
+      {activeError ? (
+        <p
+          id={errorId}
+          role="alert"
+          className="rounded-input bg-error-container px-3 py-2 text-sm text-error-on-container"
+        >
+          {activeError}
+        </p>
+      ) : null}
+
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-xs text-on-surface-variant">Enter to send, Shift+Enter for a new line</p>
+        <PendingButton type="submit" isPending={isPending} variant="primary">
+          {isPending ? 'Sending...' : 'Send'}
+        </PendingButton>
+      </div>
+    </form>
+  );
+}

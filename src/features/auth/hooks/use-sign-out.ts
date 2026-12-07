@@ -14,6 +14,8 @@ export function useSignOut() {
   return useMutation({
     mutationFn: async () => {
       const supabase = createClient();
+      // CS-01: tear down live subscriptions before ending the session.
+      await supabase.removeAllChannels();
       const { error } = await supabase.auth.signOut();
       if (error) throw new Error(toAuthUserMessage(error.message));
     },
