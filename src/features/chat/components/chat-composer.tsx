@@ -13,7 +13,8 @@ type ChatComposerProps = {
   isClosed: boolean;
   isPending: boolean;
   errorMessage: string | null;
-  onSend: (content: string) => Promise<void>;
+  /** Resolves false when the message was not saved. */
+  onSend: (content: string) => Promise<boolean>;
   onClearError: () => void;
 };
 
@@ -55,14 +56,9 @@ export function ChatComposer({
     }
 
     setValidationError(null);
-    try {
-      await onSend(parsed.content);
-      setDraft('');
-    } catch {
-      // Keep draft and allow the parent error banner to report what failed.
-    } finally {
-      textareaRef.current?.focus();
-    }
+    const wasSent = await onSend(parsed.content);
+    if (wasSent) setDraft('');
+    textareaRef.current?.focus();
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {

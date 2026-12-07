@@ -17,7 +17,6 @@ type ChatMessageListProps = {
   isNearBottomRef: MutableRefObject<boolean>;
   showJumpButton: boolean;
   onReachBottom: () => void;
-  onLeaveBottom: () => void;
 };
 
 export function ChatMessageList({
@@ -28,7 +27,6 @@ export function ChatMessageList({
   isNearBottomRef,
   showJumpButton,
   onReachBottom,
-  onLeaveBottom,
 }: ChatMessageListProps) {
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const hasScrolledInitialRef = useRef(false);
@@ -60,13 +58,8 @@ export function ChatMessageList({
     if (!container) return;
     const distanceFromBottom =
       container.scrollHeight - container.scrollTop - container.clientHeight;
-    if (distanceFromBottom <= 48) {
-      isNearBottomRef.current = true;
-      onReachBottom();
-    } else {
-      isNearBottomRef.current = false;
-      onLeaveBottom();
-    }
+    isNearBottomRef.current = distanceFromBottom <= 48;
+    if (isNearBottomRef.current) onReachBottom();
   }
 
   function handleJumpToLatest() {

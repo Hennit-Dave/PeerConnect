@@ -7,6 +7,7 @@ import { ErrorState } from '@/components/ui/error-state';
 import type { Database } from '@/types/database.types';
 
 import { CHAT_LIVE_PAUSED_COPY } from '../constants';
+import { didSend } from '../did-send';
 import { useBookingChatChannel } from '../hooks/use-booking-chat-channel';
 import { useBookingMessages } from '../hooks/use-booking-messages';
 import { useMarkChatRead } from '../hooks/use-mark-chat-read';
@@ -57,10 +58,8 @@ export function ChatPanel({ bookingId, bookingStatus, viewerId, partnerName }: C
     setShowJumpButton(false);
   }, []);
 
-  const handleLeaveBottom = useCallback(() => {}, []);
-
-  async function handleSend(content: string) {
-    await sendMutation.mutateAsync({ content });
+  function handleSend(content: string) {
+    return didSend(() => sendMutation.mutateAsync({ content }));
   }
 
   return (
@@ -105,7 +104,6 @@ export function ChatPanel({ bookingId, bookingStatus, viewerId, partnerName }: C
           isNearBottomRef={isNearBottomRef}
           showJumpButton={showJumpButton}
           onReachBottom={handleReachBottom}
-          onLeaveBottom={handleLeaveBottom}
         />
       )}
 
