@@ -1,7 +1,7 @@
 -- PRD §7. Proves N-05, N-09, N-20, DB-12, DB-16.
 -- day_of_week 0 = Sunday (DB-16). Pinned times are passed only to private.materialize_slots.
 begin;
-select plan(49);
+select plan(55);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000d101', 'tutor@example.test'),
@@ -445,6 +445,54 @@ select ok(
 select ok(
   has_function_privilege('service_role', 'private.materialize_slots(uuid, timestamptz)', 'EXECUTE'),
   'service_role can execute private.materialize_slots'
+);
+
+-- 49-54. The save also records the tutor's zone, and a refused save leaves it alone.
+select is(
+  (select timezone from public.profiles
+    where id = '00000000-0000-0000-0000-00000000d101'),
+  'America/Chicago',
+  'a save records the tutor time zone on the profile'
+);
+select is(
+  (select timezone from public.profiles
+    where id = '00000000-0000-0000-0000-00000000d102'),
+  null,
+  'a save leaves another tutor profile zone alone'
+);
+
+set local role authenticated;
+set local request.jwt.claims to
+  '{"sub":"00000000-0000-0000-0000-00000000d101","role":"authenticated"}';
+select throws_ok(
+  $$select public.save_availability('Not/AZone', '[]'::jsonb)$$,
+  'P0001', 'invalid_timezone',
+  'a save with a bad zone is refused'
+);
+select throws_ok(
+  $$select public.save_availability('Europe/London', '[{"day_of_week":9}]'::jsonb)$$,
+  'P0001', 'invalid_ranges',
+  'a save with a good zone and bad ranges is refused'
+);
+reset role;
+select is(
+  (select timezone from public.profiles
+    where id = '00000000-0000-0000-0000-00000000d101'),
+  'America/Chicago',
+  'a refused save leaves the profile zone unchanged'
+);
+
+set local role authenticated;
+set local request.jwt.claims to
+  '{"sub":"00000000-0000-0000-0000-00000000d101","role":"authenticated"}';
+create temp table cleared_result (n integer);
+insert into cleared_result select public.save_availability('  Europe/London  ', '[]'::jsonb);
+reset role;
+select is(
+  (select timezone from public.profiles
+    where id = '00000000-0000-0000-0000-00000000d101'),
+  'Europe/London',
+  'clearing the hours still records the trimmed zone'
 );
 
 select * from finish();
