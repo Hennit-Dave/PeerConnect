@@ -26,3 +26,9 @@ Paste each item under the section named. They match AGENTS.md rules R-01 to R-06
 **§15 Notifications** (R-02, R-05)
 - Add trigger event: booking cancelled.
 - Remove trigger event: account suspended. The §12 suspended screen is the notice.
+
+**§7 Scheduling and Booking** (Dave, 2026-12-06)
+- `profiles.timezone` (text, nullable) holds the user's time zone, taken from their browser or from the hours they save. Only the two participants of a booking can read it, through `get_booking_zones`, so `/bookings/[id]` can show the session in both local times. If it is not set, that person's time is shown in UTC and marked as not shared yet.
+
+**§15 Notifications** (Dave, 2026-12-06)
+- Add trigger event: `booking_scheduled`. When the requester books a time, the tutor gets an in-app notification holding the booking id.

@@ -561,3 +561,5 @@ Options: A) Dave narrows the pattern to `createBrowserClient`, `createServerClie
 Recommend: A — a FAIL that is always false teaches people to skip FAILs.
 Meanwhile: Checked by hand on 2026-12-07: the changed files import `createClient` only from `@/lib/supabase/`, and no file outside that folder imports a Supabase client package's factory.
 ```
+
+**Resolved (2026-12-07): A (Dave).** The scan now matches only `createBrowserClient`, `createServerClient` and imports of `@supabase/ssr` or `@supabase/supabase-js` outside `src/lib/supabase/`. Checked against `src`: no hits, where the old pattern reported 44 call sites. The commit example in the same skill is now a format block, not a runnable command.
