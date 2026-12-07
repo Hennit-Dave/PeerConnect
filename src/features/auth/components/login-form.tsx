@@ -12,18 +12,19 @@ import { authAppOrigin } from '../app-origin';
 import { useGoogleSignIn } from '../hooks/use-google-sign-in';
 import { useLoginFormState } from '../hooks/use-login-form-state';
 import { useSignIn } from '../hooks/use-sign-in';
+import type { LinkResult } from '../login-view';
 import { validateSignInForm } from '../schemas';
 
 import { GoogleButton } from './google-button';
+import { LinkNotice } from './link-notice';
 
 type LoginFormProps = {
   nextPath: string;
   forgotHref: string;
-  /** The sign-in or reset link came back from /auth/callback with an error. */
-  hasLinkError: boolean;
+  linkResult: LinkResult;
 };
 
-export function LoginForm({ nextPath, forgotHref, hasLinkError }: LoginFormProps) {
+export function LoginForm({ nextPath, forgotHref, linkResult }: LoginFormProps) {
   const router = useRouter();
 
   const signIn = useSignIn();
@@ -81,15 +82,7 @@ export function LoginForm({ nextPath, forgotHref, hasLinkError }: LoginFormProps
       </div>
 
       <form method="post" className="flex flex-col gap-4" onSubmit={onSubmit} noValidate>
-        {hasLinkError ? (
-          <p
-            className="rounded-button bg-error-container px-3 py-2 text-sm text-error-on-container"
-            role="alert"
-          >
-            That link has expired or was already used. Sign in below, or use Forgot password to get
-            a new link.
-          </p>
-        ) : null}
+        <LinkNotice result={linkResult} />
         <Input
           label="Email"
           name="email"

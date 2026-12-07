@@ -563,3 +563,128 @@ Meanwhile: Checked by hand on 2026-12-07: the changed files import `createClient
 ```
 
 **Resolved (2026-12-07): A (Dave).** The scan now matches only `createBrowserClient`, `createServerClient` and imports of `@supabase/ssr` or `@supabase/supabase-js` outside `src/lib/supabase/`. Checked against `src`: no hits, where the old pattern reported 44 call sites. The commit example in the same skill is now a format block, not a runnable command.
+
+### 3B: when should the `new_message` notice be sent and cleared?
+
+```
+Blocked on: Nothing blocking 3B. PRD §15 lists `new_message` notices and N-19 requires in-app delivery only, without specifying whether consecutive unread messages emit multiple rows or when opening the chat clears them.
+I read: PRD §8, §15, N-19, DB-17
+Options: A) Write at most one unread `new_message` row (payload `{booking_id}`) per recipient per booking until `read_at` is set, and mark it read silently when the recipient opens the booking screen or receives a message while on it B) Write one notification row per incoming message without coalescing
+Recommend: A — prevents inbox flooding during back-and-forth chat and keeps notification payloads ID-only (DB-17).
+```
+
+**Resolved (2026-12-07): A (Dave).** `private.notify_new_message` takes a per-booking/recipient advisory lock and inserts `{booking_id}` only when no unread `new_message` notice exists for that booking; `markBookingMessagesRead` silently stamps `read_at` on both incoming `messages` rows and the matching `new_message` notification.
+
+### 3B: message length cap for `messages.content`
+
+```
+Blocked on: Nothing blocking 3B; for reviewer sign-off. PRD §8 specifies text-only chat without stating a character bound.
+I read: PRD §8, N-12
+Options: A) Enforce 1 to 1,000 trimmed characters (preserving inner newlines) in the database CHECK constraint and client schema B) Leave length unbounded C) Restrict to 500 characters
+Recommend: A — prevents multi-megabyte abuse while comfortably fitting typical multi-paragraph academic explanations.
+Meanwhile: Built with A (1 to 1,000 trimmed characters) in `20261207120000_create_messages.sql` and `src/features/chat/schemas.ts`.
+```
+
+### 3B: initial chat history window size
+
+```
+Blocked on: Nothing blocking 3B; for reviewer sign-off.
+I read: PRD §8, `src/features/chat/queries.ts`
+Options: A) Fetch the latest 200 messages oldest-first with a subtle "Showing the latest 200 messages." banner when the cap is reached B) Load unbounded history or add full cursor pagination now
+Recommend: A — single-session tutoring threads fit well under 200 messages while keeping payload and DOM memory bounded.
+Meanwhile: Built with A (`CHAT_MESSAGE_LIMIT = 200`) in `src/features/chat/`.
+```
+
+### 3B: scope and serialization of the 20-messages-per-60-seconds rate limit
+
+```
+Blocked on: Nothing blocking 3B; for reviewer sign-off.
+I read: PRD §8, N-12, DB-11, DB-12
+Options: A) Count all messages on a `booking_id` within the trailing 60 seconds under a per-booking `pg_advisory_xact_lock`, rejecting the 21st with `rate_limited` B) Count per `(booking_id, sender_id)` without locking
+Recommend: A — matches N-12 ("21st message inside any trailing 60 seconds on one `booking_id`") and prevents TOCTOU bursts under concurrent requests.
+Meanwhile: Built with A in `private.messages_before_insert()` and proved under 25-parallel concurrency (`20` pass, `5` `rate_limited`).
+```
+
+### 3B: trigger-enforced rate limit vs. a separate Edge Function
+
+```
+Blocked on: Nothing blocking 3B; for reviewer sign-off.
+I read: L-14, N-12, DB-12
+Options: A) Enforce rate limiting and closed-chat checks in `private.messages_before_insert()` BEFORE INSERT trigger on `public.messages` B) Route all message sends through a separate `limit-chat-rate` Edge Function
+Recommend: A — permitted explicitly by L-14 ("a database trigger is allowed"), eliminates an extra network hop, runs inside the insert transaction, and requires no new `public` RPCs or service-role code.
+Meanwhile: Built with A in `private.messages_before_insert()`, keeping `helper_exposure.test.sql` unchanged and green.
+```
+
+### 3B: keep `supabase_realtime` scoped to `public.messages` only
+
+```
+Blocked on: Nothing blocking 3B; for reviewer sign-off.
+I read: N-06, N-12, `booking-detail-view.tsx`
+Options: A) Publish only `public.messages` to `supabase_realtime`, refreshing closed booking state via local cancel invalidation, focus/Reconnect refetch, and `chat_closed` send-error invalidation B) Publish `public.bookings` over Realtime as well
+Recommend: A — keeps Realtime replication minimal (N-06) while enforcing closed-booking immutability cleanly in Postgres.
+Meanwhile: Built with A (`alter publication supabase_realtime add table public.messages;`) and `ChatSendError.isClosed` invalidation.
+```
+
+### 3B follow-up: sign-out now removes the Realtime channels first (reviewer decision, Dave to confirm)
+
+3B added `removeAllChannels()` to `src/features/auth/hooks/use-sign-out.ts`. The 3B prompt did not name that file and the 3B report did not list the change under Deviations. The reason: the booking chat opens a Realtime channel that would otherwise outlive the session. As first written, a failed removal also stopped the sign-out. That is fixed in `src/features/auth/end-session.ts`.
+
+```
+Blocked on: Nothing blocking; for reviewer sign-off.
+I read: CS-01, C-06, PRD §8, N-06
+Options: A) Remove every channel, then sign out; if the removal fails, sign out anyway and load /login as a full page, which closes the socket B) Take the channel removal out of sign-out and rely on the chat panel closing its own channel when it unmounts
+Recommend: A — CS-01 asks for the channels to be removed before the redirect, and sign-out can no longer be blocked by it.
+Meanwhile: Built with A, with four Node tests in `src/features/auth/end-session.test.ts`.
+```
+
+Seen while checking this, older than the change and not fixed: signing out from `/profile/[userId]` logs two 401 errors in the browser console. The query cache is cleared while the page is still mounted, so it asks for the profile and its subjects once more without a session, and the database refuses. Nothing is shown to the user. Fixing it is a separate small task.
+
+### 3B corrections: what should Enter do in the chat box? (reviewer decision, 2026-12-07)
+
+The 3B prompt said "Enter adds a new line; the button sends". The 3B build did the opposite (Enter sent, Shift+Enter added a line) and did not list that under Deviations. On a phone, which has no Shift+Enter, nobody could write two lines, and the return key sent half-written messages. Dave decided on 2026-12-07.
+
+```
+Blocked on: Nothing; decided by Dave, recorded for the file.
+I read: PRD §8, C-11, DS-S03, `src/features/chat/components/chat-composer.tsx`
+Options: A) Mouse or trackpad: Enter sends, Shift+Enter adds a line. Touch (coarse primary pointer): Enter adds a line, only Send sends B) Enter adds a line on every device and only Send sends, as the 3B prompt said
+Recommend: A — a phone gets multi-line messages and no accidental sends, and a desktop keeps the shortcut people expect from chat.
+Meanwhile: Built with A in `src/features/chat/should-send-on-enter.ts`, with a Node test for all 16 combinations. The hint under the box follows the same media query.
+```
+
+### 3B corrections: a first-time email confirmation showed "link has expired"
+
+Cause. The confirmation link uses the PKCE code exchange, not a token hash. Supabase's `/verify` confirms the address first, then redirects to `/auth/callback?code=...`. Turning that code into a session also needs a code-verifier cookie held by the browser that signed up. The exchange fails, with the account already confirmed, when the link is opened in another browser or device, when a later sign-up, reset request or Google click in the same browser replaced the verifier (`bad_code_verifier`), or when the app was opened at `127.0.0.1` while the link returns to `localhost`. In the same browser with nothing in between, the link signs the user in. The local Auth log holds one `bad_code_verifier` right after a `/verify` on 2026-12-07; it does not say whose attempt that was.
+
+Changed. For a missing or replaced verifier, `/login` now shows "If you were confirming your email, it is confirmed. Sign in below to continue." Used and expired links keep the old message. So does a password reset link opened in another browser, because the person still needs a new link. `src/proxy.ts`, the gate, session handling and the database are unchanged.
+
+Still true. The other browser is not signed in automatically, and a reset link must be opened in the browser that asked for it.
+
+```
+Blocked on: Nothing; for reviewer sign-off.
+I read: PRD §1, B-01, N-17, SEC-01, SEC-C03, `src/app/auth/callback/route.ts`
+Options: A) Keep the message fix: the user types their password once on the second device B) Change the confirmation and reset email templates to carry a token hash and verify it with `verifyOtp` on the server, which signs in from any browser; needs new email templates locally and in the hosted dashboard (Dave), callback changes, and a check on mail scanners that open links early
+Recommend: A for the MVP — the account works and the wording is now right; take B only if opening the link on a phone must sign the user in.
+Meanwhile: Built with A.
+```
+
+### 3B corrections: the closeout scan fails B-03 on the auth callback
+
+```
+Blocked on: Nothing; the scan ends in "SCAN: FAIL" for any change to `src/app/auth/callback/route.ts`.
+I read: B-01, B-03, `.agents/skills/task-closeout/SKILL.md`
+Options: A) Dave exempts `src/app/auth/callback/route.ts` from the B-03 scan line, since B-01 allows that route handler and it has to call Supabase B) Move the code exchange out of `src/app/` so the file holds no Supabase call
+Recommend: A — the call predates this task and is the handler's whole job; B only moves it to satisfy a text search.
+Meanwhile: Left the scan and the call as they are.
+```
+
+### 3B corrections: text typed while a message is sending is erased
+
+Read from the code, not reproduced. The message box stays editable during a send, and `chat-composer.tsx` clears the whole box when the send succeeds. This is older than these corrections.
+
+```
+Blocked on: Nothing; for a later small task.
+I read: PRD §8, CS-05, `src/features/chat/components/chat-composer.tsx`
+Options: A) Clear the box only if it still holds what was sent B) Make the box read-only while sending
+Recommend: A — nothing typed is lost and the box never locks.
+Meanwhile: Not changed.
+```
