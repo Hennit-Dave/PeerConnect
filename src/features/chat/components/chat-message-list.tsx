@@ -107,8 +107,8 @@ export function ChatMessageList({
               key={msg.id}
               className={
                 isOwn
-                  ? 'flex max-w-[85%] flex-col gap-1 self-end rounded-card bg-primary-container px-3.5 py-2.5 text-primary-on-container'
-                  : 'flex max-w-[85%] flex-col gap-1 self-start rounded-card border border-outline-variant bg-surface-container-lowest px-3.5 py-2.5 text-on-surface'
+                  ? 'flex max-w-5/6 flex-col gap-1 self-end rounded-card bg-primary-container px-3.5 py-2.5 text-primary-on-container'
+                  : 'flex max-w-5/6 flex-col gap-1 self-start rounded-card border border-outline-variant bg-surface-container-lowest px-3.5 py-2.5 text-on-surface'
               }
             >
               <p className="text-xs font-semibold text-on-surface-variant">
