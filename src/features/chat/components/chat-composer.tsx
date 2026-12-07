@@ -7,6 +7,7 @@ import { PendingButton } from '@/components/ui/pending-button';
 
 import { CHAT_CLOSED_COPY, CHAT_MAX_LENGTH } from '../constants';
 import { parseMessageDraft } from '../schemas';
+import { shouldSendOnEnter } from '../should-send-on-enter';
 
 type ChatComposerProps = {
   isClosed: boolean;
@@ -70,7 +71,14 @@ export function ChatComposer({
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
-    if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
+    const isSend = shouldSendOnEnter({
+      key: event.key,
+      shiftKey: event.shiftKey,
+      isComposing: event.nativeEvent.isComposing,
+      // Read at key-press time, so the server and the browser render the same HTML.
+      hasCoarsePointer: window.matchMedia('(pointer: coarse)').matches,
+    });
+    if (isSend) {
       event.preventDefault();
       void submitCurrentDraft();
     }
@@ -130,7 +138,11 @@ export function ChatComposer({
         </p>
       ) : null}
 
-      <p className="text-xs text-on-surface-variant">Enter to send, Shift+Enter for a new line</p>
+      {/* CSS picks the hint, so it matches the key handling without any state. */}
+      <p className="text-xs text-on-surface-variant">
+        <span className="pointer-coarse:hidden">Enter to send, Shift+Enter for a new line</span>
+        <span className="hidden pointer-coarse:inline">Tap Send to send</span>
+      </p>
     </form>
   );
 }
