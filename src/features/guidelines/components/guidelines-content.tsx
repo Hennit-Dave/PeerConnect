@@ -57,6 +57,11 @@ export async function GuidelinesContent() {
           your data. We do not use ads, analytics trackers, or session recording. Video calls run
           through Daily.co for the scheduled session only.
         </p>
+        <p className="text-on-surface">
+          We also store your time zone, from your browser or from the hours you save. It is shown
+          only to the other person in a booking, so each of you can read the session time in your
+          own clock.
+        </p>
       </section>
 
       <section className="flex flex-col gap-2">
