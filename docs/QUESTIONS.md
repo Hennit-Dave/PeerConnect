@@ -563,3 +563,64 @@ Meanwhile: Checked by hand on 2026-12-07: the changed files import `createClient
 ```
 
 **Resolved (2026-12-07): A (Dave).** The scan now matches only `createBrowserClient`, `createServerClient` and imports of `@supabase/ssr` or `@supabase/supabase-js` outside `src/lib/supabase/`. Checked against `src`: no hits, where the old pattern reported 44 call sites. The commit example in the same skill is now a format block, not a runnable command.
+
+### 3B: when should the `new_message` notice be sent and cleared?
+
+```
+Blocked on: Nothing blocking 3B. PRD §15 lists `new_message` notices and N-19 requires in-app delivery only, without specifying whether consecutive unread messages emit multiple rows or when opening the chat clears them.
+I read: PRD §8, §15, N-19, DB-17
+Options: A) Write at most one unread `new_message` row (payload `{booking_id}`) per recipient per booking until `read_at` is set, and mark it read silently when the recipient opens the booking screen or receives a message while on it B) Write one notification row per incoming message without coalescing
+Recommend: A — prevents inbox flooding during back-and-forth chat and keeps notification payloads ID-only (DB-17).
+```
+
+**Resolved (2026-12-07): A (Dave).** `private.notify_new_message` takes a per-booking/recipient advisory lock and inserts `{booking_id}` only when no unread `new_message` notice exists for that booking; `markBookingMessagesRead` silently stamps `read_at` on both incoming `messages` rows and the matching `new_message` notification.
+
+### 3B: message length cap for `messages.content`
+
+```
+Blocked on: Nothing blocking 3B; for reviewer sign-off. PRD §8 specifies text-only chat without stating a character bound.
+I read: PRD §8, N-12
+Options: A) Enforce 1 to 1,000 trimmed characters (preserving inner newlines) in the database CHECK constraint and client schema B) Leave length unbounded C) Restrict to 500 characters
+Recommend: A — prevents multi-megabyte abuse while comfortably fitting typical multi-paragraph academic explanations.
+Meanwhile: Built with A (1 to 1,000 trimmed characters) in `20261207120000_create_messages.sql` and `src/features/chat/schemas.ts`.
+```
+
+### 3B: initial chat history window size
+
+```
+Blocked on: Nothing blocking 3B; for reviewer sign-off.
+I read: PRD §8, `src/features/chat/queries.ts`
+Options: A) Fetch the latest 200 messages oldest-first with a subtle "Showing the latest 200 messages." banner when the cap is reached B) Load unbounded history or add full cursor pagination now
+Recommend: A — single-session tutoring threads fit well under 200 messages while keeping payload and DOM memory bounded.
+Meanwhile: Built with A (`CHAT_MESSAGE_LIMIT = 200`) in `src/features/chat/`.
+```
+
+### 3B: scope and serialization of the 20-messages-per-60-seconds rate limit
+
+```
+Blocked on: Nothing blocking 3B; for reviewer sign-off.
+I read: PRD §8, N-12, DB-11, DB-12
+Options: A) Count all messages on a `booking_id` within the trailing 60 seconds under a per-booking `pg_advisory_xact_lock`, rejecting the 21st with `rate_limited` B) Count per `(booking_id, sender_id)` without locking
+Recommend: A — matches N-12 ("21st message inside any trailing 60 seconds on one `booking_id`") and prevents TOCTOU bursts under concurrent requests.
+Meanwhile: Built with A in `private.messages_before_insert()` and proved under 25-parallel concurrency (`20` pass, `5` `rate_limited`).
+```
+
+### 3B: trigger-enforced rate limit vs. a separate Edge Function
+
+```
+Blocked on: Nothing blocking 3B; for reviewer sign-off.
+I read: L-14, N-12, DB-12
+Options: A) Enforce rate limiting and closed-chat checks in `private.messages_before_insert()` BEFORE INSERT trigger on `public.messages` B) Route all message sends through a separate `limit-chat-rate` Edge Function
+Recommend: A — permitted explicitly by L-14 ("a database trigger is allowed"), eliminates an extra network hop, runs inside the insert transaction, and requires no new `public` RPCs or service-role code.
+Meanwhile: Built with A in `private.messages_before_insert()`, keeping `helper_exposure.test.sql` unchanged and green.
+```
+
+### 3B: keep `supabase_realtime` scoped to `public.messages` only
+
+```
+Blocked on: Nothing blocking 3B; for reviewer sign-off.
+I read: N-06, N-12, `booking-detail-view.tsx`
+Options: A) Publish only `public.messages` to `supabase_realtime`, refreshing closed booking state via local cancel invalidation, focus/Reconnect refetch, and `chat_closed` send-error invalidation B) Publish `public.bookings` over Realtime as well
+Recommend: A — keeps Realtime replication minimal (N-06) while enforcing closed-booking immutability cleanly in Postgres.
+Meanwhile: Built with A (`alter publication supabase_realtime add table public.messages;`) and `ChatSendError.isClosed` invalidation.
+```
