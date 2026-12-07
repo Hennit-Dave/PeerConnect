@@ -5,22 +5,21 @@ import { useRouter } from 'next/navigation';
 
 import { createClient } from '@/lib/supabase/browser';
 
-import { toAuthUserMessage } from '../error-messages';
+import { endSession } from '../end-session';
 
 export function useSignOut() {
   const queryClient = useQueryClient();
   const router = useRouter();
 
   return useMutation({
-    mutationFn: async () => {
-      const supabase = createClient();
-      // CS-01: tear down live subscriptions before ending the session.
-      await supabase.removeAllChannels();
-      const { error } = await supabase.auth.signOut();
-      if (error) throw new Error(toAuthUserMessage(error.message));
-    },
-    onSuccess: () => {
+    mutationFn: () => endSession(createClient()),
+    onSuccess: ({ hasLeftoverChannels }) => {
       queryClient.clear();
+      if (hasLeftoverChannels) {
+        // A full page load closes the socket, and every channel goes with it (CS-01).
+        window.location.replace('/login');
+        return;
+      }
       router.replace('/login');
       router.refresh();
     },
