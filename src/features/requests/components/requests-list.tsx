@@ -155,14 +155,7 @@ export function RequestsList({ viewerId }: RequestsListProps) {
               }
             />
           ) : (
-            <EmptyState
-              message="No open requests right now. Check back soon, or post your own."
-              action={
-                <Link href="/requests/new" className={POST_LINK_CLASS}>
-                  Post a request
-                </Link>
-              }
-            />
+            <EmptyState message="No open requests right now. Check back soon, or post your own." />
           )
         ) : (
           <div className="flex flex-col gap-6">
