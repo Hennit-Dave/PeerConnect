@@ -95,19 +95,30 @@ export function ChatComposer({
         ) : null}
       </div>
 
-      <textarea
-        ref={textareaRef}
-        id={inputId}
-        name="message"
-        rows={2}
-        value={draft}
-        onChange={(event) => handleChange(event.target.value)}
-        onKeyDown={handleKeyDown}
-        placeholder="Write a message..."
-        aria-invalid={activeError ? true : undefined}
-        aria-describedby={activeError ? errorId : undefined}
-        className="min-h-14 w-full rounded-input border border-outline bg-surface-container-lowest px-3 py-2 text-base text-on-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-      />
+      {/* One bar: the input grows with the draft, and Send stays level with its last line. */}
+      <div className="flex items-end gap-2">
+        <textarea
+          ref={textareaRef}
+          id={inputId}
+          name="message"
+          rows={2}
+          value={draft}
+          onChange={(event) => handleChange(event.target.value)}
+          onKeyDown={handleKeyDown}
+          placeholder="Write a message..."
+          aria-invalid={activeError ? true : undefined}
+          aria-describedby={activeError ? errorId : undefined}
+          className="field-sizing-content max-h-40 min-h-16 min-w-0 flex-1 rounded-input border border-outline bg-surface-container-lowest px-3 py-2 text-base text-on-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        />
+        <PendingButton
+          type="submit"
+          isPending={isPending}
+          variant="primary"
+          className="min-w-24 shrink-0 text-sm"
+        >
+          {isPending ? 'Sending...' : 'Send'}
+        </PendingButton>
+      </div>
 
       {activeError ? (
         <p
@@ -119,12 +130,7 @@ export function ChatComposer({
         </p>
       ) : null}
 
-      <div className="flex items-center justify-between gap-3">
-        <p className="text-xs text-on-surface-variant">Enter to send, Shift+Enter for a new line</p>
-        <PendingButton type="submit" isPending={isPending} variant="primary">
-          {isPending ? 'Sending...' : 'Send'}
-        </PendingButton>
-      </div>
+      <p className="text-xs text-on-surface-variant">Enter to send, Shift+Enter for a new line</p>
     </form>
   );
 }
