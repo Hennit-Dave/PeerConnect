@@ -666,3 +666,25 @@ Options: A) Keep the message fix: the user types their password once on the seco
 Recommend: A for the MVP — the account works and the wording is now right; take B only if opening the link on a phone must sign the user in.
 Meanwhile: Built with A.
 ```
+
+### 3B corrections: the closeout scan fails B-03 on the auth callback
+
+```
+Blocked on: Nothing; the scan ends in "SCAN: FAIL" for any change to `src/app/auth/callback/route.ts`.
+I read: B-01, B-03, `.agents/skills/task-closeout/SKILL.md`
+Options: A) Dave exempts `src/app/auth/callback/route.ts` from the B-03 scan line, since B-01 allows that route handler and it has to call Supabase B) Move the code exchange out of `src/app/` so the file holds no Supabase call
+Recommend: A — the call predates this task and is the handler's whole job; B only moves it to satisfy a text search.
+Meanwhile: Left the scan and the call as they are.
+```
+
+### 3B corrections: text typed while a message is sending is erased
+
+Read from the code, not reproduced. The message box stays editable during a send, and `chat-composer.tsx` clears the whole box when the send succeeds. This is older than these corrections.
+
+```
+Blocked on: Nothing; for a later small task.
+I read: PRD §8, CS-05, `src/features/chat/components/chat-composer.tsx`
+Options: A) Clear the box only if it still holds what was sent B) Make the box read-only while sending
+Recommend: A — nothing typed is lost and the box never locks.
+Meanwhile: Not changed.
+```
