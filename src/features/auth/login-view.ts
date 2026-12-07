@@ -18,6 +18,15 @@ export function loginHref(view: LoginView, nextPath: string): string {
   return query ? `/login?${query}` : '/login';
 }
 
+/** What /auth/callback reported about the link that was opened, if anything. */
+export type LinkResult = 'link-error' | 'sign-in' | null;
+
+export function parseLinkResult(error: string | undefined, notice: string | undefined): LinkResult {
+  if (error === 'auth') return 'link-error';
+  if (notice === 'sign-in') return 'sign-in';
+  return null;
+}
+
 /** The lock badge replaces the claimed check on every reset view. */
 export function illustrationFor(view: LoginView): 'call' | 'reset' {
   return view === 'sign-in' ? 'call' : 'reset';
