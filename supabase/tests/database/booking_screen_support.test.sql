@@ -222,8 +222,9 @@ select throws_ok(
   'sec02: the tutor cannot book for the requester'
 );
 reset role;
+-- Counts look at this file's users only, so rows already in a local database do not count.
 select is(
-  (select count(*) from public.notifications where type = 'booking_scheduled'),
+  (select count(*) from public.notifications where type = 'booking_scheduled' and user_id::text like '%00000000e00_'),
   0::bigint,
   'a refused booking writes no booking_scheduled row'
 );
@@ -238,17 +239,17 @@ select lives_ok(
 );
 reset role;
 select is(
-  (select count(*) from public.notifications where type = 'booking_scheduled'),
+  (select count(*) from public.notifications where type = 'booking_scheduled' and user_id::text like '%00000000e00_'),
   1::bigint,
   'exactly one booking_scheduled row exists'
 );
 select is(
-  (select user_id from public.notifications where type = 'booking_scheduled'),
+  (select user_id from public.notifications where type = 'booking_scheduled' and user_id::text like '%00000000e00_'),
   '00000000-0000-0000-0000-00000000e002'::uuid,
   'the booking_scheduled row is for the tutor'
 );
 select is(
-  (select payload from public.notifications where type = 'booking_scheduled'),
+  (select payload from public.notifications where type = 'booking_scheduled' and user_id::text like '%00000000e00_'),
   '{"booking_id":"00000000-0000-0000-0000-00000000e021"}'::jsonb,
   'db17: the payload holds the booking id and nothing else'
 );
@@ -258,14 +259,14 @@ set local role authenticated;
 set local request.jwt.claims to
   '{"sub":"00000000-0000-0000-0000-00000000e002","role":"authenticated"}';
 select is(
-  (select count(*) from public.notifications where type = 'booking_scheduled'),
+  (select count(*) from public.notifications where type = 'booking_scheduled' and user_id::text like '%00000000e00_'),
   1::bigint,
   'the tutor reads the row'
 );
 set local request.jwt.claims to
   '{"sub":"00000000-0000-0000-0000-00000000e001","role":"authenticated"}';
 select is_empty(
-  $$select id from public.notifications where type = 'booking_scheduled'$$,
+  $$select id from public.notifications where type = 'booking_scheduled' and user_id::text like '%00000000e00_'$$,
   'the requester cannot read the tutor row'
 );
 select throws_ok(
@@ -276,12 +277,12 @@ select throws_ok(
 set local request.jwt.claims to
   '{"sub":"00000000-0000-0000-0000-00000000e003","role":"authenticated"}';
 select is_empty(
-  $$select id from public.notifications where type = 'booking_scheduled'$$,
+  $$select id from public.notifications where type = 'booking_scheduled' and user_id::text like '%00000000e00_'$$,
   'a stranger cannot read the row'
 );
 reset role;
 select is(
-  (select count(*) from public.notifications where type = 'booking_scheduled'),
+  (select count(*) from public.notifications where type = 'booking_scheduled' and user_id::text like '%00000000e00_'),
   1::bigint,
   'there is still one row'
 );
