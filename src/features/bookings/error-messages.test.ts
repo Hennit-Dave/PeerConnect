@@ -1,7 +1,14 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { BOOKING_GENERIC_MESSAGE, SLOT_TAKEN_MESSAGE, toBookSlotError } from './error-messages';
+import {
+  BOOKING_GENERIC_MESSAGE,
+  CANCEL_NOT_ALLOWED_MESSAGE,
+  CANCEL_WRONG_STATE_MESSAGE,
+  SLOT_TAKEN_MESSAGE,
+  toBookSlotError,
+  toCancelBookingError,
+} from './error-messages';
 
 test('a taken slot gets its own sentence', () => {
   const error = toBookSlotError('slot_unavailable');
@@ -19,4 +26,15 @@ test('not_allowed and unknown errors share the generic sentence and show no raw 
     assert.equal(error.kind, 'failed');
     assert.equal(error.message, BOOKING_GENERIC_MESSAGE);
   }
+});
+
+test('each cancel refusal gets its own sentence', () => {
+  assert.equal(toCancelBookingError('not_allowed').message, CANCEL_NOT_ALLOWED_MESSAGE);
+  assert.equal(toCancelBookingError('wrong_state').message, CANCEL_WRONG_STATE_MESSAGE);
+});
+
+test('an unknown cancel error shows the generic sentence and no raw text', () => {
+  const error = toCancelBookingError('permission denied for table bookings');
+  assert.equal(error.kind, 'failed');
+  assert.equal(error.message, BOOKING_GENERIC_MESSAGE);
 });

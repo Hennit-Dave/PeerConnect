@@ -3,7 +3,6 @@
 import { ErrorState } from '@/components/ui/error-state';
 import { PageContainer } from '@/components/ui/page-container';
 import { StatusBadge } from '@/components/ui/status-badge';
-import { SubjectChip } from '@/components/ui/subject-chip';
 import { TextLink } from '@/components/ui/text-link';
 import { formatLocalDateTime, formatTimeAgo, formatUtcRangeInLocalTime } from '@/lib/time/format';
 
@@ -13,6 +12,7 @@ import { useRequestDetail } from '../hooks/use-request-detail';
 import type { RequestDetail } from '../queries';
 
 import { RequestActionPanel } from './request-action-panel';
+import { RequestTopic } from './request-topic';
 import { BackToOpenRequestsLink, RequestUnavailable } from './request-unavailable';
 
 type RequestDetailViewProps = {
@@ -69,19 +69,7 @@ function RequestDetailContent({ detail }: { detail: RequestDetail }) {
         <StatusBadge status={detail.status} />
       </div>
 
-      {detail.subjects.length > 0 ? (
-        <ul className="flex flex-wrap gap-2" aria-label="Request subjects">
-          {detail.subjects.map((subject) => (
-            <li key={subject.id}>
-              <SubjectChip name={subject.name} tone="neutral" />
-            </li>
-          ))}
-        </ul>
-      ) : null}
-
-      <p className="whitespace-pre-wrap break-words text-base text-on-surface">
-        {detail.description}
-      </p>
+      <RequestTopic subjects={detail.subjects} description={detail.description} />
 
       <div className="flex flex-col gap-2 border-t border-outline-variant pt-4">
         <h2 className="text-sm font-semibold text-on-surface">Preferred times</h2>

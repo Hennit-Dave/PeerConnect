@@ -36,7 +36,9 @@ export function useBookSlot(viewerId: string, requestId: string) {
     // CS-03: nothing optimistic. The mutation stays pending until the booking is read back.
     onSuccess: () => readBookingAgain(),
     onError: (error) => (error.kind === 'booking_changed' ? readBookingAgain() : undefined),
-    onSettled: (_data, _error, { tutorId }) => {
+    onSettled: (_data, _error, { bookingId, tutorId }) => {
+      // `/bookings/[id]` may hold a copy from before this call. Drop it, so it never shows.
+      queryClient.removeQueries({ queryKey: bookingKeys.detail(viewerId, bookingId) });
       void queryClient.invalidateQueries({ queryKey: bookingKeys.openSlots(viewerId, tutorId) });
       void queryClient.invalidateQueries({ queryKey: requestKeys.detail(viewerId, requestId) });
     },

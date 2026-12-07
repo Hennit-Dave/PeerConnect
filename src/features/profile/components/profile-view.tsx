@@ -9,6 +9,7 @@ import { PageContainer } from '@/components/ui/page-container';
 import { TextLink } from '@/components/ui/text-link';
 import { useSignOut } from '@/features/auth/hooks/use-sign-out';
 
+import { displayName } from '../display-name';
 import { useProfile } from '../hooks/use-profile';
 import { useUserSubjects } from '../hooks/use-user-subjects';
 import { toSubjectItems } from '../subjects';
@@ -64,7 +65,7 @@ export function ProfileView({ viewerId, userId }: ProfileViewProps) {
           <Avatar name={profile.data.full_name} />
           <div className="flex flex-col gap-1">
             <h1 className="text-2xl font-semibold text-on-surface">
-              {hasName ? profile.data.full_name : 'Unnamed student'}
+              {displayName(profile.data.full_name)}
             </h1>
             {isOwn && !hasName ? (
               <TextLink href="/profile/edit" className="self-start text-sm">

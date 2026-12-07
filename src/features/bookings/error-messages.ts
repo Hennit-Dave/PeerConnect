@@ -24,3 +24,30 @@ export function toBookSlotError(rawMessage: string): BookSlotError {
   }
   return new BookSlotError('failed', BOOKING_GENERIC_MESSAGE);
 }
+
+export const CANCEL_NOT_ALLOWED_MESSAGE = 'You cannot cancel this session.';
+export const CANCEL_WRONG_STATE_MESSAGE =
+  'This session can no longer be cancelled. It has started or is already closed.';
+
+export type CancelBookingFailure = 'not_allowed' | 'wrong_state' | 'failed';
+
+export class CancelBookingError extends Error {
+  readonly kind: CancelBookingFailure;
+
+  constructor(kind: CancelBookingFailure, userMessage: string) {
+    super(userMessage);
+    this.name = 'CancelBookingError';
+    this.kind = kind;
+  }
+}
+
+/** Maps `cancel_booking` error names to fixed sentences (SEC-06, DS-14). */
+export function toCancelBookingError(rawMessage: string): CancelBookingError {
+  if (rawMessage.includes('not_allowed')) {
+    return new CancelBookingError('not_allowed', CANCEL_NOT_ALLOWED_MESSAGE);
+  }
+  if (rawMessage.includes('wrong_state')) {
+    return new CancelBookingError('wrong_state', CANCEL_WRONG_STATE_MESSAGE);
+  }
+  return new CancelBookingError('failed', BOOKING_GENERIC_MESSAGE);
+}

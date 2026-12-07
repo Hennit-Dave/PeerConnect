@@ -14,6 +14,23 @@ export type RequestBooking = {
   scheduledEndUtc: string | null;
 };
 
+export type BookingParticipant = {
+  id: string;
+  fullName: string | null;
+};
+
+export type ParticipantBooking = {
+  id: string;
+  requestId: string;
+  status: Enums<'booking_status'>;
+  requester: BookingParticipant;
+  tutor: BookingParticipant;
+  scheduledStartUtc: string | null;
+  scheduledEndUtc: string | null;
+  /** Decided by the database clock (CS-04). `cancel_booking` has the last word. */
+  hasStarted: boolean;
+};
+
 export type BookableSlot = {
   id: string;
   startUtc: string;
@@ -68,4 +85,58 @@ export async function listBookableSlots(tutorId: string): Promise<BookableSlot[]
   if (error) throw new Error(BOOKING_GENERIC_MESSAGE);
 
   return data.map((row) => ({ id: row.id, startUtc: row.start_utc, endUtc: row.end_utc }));
+}
+
+/**
+ * The booking for `/bookings/[id]`. RLS shows it to its two participants only, so a missing,
+ * foreign or malformed id all come back as null (N-11, SEC-03).
+ */
+export async function getBooking(
+  bookingId: string,
+  viewerId: string,
+): Promise<ParticipantBooking | null> {
+  if (!isUuid(bookingId)) return null;
+
+  const supabase = createClient();
+  const [booking, notStarted] = await Promise.all([
+    supabase
+      .from('bookings')
+      .select(
+        'id, request_id, status, tutor_id, requester_id, scheduled_start_utc, scheduled_end_utc, tutor:profiles!bookings_tutor_id_fkey(full_name), requester:profiles!bookings_requester_id_fkey(full_name)',
+      )
+      .eq('id', bookingId)
+      .maybeSingle(),
+    // Postgres reads 'now', so the browser clock never decides whether it has started (CS-04).
+    supabase
+      .from('bookings')
+      .select('id')
+      .eq('id', bookingId)
+      .or('scheduled_start_utc.is.null,scheduled_start_utc.gt.now')
+      .maybeSingle(),
+  ]);
+
+  if (booking.error || notStarted.error) throw new Error(BOOKING_GENERIC_MESSAGE);
+  const data = booking.data;
+  if (!data || (data.requester_id !== viewerId && data.tutor_id !== viewerId)) return null;
+
+  return {
+    id: data.id,
+    requestId: data.request_id,
+    status: data.status,
+    requester: { id: data.requester_id, fullName: data.requester?.full_name ?? null },
+    tutor: { id: data.tutor_id, fullName: data.tutor?.full_name ?? null },
+    scheduledStartUtc: data.scheduled_start_utc,
+    scheduledEndUtc: data.scheduled_end_utc,
+    hasStarted: !notStarted.data,
+  };
+}
+
+/** Each participant's stored zone by user id, or null. Only participants may ask (DB-10). */
+export async function getBookingZones(bookingId: string): Promise<Record<string, string | null>> {
+  const supabase = createClient();
+  const { data, error } = await supabase.rpc('get_booking_zones', { p_booking_id: bookingId });
+
+  if (error) throw new Error(BOOKING_GENERIC_MESSAGE);
+
+  return Object.fromEntries(data.map((row) => [row.user_id, row.timezone]));
 }
