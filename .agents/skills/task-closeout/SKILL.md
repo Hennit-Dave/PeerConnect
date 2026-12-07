@@ -85,7 +85,7 @@ scan FAIL   "DS-09 outline none"               'outline-none|outline:[[:space:]]
 scan FAIL   "B-07 CS-04 clock or Intl"         'new Date\(|Date\.now\(|toLocale(Date|Time)?String|Intl\.DateTimeFormat' "$src_not_time"
 scan FAIL   "CS-S08 then chain"                '\.then\(' "$src"
 scan FAIL   "B-03 supabase in src/app"         '@/lib/supabase|createClient|\.from\(' "$app"
-scan FAIL   "B-08 client created outside lib"  'createClient\(|createBrowserClient|createServerClient' "$src_not_supabase"
+scan FAIL   "B-08 client built outside lib"    'createBrowserClient|createServerClient|@supabase/(ssr|supabase-js)' "$src_not_supabase"
 scan FAIL   "N-17 service role in src"         'service_role|SERVICE_ROLE|DAILY_API_KEY' "$src"
 scan FAIL   "UP-01 file input"                 "type=[\"']file[\"']" "$src"
 scan FAIL   "N-05 open policy"                 'using[[:space:]]*\([[:space:]]*true|with check[[:space:]]*\([[:space:]]*true' "$sql" -i
@@ -132,9 +132,15 @@ How to read the REVIEW items:
 
 ### Commit (GIT-11)
 
-```bash
-git commit -m "db(rls): add claim_request function" -m "Refs: PRD §6; N-07, N-09, R-01"
+Write the message for **this** task's real change. The shape below is a format, not a command to run. Never copy a commit line from this skill into a shell as it stands (an earlier run committed a whole screen under the wrong message).
+
+```text
+<type>(<scope>): <summary in plain words>
+
+Refs: <PRD sections>; <rule IDs>
 ```
+
+Pass it with one `-m` for the first line and a second `-m` for the `Refs:` line. A finished example message: first line `db(rls): add claim_request function`, then `Refs: PRD §6; N-07, N-09, R-01`.
 
 Types: `feat`, `fix`, `db`, `test`, `docs`, `refactor`, `chore`. The `Refs:` line lists PRD sections, then rule IDs.
 

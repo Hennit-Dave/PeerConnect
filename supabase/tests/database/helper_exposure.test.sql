@@ -79,7 +79,7 @@ select is(
        and p.prosecdef = true
        and has_function_privilege('authenticated', p.oid, 'EXECUTE')
   ),
-  array['book_slot', 'cancel_booking', 'claim_request', 'create_request', 'get_own_eligibility', 'save_availability']::text[],
+  array['book_slot', 'cancel_booking', 'claim_request', 'create_request', 'get_booking_zones', 'get_own_eligibility', 'save_availability']::text[],
   'catalog_guard: only intended client RPCs are executable by authenticated in public'
 );
 

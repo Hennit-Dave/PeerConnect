@@ -143,14 +143,14 @@ isOneToOne: false
                   ]
                 },"profiles": {
                   Row: {
-                    "age_eligibility_confirmed": boolean,"avg_rating": number | null,"bio": string | null,"full_name": string | null,"id": string,"is_suspended": boolean,"policy_accepted_at": string | null,"rating_count": number,"school_name": string | null
+                    "age_eligibility_confirmed": boolean,"avg_rating": number | null,"bio": string | null,"full_name": string | null,"id": string,"is_suspended": boolean,"policy_accepted_at": string | null,"rating_count": number,"school_name": string | null,"timezone": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "age_eligibility_confirmed"?: boolean,"avg_rating"?: number | null,"bio"?: string | null,"full_name"?: string | null,"id": string,"is_suspended"?: boolean,"policy_accepted_at"?: string | null,"rating_count"?: number,"school_name"?: string | null
+                    "age_eligibility_confirmed"?: boolean,"avg_rating"?: number | null,"bio"?: string | null,"full_name"?: string | null,"id": string,"is_suspended"?: boolean,"policy_accepted_at"?: string | null,"rating_count"?: number,"school_name"?: string | null,"timezone"?: string | null
                   }
                   Update: {
-                    "age_eligibility_confirmed"?: boolean,"avg_rating"?: number | null,"bio"?: string | null,"full_name"?: string | null,"id"?: string,"is_suspended"?: boolean,"policy_accepted_at"?: string | null,"rating_count"?: number,"school_name"?: string | null
+                    "age_eligibility_confirmed"?: boolean,"avg_rating"?: number | null,"bio"?: string | null,"full_name"?: string | null,"id"?: string,"is_suspended"?: boolean,"policy_accepted_at"?: string | null,"rating_count"?: number,"school_name"?: string | null,"timezone"?: string | null
                   }
                   Relationships: [
                     
@@ -261,6 +261,11 @@ isOneToOne: false
                            },
 "expire_open_requests":
 { Args: Record<PropertyKey, never>; Returns: number
+                           },
+"get_booking_zones":
+{ Args: { "p_booking_id": string }; Returns: {
+              "timezone": string,"user_id": string
+            }[]
                            },
 "get_own_eligibility":
 { Args: Record<PropertyKey, never>; Returns: {

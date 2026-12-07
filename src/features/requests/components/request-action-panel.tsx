@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useRef, useState, type ReactNode } from 'react';
 
 import { Button } from '@/components/ui/button';
+import { ButtonLink } from '@/components/ui/button-link';
 import { StatusBadge } from '@/components/ui/status-badge';
 
 import { ClaimRequestError } from '../error-messages';
@@ -41,6 +42,14 @@ function ActionCard({ children }: { children: ReactNode }) {
       </h2>
       {children}
     </aside>
+  );
+}
+
+function ViewBookingLink({ bookingId }: { bookingId: string }) {
+  return (
+    <ButtonLink href={`/bookings/${bookingId}`} variant="outline" className="w-full text-sm">
+      View booking
+    </ButtonLink>
   );
 }
 
@@ -148,6 +157,7 @@ export function RequestActionPanel({
             </p>
           }
         />
+        {detail.booking ? <ViewBookingLink bookingId={detail.booking.id} /> : null}
         <Link href="/requests" className={OUTLINE_LINK_CLASS}>
           Back to open requests
         </Link>
@@ -209,6 +219,7 @@ export function RequestActionPanel({
           </p>
         ) : null}
         <ClaimedOwnerStep requestId={detail.id} booking={detail.booking} />
+        {detail.booking ? <ViewBookingLink bookingId={detail.booking.id} /> : null}
       </ActionCard>
     );
   }

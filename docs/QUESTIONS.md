@@ -470,6 +470,8 @@ Meanwhile: Nothing built.
 
 **Still open (2026-12-04, 2D-3):** no decision yet. Nothing was built.
 
+**Resolved (2026-12-06): A (Dave).** New notification type `booking_scheduled`. `book_slot` writes one row for the tutor, with the booking id only, in the same transaction (`20261207093424_add_booking_scheduled_notification_type.sql`, `20261207093425_notify_tutor_when_slot_booked.sql`). Proved by `booking_screen_support.test.sql`. PRD §15 and the type list in DB-17 do not name it yet (not edited, GIT-07).
+
 ### 2D-2: `book_slot` does not check blocks or the tutor's suspension
 
 ```
@@ -519,3 +521,45 @@ Meanwhile: The 2D-3 local run used a temporary env file outside the repository.
 ```
 
 **Still open (2026-12-04, 2D-3b):** Dave's own `supabase/.env.local` does not hold the seed's fake secret, so the local jobs get 403 if the functions are served with it. The file was not read or changed.
+
+### 3A: the other person's time zone is not stored anywhere
+
+```
+Blocked on: PRD §7 shows the session time in both parties' local time, and only a tutor who saved hours has a stored zone (on `availability_templates`). A requester has none.
+I read: PRD §7; L-10; N-20; SEC-16; DB-10
+Options: A) One nullable column `profiles.timezone`, shown to the two participants of a booking only B) Show the viewer's own time and UTC for the other person
+Recommend: A — it is what §7 asks for.
+Meanwhile: Nothing; Dave decided before the work started.
+```
+
+**Resolved (2026-12-06): A (Dave).** `20261207093421_add_profiles_timezone.sql`. The zone is written from the browser on `/bookings/[id]` and `/requests/[id]/book`, and by `save_availability`; tutors who had saved hours were backfilled. The Guidelines page says it is stored (SEC-16). PRD §7, DB-05 and DB-10 do not name the column yet (not edited, GIT-07).
+
+### 3A: confirm `get_booking_zones`
+
+**Awaiting confirmation (mechanism):** `public.get_booking_zones(p_booking_id uuid)` returns `(user_id, timezone)` for the two participants of one booking, and only to one of them. It is a new public RPC beyond the locked L-14 list, and the only way a client can read a zone: `timezone` has no column SELECT grant. A stranger and a missing booking both get `not_allowed`. It restricts the caller only, so it still answers after the two block each other or the other person is suspended. If that should be refused, it is one more check in a new migration.
+
+### 3A: recording the browser time zone fails silently, on purpose
+
+The write of `profiles.timezone` from the browser is background bookkeeping the person did not ask for. If it fails, no message is shown and the screen works: the mutation holds the error, and the next screen that uses the hook tries again. The only effect is that the other participant reads "time zone not shared yet" with the time in UTC.
+
+### 3A: there is no Zustand store for the once-per-session flag
+
+```
+Blocked on: Nothing blocking 3A. The task asked for a flag in the existing Zustand store. No store exists: `zustand` is not installed and there is no `src/stores/`. The task also said no new dependency.
+I read: L-04; B-04; CS-01
+Options: A) Keep the flag in memory in the hook's module, one per user id B) Install `zustand` and create the first store for this flag
+Recommend: A — same lifetime as a store without persistence, and no new dependency.
+Meanwhile: Built A.
+```
+
+### 3A: the closeout scan reports B-08 on every call to the shared client factory
+
+```
+Blocked on: Nothing blocking 3A. The scan in the task-closeout skill matches `createClient(`, which is also the name of the factory exported by `src/lib/supabase/`. Every query file that calls it is reported as FAIL.
+I read: B-08; task-closeout skill, scan script
+Options: A) Dave narrows the pattern to `createBrowserClient`, `createServerClient` and imports of `createClient` from `@supabase/*` B) Keep it and judge the lines by hand each time
+Recommend: A — a FAIL that is always false teaches people to skip FAILs.
+Meanwhile: Checked by hand on 2026-12-07: the changed files import `createClient` only from `@/lib/supabase/`, and no file outside that folder imports a Supabase client package's factory.
+```
+
+**Resolved (2026-12-07): A (Dave).** The scan now matches only `createBrowserClient`, `createServerClient` and imports of `@supabase/ssr` or `@supabase/supabase-js` outside `src/lib/supabase/`. Checked against `src`: no hits, where the old pattern reported 44 call sites. The commit example in the same skill is now a format block, not a runnable command.

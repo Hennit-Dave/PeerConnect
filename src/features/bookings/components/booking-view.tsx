@@ -1,12 +1,16 @@
 'use client';
 
+import { useRouter } from 'next/navigation';
+import { useEffect } from 'react';
+
 import { ErrorState } from '@/components/ui/error-state';
+import { useRecordTimeZone } from '@/features/profile/hooks/use-record-time-zone';
 import { RequestUnavailable } from '@/features/requests/components/request-unavailable';
 
 import { useBookSlot } from '../hooks/use-book-slot';
 import { useBookingForRequest } from '../hooks/use-booking-for-request';
 import { BookingLayout } from './booking-layout';
-import { BookedPanel, ClosedBookingPanel } from './booking-panels';
+import { ClosedBookingPanel } from './booking-panels';
 import { SlotPicker } from './slot-picker';
 
 type BookingViewProps = {
@@ -19,7 +23,19 @@ const PICKER_TITLE = 'Pick a time';
 export function BookingView({ requestId, viewerId }: BookingViewProps) {
   const bookingQuery = useBookingForRequest(viewerId, requestId);
   const bookSlot = useBookSlot(viewerId, requestId);
-  const shouldFocusHeading = bookSlot.isSuccess || bookSlot.error?.kind === 'booking_changed';
+  const router = useRouter();
+  useRecordTimeZone(viewerId);
+
+  const found = bookingQuery.data;
+  const isScheduled = found?.status === 'confirmed' && found.scheduledStartUtc !== null;
+  // The booking reads back as scheduled before the mutation settles, so wait for it.
+  const scheduledBookingId = isScheduled && !bookSlot.isPending ? found.id : null;
+  const wasBookedHere = bookSlot.isSuccess;
+
+  useEffect(() => {
+    if (!scheduledBookingId) return;
+    router.replace(`/bookings/${scheduledBookingId}${wasBookedHere ? '?booked=1' : ''}`);
+  }, [router, scheduledBookingId, wasBookedHere]);
 
   if (bookingQuery.isPending) {
     return (
@@ -53,17 +69,22 @@ export function BookingView({ requestId, viewerId }: BookingViewProps) {
     );
   }
 
-  const panel = { requestId, shouldFocusHeading };
   if (booking.status !== 'confirmed') {
-    return <ClosedBookingPanel status={booking.status} {...panel} />;
-  }
-  if (booking.scheduledStartUtc && booking.scheduledEndUtc) {
     return (
-      <BookedPanel
-        startUtc={booking.scheduledStartUtc}
-        endUtc={booking.scheduledEndUtc}
-        {...panel}
+      <ClosedBookingPanel
+        status={booking.status}
+        requestId={requestId}
+        shouldFocusHeading={bookSlot.error?.kind === 'booking_changed'}
       />
+    );
+  }
+  if (isScheduled) {
+    return (
+      <BookingLayout title={PICKER_TITLE}>
+        <p className="text-sm text-on-surface-variant" aria-busy="true">
+          Opening your session…
+        </p>
+      </BookingLayout>
     );
   }
 

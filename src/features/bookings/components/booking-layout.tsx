@@ -7,6 +7,7 @@ type BookingLayoutProps = {
   title: string;
   /** Shows the top link back to the request. Panels with their own link leave it out. */
   backToRequestId?: string;
+  backLabel?: string;
   headingRef?: Ref<HTMLHeadingElement>;
   children: ReactNode;
 };
@@ -14,6 +15,7 @@ type BookingLayoutProps = {
 export function BookingLayout({
   title,
   backToRequestId,
+  backLabel = 'Back to your request',
   headingRef,
   children,
 }: BookingLayoutProps) {
@@ -26,7 +28,7 @@ export function BookingLayout({
             weight="normal"
             className="self-start text-sm"
           >
-            Back to your request
+            {backLabel}
           </TextLink>
         ) : null}
         <h1
