@@ -764,3 +764,17 @@ Meanwhile: Built with A, in its own commit. Checked on `next start`: the three p
 ```
 
 Seen and not fixed: a signed-out request for `/sw.js` is redirected to `/login`, because the matcher does not skip it. This is older than the shell. It matters for Phase 5 PWA hardening, not for this task.
+
+### Icon package for the app shell
+
+**Resolved (2026-12-08): icon package approved by Dave** ("we can add an icon package, i approve it, lucidicons or heroicons should do"). Chose `lucide-react` over Heroicons: it has no dependencies and each icon has its own import path (`lucide-react/icons/<name>`), so only the icons used ship. It also has outline icons for every nav item (`ClipboardList`, `CalendarClock`, `User`). This also settles DS-S02, since `DESIGN.md` names no icon set. The AGENTS.md stack table has no icon row; Dave may add one.
+
+### App shell polish: icon size and the current-item cue (reviewer decision, 2026-12-08)
+
+```
+Blocked on: Nothing; for reviewer sign-off.
+I read: L-20, DS-01, DS-04, DS-07, `docs/design/DESIGN.md` (no icon-size token; `spacing.compact` 4px is named for icon-to-label gaps)
+Options: A) Icons at `size-5` (20 px: the `sm` line-height token and a 4 px spacing step, the size the app already uses for its other icons), 4 px gap (`gap-1`, `spacing.compact`); current item = grey box, darker text and semibold, inactive = regular weight B) Add an icon-size token to DESIGN.md (Dave runs `npm run tokens`) and keep the weight the same on all items
+Recommend: A — no new token is needed, and the weight change gives a cue beyond colour now that the underline is gone (the grey box is only 1.2:1 against the bar).
+Meanwhile: Built with A.
+```
