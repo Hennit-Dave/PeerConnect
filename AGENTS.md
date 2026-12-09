@@ -206,7 +206,7 @@ The flow is fixed: a student posts a help request → matching tutors are notifi
 
   (PRD §11; limiting ratings to `completed` bookings is set by this file, because the PRD only says the modal follows the call)
 - **N-15.** Never let a call start early or on the client's clock. `/bookings/[id]/call` opens only when the server's `now() >= scheduled_start_utc - 10 minutes`. Never put the Daily.co API key in client code. Create the room only in `create-daily-room`, one per booking. (PRD §9, Tech)
-- **N-16.** Never allow more than 2 reschedules per booking, and never allow one after `scheduled_start_utc`. Enforce `reschedule_count < 2` in the database. A reschedule releases the old `availability_slots` row, books the new one atomically (N-09), increments `reschedule_count`, and writes a notification to the other party. Do not invent a reschedule cut-off time. The PRD's rule is "until `scheduled_start_utc`". (PRD §13; Open Question 2 is unresolved)
+- **N-16.** Never allow more than 2 reschedules per booking, and never allow one less than 1 hour before `scheduled_start_utc` (R-09). Enforce `reschedule_count < 2` in the database. A reschedule releases the old `availability_slots` row, books the new one atomically (N-09), increments `reschedule_count`, and writes a notification to the other party. Use only the cut-off in R-09 and invent no other. (PRD §13)
 
 ### Privacy and data
 
@@ -467,6 +467,11 @@ The PRD was silent or contradictory on these seven points. Dave decided each one
   - Animate `transform` and `opacity` only. No layout shift. No scroll-jacking. No autoplay loop longer than 5 seconds.
   - Every animation honours `prefers-reduced-motion`, and the page reads fully without motion (CS-S20, DS-S06).
   - Durations and easings come from the motion tokens in `docs/design/DESIGN.md`. If a token is missing, stop and ask (DS-01).
+
+- **R-09. Reschedule cut-off (Dave, 2026-12-09).** Resolves PRD Open Question 2 with option (b).
+  - A reschedule is allowed only until 1 hour before `scheduled_start_utc`. `reschedule_booking` checks this against the server's `now()`, never the client's clock (N-16).
+  - Only a `confirmed` booking with both times set can be rescheduled. A booking still waiting for a time uses "Pick a time" (`book_slot`), not reschedule.
+  - The "Reschedule" button on `/bookings/[id]` is hidden from 1 hour before the start. Cancel (R-02) is unchanged and still works until the start.
 
 ### Resolved item
 

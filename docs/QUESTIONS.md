@@ -898,3 +898,13 @@ Options: A) Change the two skeletons to `rounded-badge`, to match the subject ch
 Recommend: A — no new token; the chips they imitate are pill-shaped.
 Meanwhile: Not changed.
 ```
+
+### Phase 3: `create-daily-room` runs from the database (answered by Dave, 2026-12-09)
+
+```
+Blocked on: Nothing; DB-13 asked for Dave's confirmation before building.
+I read: DB-13, R-01, N-15, SEC-05, SEC-15
+Options: A) Trigger `create-daily-room` from the database with `pg_net` after `book_slot` writes the times and `daily_room_url` is still NULL B) Call it from the browser after booking
+Recommend: A — room creation does not depend on the browser surviving.
+Answer: Dave confirmed A on 2026-12-09 ("yes, do it from the database").
+```

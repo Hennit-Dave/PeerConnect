@@ -172,10 +172,11 @@ Actions available from `/profile/[userId]` and `/bookings/[id]`.
 
 ### 13. Reschedule
 
-- A "Reschedule" button on `/bookings/[id]`, visible to both participants until `scheduled_start_utc`.
+- A "Reschedule" button on `/bookings/[id]`, visible to both participants until 1 hour before `scheduled_start_utc`.
 - Rescheduling releases the current `availability_slots` row and lets the initiating party pick a new open slot, updating the booking's scheduled time and incrementing `reschedule_count`.
 - At `reschedule_count >= 2`, the button is replaced with a message requiring cancellation and repost instead of a third reschedule.
 - Every reschedule sends an in-app notification to the other party.
+- A reschedule is rejected when less than 1 hour remains before `scheduled_start_utc`, measured on the server's clock.
 
 ### 14. Guidelines & Policy Page
 
@@ -295,7 +296,7 @@ PWA/offline shell hardening, cross-device QA, waking the Supabase project ahead 
 ## Open Questions
 
 1. What is the capstone deadline, and how many weeks are available to build? This directly determines whether all five phases above are achievable or whether Phase 5 (and parts of Phase 4) should be cut to a stretch goal.
-2. How close to the session start time should a reschedule still be allowed? Options: (a) anytime up to `scheduled_start_utc`, (b) cut off 1 hour before, (c) cut off 24 hours before with a shorter, undefined "emergency reschedule" exception.
+2. **Resolved (Dave, 2026-12-09): option (b), cut off 1 hour before `scheduled_start_utc`.** How close to the session start time should a reschedule still be allowed? Options: (a) anytime up to `scheduled_start_utc`, (b) cut off 1 hour before, (c) cut off 24 hours before with a shorter, undefined "emergency reschedule" exception.
 3. Should a booking auto-flagged `no_show` eventually restrict a user's account if it happens repeatedly, even without a broader automated penalty system, or is the status alone sufficient for MVP?
 4. Should any lightweight eligibility signal be added post-capstone — a school email as a soft, optional prompt rather than a hard gate, or matching a self-reported school name against a known list — given the trust gap named in Risks? Not required for MVP; forward-looking only.
 
