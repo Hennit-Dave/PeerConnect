@@ -1,8 +1,11 @@
 'use client';
 
-import Link from 'next/link';
+import LogOut from 'lucide-react/icons/log-out';
+import Pencil from 'lucide-react/icons/pencil';
 
 import { Avatar } from '@/components/ui/avatar';
+import { ButtonLink } from '@/components/ui/button-link';
+import { PendingButton } from '@/components/ui/pending-button';
 import { EmptyState } from '@/components/ui/empty-state';
 import { ErrorState } from '@/components/ui/error-state';
 import { PageContainer } from '@/components/ui/page-container';
@@ -60,7 +63,7 @@ export function ProfileView({ viewerId, userId }: ProfileViewProps) {
 
   return (
     <PageContainer>
-      <header className="flex flex-col gap-4 rounded-card border border-outline-variant bg-surface-container-lowest p-6 shadow-card sm:flex-row sm:items-start sm:justify-between">
+      <header className="flex flex-col gap-5 rounded-card border border-outline-variant bg-surface-container-lowest p-6 shadow-card">
         <div className="flex items-start gap-4">
           <Avatar name={profile.data.full_name} />
           <div className="flex flex-col gap-1">
@@ -103,22 +106,30 @@ export function ProfileView({ viewerId, userId }: ProfileViewProps) {
         </div>
 
         {isOwn ? (
-          <div className="flex flex-col items-end gap-1 sm:shrink-0">
-            <Link
-              href="/profile/edit"
-              className="inline-flex min-h-11 items-center justify-center rounded-button bg-secondary px-4 text-sm font-semibold text-secondary-on transition-all duration-instant hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-            >
+          // One centred row, wrapping only if a very narrow screen cannot hold both.
+          <div className="flex flex-wrap items-center justify-center gap-3 border-t border-outline-variant pt-4">
+            <ButtonLink href="/profile/edit" variant="secondary" className="text-sm">
+              <Pencil aria-hidden="true" className="size-5 shrink-0" />
               Edit profile
-            </Link>
-            <button
-              type="button"
-              disabled={signOut.isPending}
-              aria-busy={signOut.isPending}
+            </ButtonLink>
+            {/* CS-01 lives in useSignOut: channels are dropped without ever blocking sign-out. */}
+            <PendingButton
+              variant="outline"
+              isPending={signOut.isPending}
               onClick={() => signOut.mutate()}
-              className="inline-flex min-h-11 items-center justify-end px-2 text-sm text-on-surface-variant underline hover:text-on-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50"
+              className="text-sm"
             >
+              <LogOut aria-hidden="true" className="size-5 shrink-0" />
               Sign out
-            </button>
+            </PendingButton>
+            {signOut.isError ? (
+              <p
+                role="alert"
+                className="w-full rounded-input bg-error-container px-3 py-2 text-center text-sm text-error-on-container"
+              >
+                {signOut.error.message}
+              </p>
+            ) : null}
           </div>
         ) : null}
       </header>
