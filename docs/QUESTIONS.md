@@ -872,3 +872,17 @@ Meanwhile: Not changed.
 ### Profile: sign-out errors are now shown (deviation, 2026-12-09)
 
 While moving Sign out onto one row with Edit profile, I found that a failed sign-out showed nothing. It now shows the mapped message in an alert under the row (C-06). `useSignOut` and its channel handling are unchanged.
+
+### Chat: the quiet Send colour (reviewer decision, 2026-12-09)
+
+```
+Blocked on: Nothing; for reviewer sign-off.
+I read: DS-07, L-20, `docs/design/DESIGN.md` (`secondary`: "Low-emphasis buttons"), Dave's request for a more subtle Send
+Options: A) `secondary` fill with an `on-secondary` icon (7.09:1 icon on fill, 7.09:1 circle on the white bar) B) `primary-container` with `on-primary-container`, as suggested (icon 13.78:1, but the circle is 1.28:1 on the white bar, under the 3:1 asked for)
+Recommend: A — the nearest quiet pair that passes both checks; it is already the Edit profile fill. Disabled uses `surface-container-high` with an `on-surface-variant` icon (4.09:1 icon; the grey circle is 1.18:1 on the bar, exempt as disabled, and the icon keeps it visible).
+Meanwhile: Built with A.
+```
+
+### Chat: pressing Send on a phone missed the button (fixed, 2026-12-09)
+
+Found while checking the disabled Send. On a phone the nav hides while the message box has focus, and the bar drops to the bottom. Pressing Send took focus from the box on pointer-down, so the nav came back, the bar moved up 88 px, and the click landed where Send used to be: nothing was sent. Older than this task (it came with the `/chat` layout); the earlier check sent with Enter. Fixed by keeping focus in the box on pointer-down (`preventDefault` on `mousedown`), the usual chat pattern, which also keeps the phone keyboard open. Tab still reaches Send. Checked on `next start` at 360 px with touch: a tapped Send now sends and arrives live on the other account. A real phone is still untested.
