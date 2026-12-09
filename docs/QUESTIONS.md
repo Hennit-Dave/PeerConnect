@@ -681,6 +681,8 @@ Meanwhile: Left the scan and the call as they are.
 
 ### 3B corrections: text typed while a message is sending is erased
 
+**Resolved (2026-12-09): B (Dave).** The box is `readOnly` (not `disabled`, which would close a phone keyboard) while a send is in flight, with `aria-busy` on it and a spinner on the Send button, which stays focusable and ignores a second press. On success the draft clears; on failure the text stays and the error shows. A send lock taken before the first await closes the gap before the re-render. Tested in `src/features/chat/send-lock.test.ts` and in a production-build browser run (typing during a held send changed nothing; a second press saved no second message).
+
 Read from the code, not reproduced. The message box stays editable during a send, and `chat-composer.tsx` clears the whole box when the send succeeds. This is older than these corrections.
 
 ```
@@ -810,3 +812,63 @@ Options: A) CSS only: below `sm`, hide the bar while any `textarea` or `input` o
 Recommend: A — no listeners and it works in a webview; it also hides for time inputs, whose native picker would sit where the bar is.
 Meanwhile: Built with A. Selects keep the bar, since they open a picker rather than a keyboard.
 ```
+
+### `/chat`: one route for the chat list and one conversation
+
+**Resolved (2026-12-09): `/chat` approved by Dave** ("approve", answering "Do you approve one `/chat` route?"). One page: the list of the viewer's chats, and one conversation at `/chat?booking=<booking id>`. No page per chat. Rejected alternative: a chat overlay with no route of its own, which could not be linked to, would not survive a reload, and would not give the browser Back button a list to return to. Chat no longer lives inside `/bookings/[id]`, and that page gets no "Open chat" button (Dave). AGENTS.md section 4 already lists `/chat` (commit `e9fbad7`); PRD §8 still says chat sits on the booking screen and needs Dave's amendment.
+
+### `/chat`: how the back button handles history (reviewer decision, 2026-12-09)
+
+```
+Blocked on: Nothing; for reviewer sign-off.
+I read: Dave's task note ("the browser Back button must not trap the user in a loop"), C-11
+Options: A) The back button is a real link to `/chat`; a plain click goes back in history when the conversation was opened from the list on this page, and otherwise replaces the conversation entry with `/chat` B) Always push `/chat` C) Always `router.back()`
+Recommend: A — no duplicate entries and no loop either way; B leaves list, chat, list in history, and C leaves the app when the chat was opened from a link.
+Meanwhile: Built with A. Checked on `next start`: list, chat, back button, browser Back lands on the page before `/chat`; a direct link, then back, then browser Back does not return to the chat.
+```
+
+### `/chat`: the list has a cap and no "load more" (reviewer decision, 2026-12-09)
+
+```
+Blocked on: Nothing; for reviewer sign-off.
+I read: CS-S14, Dave's task note (no new database function, view, table or column)
+Options: A) Read the newest 100 bookings by creation time, sort them by last activity in the browser, and say "Showing your 100 most recent chats." when the cap is reached; read up to 1,000 unread rows for the dots B) Paginate, which needs the database to sort by last message time (a view or function), which the task rules out
+Recommend: A — a student will not reach 100 sessions in the MVP, and the cap is stated on screen rather than hidden.
+Meanwhile: Built with A. If the cap ever matters, a view ordered by last activity is the clean fix and needs Dave's approval.
+```
+
+### `/chat`: the list is not live (reviewer decision, 2026-12-09)
+
+```
+Blocked on: Nothing; for reviewer sign-off.
+I read: N-06, CS-02, PRD §8
+Options: A) Refresh the list when it mounts and when the window regains focus B) One Realtime channel per booking while the list is open
+Recommend: A — B breaks the one-channel-per-open-booking rule and grows with every booking.
+Meanwhile: Built with A. A conversation stays live on its own booking channel. A new message from someone else shows in the list the next time it is opened or the window is focused.
+```
+
+### `/chat` and the phone nav: the pill radius token (reviewer decision, 2026-12-09)
+
+```
+Blocked on: Nothing; for reviewer sign-off.
+I read: L-20, DS-01, `docs/design/DESIGN.md` §4 (`shape.button-pill`, 9999px, "Optional pill variant for primary CTAs")
+Options: A) Use `rounded-button-pill` for the floating nav bar, its current item, the message bar and the round Send and back buttons B) Add a separate `shape.nav-pill` token (Dave edits DESIGN.md and runs `npm run tokens`)
+Recommend: A — it is the only fully round semantic token that is not for avatars or badges, and the nav items and Send are buttons; from `sm` the nav items keep `rounded-button`.
+Meanwhile: Built with A. Measured at 360 px: bar and current item both compute to 9999px.
+```
+
+### `/chat`: a signed-out link loses the conversation after sign-in (seen, not fixed)
+
+Signed out, `/chat?booking=<id>` redirects to `/login?booking=<id>&next=%2Fchat`. The proxy puts only the path in `next`, so after signing in the user lands on the list, not the conversation. This is older than `/chat` (it applies to every query string). Not changed here because `src/proxy.ts` and SEC-04 are security-sensitive.
+
+```
+Blocked on: Nothing; for a later small task.
+I read: N-01, SEC-04, `src/proxy.ts`, `src/lib/auth/safe-redirect.ts`
+Options: A) Put path plus query in `next` and keep `getSafeRedirectPath` as the guard B) Leave it
+Recommend: A — one line in the proxy, still a relative path, and it helps every deep link.
+Meanwhile: Not changed.
+```
+
+### Profile: sign-out errors are now shown (deviation, 2026-12-09)
+
+While moving Sign out onto one row with Edit profile, I found that a failed sign-out showed nothing. It now shows the mapped message in an alert under the row (C-06). `useSignOut` and its channel handling are unchanged.
