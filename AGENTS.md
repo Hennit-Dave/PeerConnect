@@ -85,6 +85,7 @@ The flow is fixed: a student posts a help request → matching tutors are notifi
 | Language | TypeScript, `strict` on (set by this file) |
 | PWA | `next-pwa` (service worker and offline shell) |
 | Styling | Tailwind CSS, driven by the design tokens in `docs/design/` |
+| Icons | `lucide-react` (Lucide), one import per icon path. Approved by Dave on 2026-12-08. No second icon set. |
 | Local UI state | Zustand |
 | Server state | TanStack Query, for every Supabase fetch |
 | Backend | Supabase: Postgres, Auth (email/password and Google OAuth), Realtime, Edge Functions |
@@ -148,6 +149,8 @@ The flow is fixed: a student posts a help request → matching tutors are notifi
   | Chat after a match | Tinder, "Writing message after match" journey |
   | Landing page (`/`) | `find_ui_materials` (website design systems), then `get_journey` for the sign-up flow |
   | `/login`, `/signup`, forgot and reset password views | Mobbin web screens in Dave's collection "PeerConnect – login, sign-up, reset password" (split layout with illustration, centred card, Google-first stack, reset flow); uxkin `get_journey` for the reset sequence |
+
+- **L-24.** Use icons. Dave's standing rule (2026-12-09): UI you build or restyle uses Lucide icons (`lucide-react`, one import per icon path) wherever an icon helps people scan: nav items, buttons that act, status and empty states. Icons are decorative (`aria-hidden`) beside a text label, and an icon-only control has an accessible name and a 44 px target. Size and colour come from tokens (L-20). Do not retrofit untouched screens unless Dave asks.
 
 ### Tools
 
@@ -280,7 +283,9 @@ public/                       icons and PWA manifest
 
 ### Routes (exactly these)
 
-`/signup`, `/login`, `/profile/[userId]`, `/profile/edit`, `/requests/new`, `/requests`, `/requests/[id]`, `/availability`, `/requests/[id]/book`, `/bookings/[id]`, `/bookings/[id]/call`, `/guidelines`, `/notifications`.
+`/signup`, `/login`, `/profile/[userId]`, `/profile/edit`, `/requests/new`, `/requests`, `/requests/[id]`, `/availability`, `/requests/[id]/book`, `/bookings/[id]`, `/chat`, `/bookings/[id]/call`, `/guidelines`, `/notifications`.
+
+`/chat` (approved by Dave, 2026-12-09) is one page: it lists the viewer's chats, and shows one conversation when the URL is `/chat?booking=<booking id>`. Chat does not live inside `/bookings/[id]`. Do not add a page per chat.
 
 Do not add another page route. Three technical routes are allowed, and all are set by this file: `/` renders the landing page for signed-out visitors and redirects to `/requests` for signed-in users (R-07), `/auth/callback` is the route handler that finishes OAuth and email-confirmation sign-in (B-01), and `/onboarding/eligibility` is an internal rewrite target that renders only the eligibility modal (R-08). It is never linked or redirected to, and a direct visit redirects to `/`.
 
@@ -288,7 +293,7 @@ Do not add another page route. Three technical routes are allowed, and all are s
 
 - **B-01.** Heavy work, scheduled work and webhook handling run in Supabase (database functions or Edge Functions), never in Next.js route handlers or Server Actions. Next.js route handlers are allowed only for the auth callback.
 - **B-02.** Business rules live in the database. The UI only mirrors them. A rule enforced only in a component does not exist (see N-07 to N-16).
-- **B-03.** Files in `src/app/` compose feature components and set up the route. They contain no Supabase calls and no business logic.
+- **B-03.** Files in `src/app/` compose feature components and set up the route. They contain no Supabase calls and no business logic. The one exception is `src/app/auth/callback/route.ts`, the route handler that B-01 allows: it must call Supabase to finish sign-in (Dave, 2026-12-09).
 - **B-04.** Server state lives in TanStack Query only. Zustand holds UI state only, never fetched data.
 - **B-05.** `supabase/functions/` and `src/` never import from each other. Share only through the database and the generated types.
 - **B-06.** Daily.co is touched in exactly two places: the `create-daily-room` function and one call component. Nothing else imports the Daily SDK.

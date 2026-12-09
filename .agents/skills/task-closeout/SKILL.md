@@ -84,7 +84,9 @@ scan FAIL   "DS-11 dark class"                 'dark:' "$src"
 scan FAIL   "DS-09 outline none"               'outline-none|outline:[[:space:]]*none' "$src"
 scan FAIL   "B-07 CS-04 clock or Intl"         'new Date\(|Date\.now\(|toLocale(Date|Time)?String|Intl\.DateTimeFormat' "$src_not_time"
 scan FAIL   "CS-S08 then chain"                '\.then\(' "$src"
-scan FAIL   "B-03 supabase in src/app"         '@/lib/supabase|createClient|\.from\(' "$app"
+# B-03 exception (Dave, 2026-12-09): the auth callback is the route handler B-01 allows, and it must call Supabase.
+app_b03=$(printf '%s\n' "$app" | grep -v '^src/app/auth/callback/route\.ts$' || true)
+scan FAIL   "B-03 supabase in src/app"         '@/lib/supabase|createClient|\.from\(' "$app_b03"
 scan FAIL   "B-08 client built outside lib"    'createBrowserClient|createServerClient|@supabase/(ssr|supabase-js)' "$src_not_supabase"
 scan FAIL   "N-17 service role in src"         'service_role|SERVICE_ROLE|DAILY_API_KEY' "$src"
 scan FAIL   "UP-01 file input"                 "type=[\"']file[\"']" "$src"
