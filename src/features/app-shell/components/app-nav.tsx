@@ -22,8 +22,17 @@ type NavLinkProps = {
   children: ReactNode;
 };
 
+/*
+ * Below `sm` the nav is a bar floating over the bottom of the page: three equal cells with
+ * the icon above a short label. From `sm` it is the top row, and from `lg` the sidebar.
+ * While a text field has focus (an on-screen keyboard is likely open) the bar steps aside;
+ * `group/shell` is on the shell's outer element.
+ */
+const NAV_CLASS =
+  'fixed inset-x-4 bottom-floating-nav z-40 rounded-card border border-outline-variant bg-surface-container-lowest p-1 shadow-modal max-sm:group-has-[textarea:focus,input:not([type=checkbox]):not([type=radio]):focus]/shell:hidden sm:static sm:min-w-0 sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none';
+
 const LINK_CLASS =
-  'flex min-h-11 min-w-0 items-center gap-1 rounded-button px-2 text-sm transition-colors duration-instant active:bg-surface-container-highest focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:px-3';
+  'flex min-h-14 min-w-11 flex-col items-center justify-center gap-0.5 rounded-button px-1 text-xs transition-colors duration-instant active:bg-surface-container-highest focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:min-h-11 sm:min-w-0 sm:flex-row sm:justify-start sm:gap-1 sm:px-3 sm:text-sm';
 
 function NavLink({ href, isCurrent, icon: Icon, children }: NavLinkProps) {
   // Box, darker text and heavier weight together mark the current page, so it does not
@@ -52,22 +61,28 @@ export function AppNav({ viewerId }: AppNavProps) {
   const fullName = useProfile(viewerId, viewerId).data?.full_name?.trim();
 
   return (
-    <nav aria-label="Main" className="min-w-0">
-      <ul className="flex items-center gap-1 lg:flex-col lg:items-stretch">
-        <li>
+    <nav aria-label="Main" className={NAV_CLASS}>
+      <ul className="grid grid-cols-3 gap-1 sm:flex sm:items-center lg:flex-col lg:items-stretch">
+        <li className="min-w-0">
           <NavLink href="/requests" isCurrent={current === 'requests'} icon={ClipboardList}>
             Requests
           </NavLink>
         </li>
-        <li>
+        <li className="min-w-0">
           <NavLink href="/availability" isCurrent={current === 'availability'} icon={CalendarClock}>
             Availability
           </NavLink>
         </li>
-        <li className="min-w-0 flex-1 sm:max-w-52 lg:max-w-none">
+        <li className="min-w-0 sm:flex-1 sm:max-w-52 lg:max-w-none">
           <NavLink href={`/profile/${viewerId}`} isCurrent={current === 'profile'} icon={User}>
-            <span className="truncate">{fullName || 'Profile'}</span>
-            {fullName ? <span className="sr-only">, your profile</span> : null}
+            {/* The phone cell is a third of the bar, so it keeps the short label. */}
+            <span className={fullName ? 'sm:hidden' : undefined}>Profile</span>
+            {fullName ? (
+              <span className="hidden min-w-0 truncate sm:inline">
+                {fullName}
+                <span className="sr-only">, your profile</span>
+              </span>
+            ) : null}
           </NavLink>
         </li>
       </ul>

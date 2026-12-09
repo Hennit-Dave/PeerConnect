@@ -12,8 +12,9 @@ type AppShellProps = {
 const MAIN_ID = 'main-content';
 
 /**
- * The frame around every signed-in screen: a top bar on narrow screens, a sidebar from `lg`,
- * where the pages still get their full reading width. It is not an access check.
+ * The frame around every signed-in screen: on phones a logo bar with the nav floating at the
+ * bottom, from `sm` a top bar, and from `lg` a sidebar, where the pages still get their full
+ * reading width. It is not an access check.
  */
 export async function AppShell({ children }: AppShellProps) {
   const supabase = await createClient();
@@ -26,7 +27,7 @@ export async function AppShell({ children }: AppShellProps) {
   if (!user) return children;
 
   return (
-    <div className="flex min-h-dvh flex-col lg:flex-row">
+    <div className="group/shell flex min-h-dvh flex-col lg:flex-row">
       <a
         href={`#${MAIN_ID}`}
         className="sr-only rounded-button bg-surface-container-lowest text-sm font-semibold text-primary underline shadow-modal focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:inline-flex focus:min-h-11 focus:items-center focus:px-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
@@ -42,7 +43,7 @@ export async function AppShell({ children }: AppShellProps) {
       <main
         id={MAIN_ID}
         tabIndex={-1}
-        className="min-w-0 flex-1 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
+        className="min-w-0 flex-1 max-sm:pb-floating-nav focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
       >
         {children}
       </main>

@@ -102,6 +102,18 @@
   transition-duration: var(--motion-duration-ambient);
 }
 
+/*
+ * Phone floating nav (below `sm`). The bar sits one 16 px step above the bottom safe area,
+ * and the page reserves the bar's height plus both gaps so nothing ends up behind it.
+ * Only the 4 px spacing scale and the device's safe-area inset are used (DS-04).
+ */
+@utility bottom-floating-nav {
+  bottom: calc(--spacing(4) + env(safe-area-inset-bottom, 0px));
+}
+@utility pb-floating-nav {
+  padding-bottom: calc(--spacing(24) + env(safe-area-inset-bottom, 0px));
+}
+
 html {
   color-scheme: light;
 }
