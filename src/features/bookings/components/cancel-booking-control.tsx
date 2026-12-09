@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import X from 'lucide-react/icons/x';
 
 import { Button } from '@/components/ui/button';
 import { PendingButton } from '@/components/ui/pending-button';
@@ -33,8 +34,9 @@ export function CancelBookingControl({ isPending, onConfirm }: CancelBookingCont
         ref={triggerRef}
         variant="outline"
         onClick={() => setIsConfirming(true)}
-        className="self-start text-sm"
+        className="text-sm"
       >
+        <X aria-hidden="true" className="size-5 shrink-0" />
         Cancel this session
       </Button>
     );
@@ -47,7 +49,7 @@ export function CancelBookingControl({ isPending, onConfirm }: CancelBookingCont
       role="group"
       aria-labelledby="cancel-session-question"
       aria-describedby="cancel-session-effect"
-      className="flex flex-col gap-3 rounded-card border border-outline bg-surface-container-lowest p-5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+      className="flex w-full flex-col gap-3 rounded-card border border-outline bg-surface-container-lowest p-5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
     >
       <h2 id="cancel-session-question" className="text-base font-semibold text-on-surface">
         Cancel this session?

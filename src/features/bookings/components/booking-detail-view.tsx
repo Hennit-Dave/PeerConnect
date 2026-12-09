@@ -4,8 +4,6 @@ import { useEffect, useRef } from 'react';
 
 import { ButtonLink } from '@/components/ui/button-link';
 import { ErrorState } from '@/components/ui/error-state';
-import { ChatPanel } from '@/features/chat/components/chat-panel';
-import { displayName } from '@/features/profile/display-name';
 import { useRecordTimeZone } from '@/features/profile/hooks/use-record-time-zone';
 import { RequestUnavailable } from '@/features/requests/components/request-unavailable';
 
@@ -98,13 +96,18 @@ export function BookingDetailView({ bookingId, viewerId, hasJustBooked }: Bookin
             {cancelBooking.error.message}
           </p>
         ) : null}
-        <BookingCard booking={booking} viewerId={viewerId} />
-        {booking.status === 'confirmed' && !booking.hasStarted ? (
-          <CancelBookingControl
-            isPending={cancelBooking.isPending}
-            onConfirm={() => cancel(booking)}
-          />
-        ) : null}
+        <BookingCard
+          booking={booking}
+          viewerId={viewerId}
+          cancelControl={
+            booking.status === 'confirmed' && !booking.hasStarted ? (
+              <CancelBookingControl
+                isPending={cancelBooking.isPending}
+                onConfirm={() => cancel(booking)}
+              />
+            ) : null
+          }
+        />
         {cancelBooking.isSuccess ? (
           <ButtonLink
             href={isRequester ? '/requests/new' : '/requests'}
@@ -113,12 +116,6 @@ export function BookingDetailView({ bookingId, viewerId, hasJustBooked }: Bookin
             {isRequester ? 'Post a new request' : 'Browse open requests'}
           </ButtonLink>
         ) : null}
-        <ChatPanel
-          bookingId={booking.id}
-          bookingStatus={booking.status}
-          viewerId={viewerId}
-          partnerName={displayName((isRequester ? booking.tutor : booking.requester).fullName)}
-        />
       </>
     );
   }
