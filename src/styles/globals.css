@@ -103,15 +103,24 @@
 }
 
 /*
- * Phone floating nav (below `sm`). The bar sits one 16 px step above the bottom safe area,
- * and the page reserves the bar's height plus both gaps so nothing ends up behind it.
- * Only the 4 px spacing scale and the device's safe-area inset are used (DS-04).
+ * Phone floating nav (below `sm`). The bar sits one 8 px step above the bottom safe area,
+ * and the page reserves the bar's height plus both gaps so nothing ends up behind it:
+ * bar 66 px (56 px links + 2 × 4 px padding + 2 × 1 px border) + 8 px offset + 16 px gap
+ * = 90 px, rounded up to the next 4 px step, 92 px (`--spacing(23)`), so the gap is never
+ * under 16 px. Only the 4 px spacing scale and the safe-area inset are used (DS-04).
  */
 @utility bottom-floating-nav {
-  bottom: calc(--spacing(4) + env(safe-area-inset-bottom, 0px));
+  bottom: calc(--spacing(2) + env(safe-area-inset-bottom, 0px));
 }
 @utility pb-floating-nav {
-  padding-bottom: calc(--spacing(24) + env(safe-area-inset-bottom, 0px));
+  padding-bottom: calc(--spacing(23) + env(safe-area-inset-bottom, 0px));
+}
+/*
+ * In a conversation while the message box has focus the nav steps aside and the keyboard is
+ * up, so the message bar keeps only a 4 px step above the safe area.
+ */
+@utility pb-typing-gap {
+  padding-bottom: calc(--spacing(1) + env(safe-area-inset-bottom, 0px));
 }
 
 html {

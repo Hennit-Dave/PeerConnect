@@ -17,9 +17,10 @@ type ChatConversationProps = {
 
 /*
  * `data-chat-view` tells the shell to hold the page to the screen height (`h-dvh`), so only
- * the message list scrolls and the message bar stays put above the phone nav.
+ * the message list scrolls and the message bar stays put above the phone nav. No bottom
+ * padding here: the shell's own padding is the only gap between the hint line and the nav.
  */
-const FRAME_CLASS = 'mx-auto flex min-h-0 w-full max-w-2xl flex-1 flex-col gap-3 px-4 pt-3 pb-2';
+const FRAME_CLASS = 'mx-auto flex min-h-0 w-full max-w-2xl flex-1 flex-col gap-3 px-4 pt-3';
 
 export function ChatConversation({ viewerId, bookingId, onBack }: ChatConversationProps) {
   // getBooking returns null for an id that is malformed, missing or not the viewer's.

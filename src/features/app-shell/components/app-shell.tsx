@@ -21,11 +21,11 @@ const SHELL_CLASS =
 
 /*
  * Below `sm` the page keeps room for the floating nav. In a conversation, while the message
- * box has focus the nav steps aside (see AppNav), so that room shrinks to a small gap and the
- * message bar sits at the bottom.
+ * box has focus the nav steps aside (see AppNav), so that room shrinks to `pb-typing-gap` and
+ * the message bar sits right above the keyboard.
  */
 const MAIN_CLASS =
-  'min-w-0 flex-1 max-sm:pb-floating-nav has-[[data-chat-view]]:flex has-[[data-chat-view]]:min-h-0 has-[[data-chat-view]]:flex-col max-sm:has-[[data-chat-view]_textarea:focus]:pb-2 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary';
+  'min-w-0 flex-1 max-sm:pb-floating-nav has-[[data-chat-view]]:flex has-[[data-chat-view]]:min-h-0 has-[[data-chat-view]]:flex-col max-sm:has-[[data-chat-view]_textarea:focus]:pb-typing-gap focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary';
 
 /**
  * The frame around every signed-in screen: on phones a logo bar with the nav floating at the
