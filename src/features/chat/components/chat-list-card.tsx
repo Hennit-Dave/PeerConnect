@@ -38,7 +38,7 @@ export function ChatListCard({ item, onOpen }: ChatListCardProps) {
             {item.lastLine ?? 'No messages yet'}
           </span>
           {item.isClosed ? (
-            <span className="shrink-0 rounded-badge bg-surface-container-high px-2 py-0.5 text-xs font-semibold text-on-surface-variant">
+            <span className="shrink-0 rounded-badge bg-surface-container-high px-2 py-0.5 text-xs font-semibold text-on-surface">
               Closed
             </span>
           ) : null}
