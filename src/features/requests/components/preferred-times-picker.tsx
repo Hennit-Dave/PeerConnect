@@ -35,6 +35,15 @@ type PreferredTimeRowProps = {
   onRemove: () => void;
 };
 
+/*
+ * iOS Safari draws its own time field and ignores `min-h-11`, so it came out shorter than the
+ * Date button. `appearance-none` plus a fixed `h-11` give all three the same 44 px height;
+ * `min-w-0 max-w-full` keep it inside the card. iOS centres the value; `text-left` reaches
+ * the WebKit value box through the preflight's `text-align: inherit`.
+ */
+const TIME_FIELD_CLASS =
+  'h-11 min-h-11 min-w-0 max-w-full appearance-none rounded-input border border-outline bg-surface-container-lowest px-3 text-left text-sm text-on-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:bg-surface-container-high';
+
 const DAY_PICKER_CLASS_NAMES = {
   root: 'text-sm text-on-surface',
   months: 'flex flex-col',
@@ -95,7 +104,7 @@ function PreferredTimeRow({
             aria-describedby={isStartError ? errorId : undefined}
             value={row.startTime}
             onChange={(e) => onUpdate({ startTime: e.target.value })}
-            className="min-h-11 rounded-input border border-outline bg-surface-container-lowest px-3 text-sm text-on-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:bg-surface-container-high"
+            className={TIME_FIELD_CLASS}
           />
         </label>
 
@@ -109,7 +118,7 @@ function PreferredTimeRow({
             aria-describedby={isEndError ? errorId : undefined}
             value={row.endTime}
             onChange={(e) => onUpdate({ endTime: e.target.value })}
-            className="min-h-11 rounded-input border border-outline bg-surface-container-lowest px-3 text-sm text-on-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:bg-surface-container-high"
+            className={TIME_FIELD_CLASS}
           />
         </label>
 
