@@ -3,22 +3,39 @@ import test from 'node:test';
 
 import { slotSummary } from './slot-summary';
 
-const open = { isBooked: false };
-const booked = { isBooked: true };
-
-test('counts open slots and leaves out booked when there are none', () => {
-  assert.equal(slotSummary([open, open, open]), '3 open slots');
+test('open hours across more than one day', () => {
+  assert.equal(
+    slotSummary({ openHours: 6, bookedHours: 0, openDays: 2 }),
+    '6 open hours across 2 days',
+  );
 });
 
-test('reads one open slot in the singular', () => {
-  assert.equal(slotSummary([open]), '1 open slot');
+test('one open hour on one day reads in the singular', () => {
+  assert.equal(slotSummary({ openHours: 1, bookedHours: 0, openDays: 1 }), '1 open hour on 1 day');
 });
 
-test('adds the booked count after a dot', () => {
-  assert.equal(slotSummary([open, booked, open, booked]), '2 open slots · 2 booked');
-  assert.equal(slotSummary([open, booked]), '1 open slot · 1 booked');
+test('several open hours on one day use "on"', () => {
+  assert.equal(slotSummary({ openHours: 3, bookedHours: 0, openDays: 1 }), '3 open hours on 1 day');
 });
 
-test('reads zero open slots when every slot is booked', () => {
-  assert.equal(slotSummary([booked, booked]), '0 open slots · 2 booked');
+test('booked hours are added after a dot, singular and plural', () => {
+  assert.equal(
+    slotSummary({ openHours: 6, bookedHours: 2, openDays: 2 }),
+    '6 open hours across 2 days · 2 hours booked',
+  );
+  assert.equal(
+    slotSummary({ openHours: 3, bookedHours: 1, openDays: 1 }),
+    '3 open hours on 1 day · 1 hour booked',
+  );
+});
+
+test('no open hours but some booked', () => {
+  assert.equal(
+    slotSummary({ openHours: 0, bookedHours: 2, openDays: 0 }),
+    'No open hours · 2 hours booked',
+  );
+  assert.equal(
+    slotSummary({ openHours: 0, bookedHours: 1, openDays: 0 }),
+    'No open hours · 1 hour booked',
+  );
 });

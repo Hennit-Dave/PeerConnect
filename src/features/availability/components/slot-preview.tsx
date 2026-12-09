@@ -6,6 +6,7 @@ import ChevronDown from 'lucide-react/icons/chevron-down';
 import { EmptyState } from '@/components/ui/empty-state';
 import { ErrorState } from '@/components/ui/error-state';
 import { getBrowserTimeZone } from '@/lib/time/format';
+import { groupByLocalDate } from '@/lib/time/group-by-local-date';
 
 import type { AvailabilitySlot } from '../queries';
 import { slotSummary } from '../slot-summary';
@@ -44,10 +45,18 @@ export function SlotPreview({
     if (isError) return <ErrorState message={errorMessage} onRetry={onRetry} />;
     if (!slots || slots.length === 0) return <EmptyState message="You have no open slots." />;
 
+    const timeZone = getBrowserTimeZone();
+    const openSlots = slots.filter((slot) => !slot.isBooked);
+    const summary = slotSummary({
+      openHours: openSlots.length,
+      bookedHours: slots.length - openSlots.length,
+      openDays: groupByLocalDate(openSlots, timeZone).length,
+    });
+
     return (
       <>
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-          <p className="text-sm text-on-surface">{slotSummary(slots)}</p>
+          <p className="text-sm text-on-surface">{summary}</p>
           <button
             type="button"
             aria-expanded={isOpen}
@@ -63,9 +72,7 @@ export function SlotPreview({
           </button>
         </div>
         {/* Closed means not rendered at all, so the page stays short. */}
-        {isOpen ? (
-          <SlotRunList id={detailsId} slots={slots} timeZone={getBrowserTimeZone()} />
-        ) : null}
+        {isOpen ? <SlotRunList id={detailsId} slots={slots} timeZone={timeZone} /> : null}
       </>
     );
   }
