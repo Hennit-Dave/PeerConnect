@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { parseChatBookingId, parseMessageDraft } from './schemas';
+import { hasMessageText, parseChatBookingId, parseMessageDraft } from './schemas';
 
 test('parseMessageDraft trims outer whitespace while keeping inner newlines', () => {
   assert.deepEqual(parseMessageDraft('  Hello\nSee you soon  '), {
@@ -45,4 +45,30 @@ test('parseChatBookingId rejects a missing, malformed or padded id', () => {
   ]) {
     assert.equal(parseChatBookingId(raw), null, String(raw));
   }
+});
+
+test('hasMessageText is false for an empty box, spaces only or line breaks only', () => {
+  assert.equal(hasMessageText(''), false);
+  assert.equal(hasMessageText('     '), false);
+  assert.equal(hasMessageText('\n\n\r\n'), false);
+  assert.equal(hasMessageText(' \t\n '), false);
+});
+
+test('hasMessageText is true from one real character, with or without surrounding spaces', () => {
+  assert.equal(hasMessageText('a'), true);
+  assert.equal(hasMessageText('  see you at 3  \n'), true);
+});
+
+test('hasMessageText is true at the 1000-character limit, and agrees with the send path', () => {
+  const atLimit = 'a'.repeat(1000);
+  assert.equal(hasMessageText(atLimit), true);
+  assert.equal(parseMessageDraft(atLimit).ok, true);
+  for (const raw of ['', '   ', '\n\n', 'a', '  hi  ']) {
+    assert.equal(hasMessageText(raw), parseMessageDraft(raw).ok, JSON.stringify(raw));
+  }
+});
+
+test('hasMessageText stays true past the limit, so Send can explain the 1,000 rule', () => {
+  assert.equal(hasMessageText('a'.repeat(1001)), true);
+  assert.equal(parseMessageDraft('a'.repeat(1001)).ok, false);
 });

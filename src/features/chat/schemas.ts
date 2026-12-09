@@ -4,10 +4,19 @@ import { CHAT_MAX_LENGTH } from './constants';
 
 export type DraftParseResult = { ok: true; content: string } | { ok: false; error: string };
 
+/**
+ * True when the box holds at least one character that is not a space or line break. The Send
+ * button and the send path both use it, so they never disagree about an empty draft. Length is
+ * not checked here: an over-long draft can still be sent, and the send path explains the limit.
+ */
+export function hasMessageText(raw: string): boolean {
+  return raw.trim().length > 0;
+}
+
 /** Trims outer whitespace while preserving internal newlines and validates message length. */
 export function parseMessageDraft(raw: string): DraftParseResult {
   const trimmed = raw.trim();
-  if (trimmed.length === 0) {
+  if (!hasMessageText(raw)) {
     return { ok: false, error: 'Write a message first.' };
   }
   if (trimmed.length > CHAT_MAX_LENGTH) {

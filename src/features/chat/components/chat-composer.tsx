@@ -6,7 +6,7 @@ import Loader2 from 'lucide-react/icons/loader-2';
 import SendHorizontal from 'lucide-react/icons/send-horizontal';
 
 import { CHAT_CLOSED_COPY, CHAT_MAX_LENGTH } from '../constants';
-import { parseMessageDraft } from '../schemas';
+import { hasMessageText, parseMessageDraft } from '../schemas';
 import { createSendLock, draftAfterSend } from '../send-lock';
 import { shouldSendOnEnter } from '../should-send-on-enter';
 
@@ -22,8 +22,13 @@ type ChatComposerProps = {
 /** Shows the counter once the draft is near the cap. */
 const COUNTER_FROM = 750;
 
+/*
+ * Active: the quiet `secondary` pair (7.09:1 icon on fill and fill on the bar). Coral stays for
+ * the main calls to action. Disabled (nothing to send) and busy (sending) share the grey pair,
+ * with no hover or press effect. Only colours change, so the circle never moves.
+ */
 const SEND_CLASS =
-  'inline-flex size-11 shrink-0 items-center justify-center rounded-button-pill bg-tertiary text-tertiary-on transition-colors duration-instant hover:brightness-95 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary aria-disabled:bg-surface-container-high aria-disabled:text-on-surface-variant aria-disabled:active:scale-100';
+  'inline-flex size-11 shrink-0 items-center justify-center rounded-button-pill bg-secondary text-secondary-on transition-colors duration-instant enabled:not-aria-disabled:hover:brightness-95 enabled:not-aria-disabled:active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:bg-surface-container-high disabled:text-on-surface-variant aria-disabled:bg-surface-container-high aria-disabled:text-on-surface-variant';
 
 export function ChatComposer({
   isClosed,
@@ -52,11 +57,13 @@ export function ChatComposer({
   }
 
   const isBusy = isSending || isPending;
+  const hasText = hasMessageText(draft);
   const activeError = validationError ?? errorMessage;
   const trimmedLength = draft.trim().length;
 
   async function submitCurrentDraft() {
-    if (sendLock.isLocked()) return;
+    // Nothing to send: Enter does nothing, matching the disabled Send button.
+    if (sendLock.isLocked() || !hasMessageText(draft)) return;
 
     const parsed = parseMessageDraft(draft);
     if (!parsed.ok) {
@@ -133,11 +140,18 @@ export function ChatComposer({
           // The pill draws the focus ring (focus-within above), so the box does not add its own.
           className="field-sizing-content max-h-32 min-h-11 min-w-0 flex-1 resize-none bg-transparent px-3 py-2.5 text-base text-on-surface placeholder:text-on-surface-variant focus:outline-0 read-only:text-on-surface-variant"
         />
-        {/* Stays focusable while busy (aria-disabled, not disabled); the lock drops a second press. */}
+        {/* Busy: aria-disabled and still focusable; the lock drops a second press. */}
         <button
           type="submit"
           aria-label="Send"
+          // Really disabled while the box is empty, so it is skipped by Tab and cannot be pressed.
+          // While sending the box is not empty, so this stays focusable and aria-disabled.
+          disabled={!hasText && !isBusy}
           aria-disabled={isBusy}
+          // A press must not take focus from the box: on phones the nav returns when the box
+          // loses focus, the bar moves up, and the click would land where Send used to be. This
+          // also keeps the keyboard open. Tab still reaches the button.
+          onMouseDown={(event) => event.preventDefault()}
           aria-busy={isBusy}
           className={SEND_CLASS}
         >
