@@ -100,8 +100,10 @@ export async function proxy(request: NextRequest) {
   return supabaseResponse;
 }
 
+// Only root-level image files skip the proxy (`[^/]*`). A nested path such as `/requests/x.png`
+// is a gated screen with an odd id, and N-01 applies to it.
 export const config = {
   matcher: [
-    '/((?!_next/static|_next/image|favicon.ico|icons/|manifest.webmanifest|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
+    '/((?!_next/static|_next/image|favicon.ico|icons/|manifest.webmanifest|[^/]*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
   ],
 };
