@@ -21,6 +21,11 @@ test('marks Availability on the availability screen', () => {
   assert.equal(activeNavItem('/availability', VIEWER), 'availability');
 });
 
+test('marks Chat on the chat list and on one conversation', () => {
+  // usePathname drops the query, so a conversation (`/chat?booking=<id>`) arrives as `/chat`.
+  assert.equal(activeNavItem('/chat', VIEWER), 'chat');
+});
+
 test('marks Profile on the own profile and on profile editing', () => {
   assert.equal(activeNavItem(`/profile/${VIEWER}`, VIEWER), 'profile');
   assert.equal(activeNavItem('/profile/edit', VIEWER), 'profile');
@@ -37,5 +42,7 @@ test('marks nothing on a booking', () => {
 test('does not match a path that only starts with the same letters', () => {
   assert.equal(activeNavItem('/requests-archive', VIEWER), null);
   assert.equal(activeNavItem('/availability-help', VIEWER), null);
+  assert.equal(activeNavItem('/chats', VIEWER), null);
+  assert.equal(activeNavItem(`/chat/${OTHER}`, VIEWER), null);
   assert.equal(activeNavItem(`/profile/${VIEWER}-old`, VIEWER), null);
 });
