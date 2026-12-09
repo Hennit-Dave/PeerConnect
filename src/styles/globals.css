@@ -115,6 +115,13 @@
 @utility pb-floating-nav {
   padding-bottom: calc(--spacing(23) + env(safe-area-inset-bottom, 0px));
 }
+/*
+ * In a conversation while the message box has focus the nav steps aside and the keyboard is
+ * up, so the message bar keeps only a 4 px step above the safe area.
+ */
+@utility pb-typing-gap {
+  padding-bottom: calc(--spacing(1) + env(safe-area-inset-bottom, 0px));
+}
 
 html {
   color-scheme: light;
