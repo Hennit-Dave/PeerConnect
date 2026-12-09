@@ -11,6 +11,22 @@ type AppShellProps = {
 
 const MAIN_ID = 'main-content';
 
+/*
+ * An open conversation (`data-chat-view`, `/chat?booking=`) holds the shell to the screen
+ * height, so only its message list scrolls and the page never grows long. `dvh` follows the
+ * phone browser's own bars. Every other screen scrolls as a normal page.
+ */
+const SHELL_CLASS =
+  'group/shell flex min-h-dvh flex-col lg:flex-row has-[[data-chat-view]]:h-dvh has-[[data-chat-view]]:overflow-hidden';
+
+/*
+ * Below `sm` the page keeps room for the floating nav. In a conversation, while the message
+ * box has focus the nav steps aside (see AppNav), so that room shrinks to a small gap and the
+ * message bar sits at the bottom.
+ */
+const MAIN_CLASS =
+  'min-w-0 flex-1 max-sm:pb-floating-nav has-[[data-chat-view]]:flex has-[[data-chat-view]]:min-h-0 has-[[data-chat-view]]:flex-col max-sm:has-[[data-chat-view]_textarea:focus]:pb-2 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary';
+
 /**
  * The frame around every signed-in screen: on phones a logo bar with the nav floating at the
  * bottom, from `sm` a top bar, and from `lg` a sidebar, where the pages still get their full
@@ -27,7 +43,7 @@ export async function AppShell({ children }: AppShellProps) {
   if (!user) return children;
 
   return (
-    <div className="group/shell flex min-h-dvh flex-col lg:flex-row">
+    <div className={SHELL_CLASS}>
       <a
         href={`#${MAIN_ID}`}
         className="sr-only rounded-button bg-surface-container-lowest text-sm font-semibold text-primary underline shadow-modal focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:inline-flex focus:min-h-11 focus:items-center focus:px-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
@@ -40,11 +56,7 @@ export async function AppShell({ children }: AppShellProps) {
           <AppNav viewerId={user.id} />
         </div>
       </header>
-      <main
-        id={MAIN_ID}
-        tabIndex={-1}
-        className="min-w-0 flex-1 max-sm:pb-floating-nav focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
-      >
+      <main id={MAIN_ID} tabIndex={-1} className={MAIN_CLASS}>
         {children}
       </main>
     </div>

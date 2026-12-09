@@ -2,8 +2,13 @@ import { createClient } from '@/lib/supabase/browser';
 import { currentUtcIso } from '@/lib/time/format';
 import type { Database } from '@/types/database.types';
 
-import { CHAT_MESSAGE_LIMIT } from './constants';
-import { toChatLoadErrorMessage, toChatSendErrorMessage } from './error-messages';
+import type { ChatListRow } from './chat-list';
+import { CHAT_LIST_LIMIT, CHAT_MESSAGE_LIMIT, CHAT_UNREAD_SCAN_LIMIT } from './constants';
+import {
+  toChatListErrorMessage,
+  toChatLoadErrorMessage,
+  toChatSendErrorMessage,
+} from './error-messages';
 import { normalizeFetchedMessages, type ChatMessage } from './merge-messages';
 
 type MessageRow = Database['public']['Tables']['messages']['Row'];
@@ -116,4 +121,56 @@ export async function markBookingMessagesRead(bookingId: string, viewerId: strin
   if (noticeError) {
     throw new Error(noticeError.message);
   }
+}
+
+/**
+ * The viewer's bookings for the chat list, each with the other person's name and at most its
+ * newest message. RLS returns only bookings and messages the viewer takes part in (N-11).
+ */
+export async function fetchChatListRows(): Promise<{ rows: ChatListRow[]; isCapped: boolean }> {
+  const supabase = createClient();
+  const { data, error } = await supabase
+    .from('bookings')
+    .select(
+      'id, status, created_at, requester_id, tutor_id, tutor:profiles!bookings_tutor_id_fkey(full_name), requester:profiles!bookings_requester_id_fkey(full_name), messages(sender_id, content, created_at)',
+    )
+    .order('created_at', { ascending: false })
+    .order('id', { ascending: false })
+    .order('created_at', { referencedTable: 'messages', ascending: false })
+    .limit(1, { referencedTable: 'messages' })
+    .limit(CHAT_LIST_LIMIT);
+
+  if (error) throw new Error(toChatListErrorMessage(error.message));
+
+  const rows = data.map((row) => {
+    const newest = row.messages[0];
+    return {
+      bookingId: row.id,
+      status: row.status,
+      createdAt: row.created_at,
+      requester: { id: row.requester_id, fullName: row.requester?.full_name ?? null },
+      tutor: { id: row.tutor_id, fullName: row.tutor?.full_name ?? null },
+      lastMessage: newest
+        ? { senderId: newest.sender_id, content: newest.content, createdAt: newest.created_at }
+        : null,
+    };
+  });
+
+  return { rows, isCapped: data.length >= CHAT_LIST_LIMIT };
+}
+
+/** Bookings holding a message from the other person that the viewer has not read. */
+export async function fetchUnreadBookingIds(viewerId: string): Promise<Set<string>> {
+  const supabase = createClient();
+  const { data, error } = await supabase
+    .from('messages')
+    .select('booking_id')
+    .is('read_at', null)
+    .neq('sender_id', viewerId)
+    .order('created_at', { ascending: false })
+    .limit(CHAT_UNREAD_SCAN_LIMIT);
+
+  if (error) throw new Error(toChatListErrorMessage(error.message));
+
+  return new Set(data.map((row) => row.booking_id));
 }

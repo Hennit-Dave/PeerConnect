@@ -1,3 +1,5 @@
+import { isUuid } from '@/lib/text/is-uuid';
+
 import { CHAT_MAX_LENGTH } from './constants';
 
 export type DraftParseResult = { ok: true; content: string } | { ok: false; error: string };
@@ -15,4 +17,13 @@ export function parseMessageDraft(raw: string): DraftParseResult {
     };
   }
   return { ok: true, content: trimmed };
+}
+
+/**
+ * The booking id from `/chat?booking=`. Anything that is not one plain uuid is null, so a
+ * malformed link shows the same "not available" state as a booking the viewer cannot see.
+ */
+export function parseChatBookingId(raw: string | null | undefined): string | null {
+  if (typeof raw !== 'string') return null;
+  return isUuid(raw) ? raw.toLowerCase() : null;
 }

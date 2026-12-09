@@ -30,3 +30,11 @@ export function toChatLoadErrorMessage(rawMessage: string): string {
   }
   return 'Could not load messages. Try again.';
 }
+
+export function toChatListErrorMessage(rawMessage: string): string {
+  const lower = rawMessage.toLowerCase();
+  if (lower.includes('jwt') || lower.includes('not authenticated')) {
+    return 'Sign in again to see your chats.';
+  }
+  return 'Could not load your chats. Try again.';
+}
