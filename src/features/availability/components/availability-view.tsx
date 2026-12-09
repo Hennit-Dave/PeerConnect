@@ -199,10 +199,10 @@ export function AvailabilityView({ userId }: AvailabilityViewProps) {
                 })
               }
               onRemove={(id) =>
-                updateDay(day.dayOfWeek, (current) => {
-                  const ranges = current.ranges.filter((range) => range.id !== id);
-                  return { ...current, ranges, isOn: ranges.length > 0 };
-                })
+                updateDay(day.dayOfWeek, (current) => ({
+                  ...current,
+                  ranges: current.ranges.filter((range) => range.id !== id),
+                }))
               }
             />
           ))}
