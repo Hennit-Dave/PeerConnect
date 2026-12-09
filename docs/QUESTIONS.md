@@ -230,6 +230,8 @@ Recommend: A — every Phase 2 screen needs navigation to be reachable.
 Meanwhile: Nothing changes in code.
 ```
 
+**Resolved (2026-12-07): A (Dave).** Built on `phase-3/app-shell`, after 3A and 3B, because `/requests` gave no way to reach your own profile, so nobody could sign out or edit their profile from it. The choices this entry did not settle are listed below as "App shell:" entries.
+
 ### Phase 2A schema details: `notifications.created_at` and `availability_templates.id`
 
 ```
@@ -688,3 +690,77 @@ Options: A) Clear the box only if it still holds what was sent B) Make the box r
 Recommend: A — nothing typed is lost and the box never locks.
 Meanwhile: Not changed.
 ```
+
+### App shell: phone layout (reviewer decision, 2026-12-07)
+
+```
+Blocked on: Nothing; for reviewer sign-off.
+I read: C-11, DS-S03, L-23 (Mobbin iOS: Lloyds, Fidelity and Google top tab rows)
+Options: A) A top bar in two short rows below `sm`: the BrandLogo, then Requests, Availability and the Profile link (initials plus the name, which truncates) B) A bottom tab bar
+Recommend: A — the three labels fit on one row at 360 px (the row is 46 px tall, no sideways scroll), a top bar keeps clear of the chat box at the bottom of `/bookings/[id]`, and a bottom bar would need icons, which DESIGN.md does not name (DS-S02).
+Meanwhile: Built with A. The logo and the three items do not fit on one 360 px row, so the logo sits above them; from `sm` they share one row.
+```
+
+### App shell: laptop layout (reviewer decision, 2026-12-07)
+
+```
+Blocked on: Nothing; for reviewer sign-off.
+I read: the proposal above, `PageContainer` (`max-w-2xl`), L-23 (Mobbin web: Link, Substack sidebars)
+Options: A) A left sidebar from `lg` (240 px): BrandLogo, then the three links, with the account link last B) The top bar at every width
+Recommend: A — it is what the proposal asked for, and at 1024 px and up the 672 px reading column still fits beside it, so no page gets narrower or wider.
+Meanwhile: Built with A. From `sm` to `lg` the top bar is one row. Measured at 1280 px: the content column stays 672 px on every shell screen.
+```
+
+### App shell: the three nav items and their order (reviewer decision, 2026-12-07)
+
+```
+Blocked on: Nothing; for reviewer sign-off.
+I read: AGENTS.md section 4 routes, PRD §2, §5, §7
+Options: A) Requests, Availability, Profile (own `/profile/[userId]`, initials and name) B) Profile first, as in the proposal's account block at the top
+Recommend: A — Requests is the home screen since signed-in `/` goes there, Availability is the other screen a tutor returns to, and Profile last puts the account next to the edge, where most apps keep it.
+Meanwhile: Built with A. `/requests/*` marks Requests; `/availability` marks Availability; own profile and `/profile/edit` mark Profile; `/bookings/[id]` and another person's profile mark nothing (`src/features/app-shell/active-nav-item.test.ts`).
+```
+
+### App shell: sign-out stays on the profile screen (reviewer decision, 2026-12-07)
+
+```
+Blocked on: Nothing; for reviewer sign-off.
+I read: CS-01, `src/features/profile/components/profile-view.tsx`
+Options: A) Keep the one Sign out button on the own profile; the shell links there B) Add a second Sign out to the shell
+Recommend: A — one sign-out path to keep CS-01-correct, and the profile is now one tap away from every signed-in screen.
+Meanwhile: Built with A.
+```
+
+### App shell: no notification bell until Phase 4 (reviewer decision, 2026-12-07)
+
+```
+Blocked on: Nothing; for reviewer sign-off.
+I read: P-01, P-03, the proposal above (which listed `/notifications` and a bell)
+Options: A) Leave the bell and the `/notifications` link out until Phase 4 builds that screen B) Add a placeholder now
+Recommend: A — `/notifications` is a Phase 4 route and a placeholder would be building ahead (P-01).
+Meanwhile: Built with A. Phase 4 adds the bell to `src/features/app-shell/components/app-nav.tsx`.
+```
+
+### App shell: `/guidelines` stays outside the shell (reviewer decision, 2026-12-07)
+
+```
+Blocked on: Nothing; for reviewer sign-off.
+I read: R-04, PRD §14, the proposal above ("the shell would replace that [Back link] too")
+Options: A) Leave `/guidelines` outside the shell, with its stopgap Back link B) Show the shell on `/guidelines` for signed-in readers only
+Recommend: A for now — the page is readable signed out, so it would need two layouts; B is a small follow-up if you want the signed-in reader to keep the nav there.
+Meanwhile: Built with A. `/guidelines` and its Back link are unchanged.
+```
+
+### App shell: an image-like id skipped the eligibility gate (fixed, Dave to confirm)
+
+Found while proving N-01. The proxy matcher skipped any path ending in `.png`, `.svg` and similar, at any depth. So for a signed-in user who had not confirmed eligibility, `/requests/x.png`, `/profile/x.png` or `/bookings/x.svg` never reached the gate and rendered the real screen, now with the shell, their name and the nav. The screens' data calls still failed (the ids are not uuids, and RLS needs eligibility for writes), but the route rendered. This is older than the shell; the shell made the leak include the user's name.
+
+```
+Blocked on: Nothing; for reviewer sign-off, because `src/proxy.ts` is security-sensitive.
+I read: N-01, R-08, SEC-03, `src/proxy.ts`
+Options: A) Skip the proxy only for image files at the root (`[^/]*\.(svg|png|…)$`); `/icons/` and the manifest keep their own exclusions B) Leave the matcher and add an eligibility check inside the shell layout as well
+Recommend: A — one character class closes it at the boundary N-01 names; B would be a second gate in a client-facing layout.
+Meanwhile: Built with A, in its own commit. Checked on `next start`: the three paths above now give the unconfirmed user only the eligibility modal (raw HTML and RSC hold no nav label and no name), signed out they go to `/login?next=`, and `/icons/icon-192.png` and `/manifest.webmanifest` still load signed out.
+```
+
+Seen and not fixed: a signed-out request for `/sw.js` is redirected to `/login`, because the matcher does not skip it. This is older than the shell. It matters for Phase 5 PWA hardening, not for this task.
