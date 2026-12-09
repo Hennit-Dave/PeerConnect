@@ -7,9 +7,5 @@ type ProfilePageProps = {
 export default async function ProfilePage({ params }: ProfilePageProps) {
   const { userId } = await params;
 
-  return (
-    <main>
-      <ProfileScreen userId={userId} />
-    </main>
-  );
+  return <ProfileScreen userId={userId} />;
 }
