@@ -886,3 +886,15 @@ Meanwhile: Built with A.
 ### Chat: pressing Send on a phone missed the button (fixed, 2026-12-09)
 
 Found while checking the disabled Send. On a phone the nav hides while the message box has focus, and the bar drops to the bottom. Pressing Send took focus from the box on pointer-down, so the nav came back, the bar moved up 88 px, and the click landed where Send used to be: nothing was sent. Older than this task (it came with the `/chat` layout); the earlier check sent with Enter. Fixed by keeping focus in the box on pointer-down (`preventDefault` on `mousedown`), the usual chat pattern, which also keeps the phone keyboard open. Tab still reaches Send. Checked on `next start` at 360 px with touch: a tapped Send now sends and arrives live on the other account. A real phone is still untested.
+
+### `rounded-chip` is not a token (seen, partly fixed, 2026-12-09)
+
+`DESIGN.md` has no chip radius, so the class `rounded-chip` generates no CSS. The "Booked" chip on `/availability` used it and showed square corners; it now uses `rounded-badge` (`shape.badge`, the status-pill radius), since "Booked" is a status. Two loading skeletons in `src/features/requests/components/requests-list.tsx` still use `rounded-chip` and render square. Not changed, because that file is outside this task.
+
+```
+Blocked on: Nothing; for a later small task.
+I read: L-20, DS-01, `docs/design/DESIGN.md` §4 (shape scale)
+Options: A) Change the two skeletons to `rounded-badge`, to match the subject chips they stand in for B) Add a `shape.chip` token to DESIGN.md (Dave runs `npm run tokens`)
+Recommend: A — no new token; the chips they imitate are pill-shaped.
+Meanwhile: Not changed.
+```
