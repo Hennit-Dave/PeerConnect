@@ -778,3 +778,35 @@ Options: A) Icons at `size-5` (20 px: the `sm` line-height token and a 4 px spac
 Recommend: A — no new token is needed, and the weight change gives a cue beyond colour now that the underline is gone (the grey box is only 1.2:1 against the bar).
 Meanwhile: Built with A.
 ```
+
+### Availability: deleting an extra range once the Remove link is gone
+
+**Resolved (2026-12-09): A (Dave).** The text Remove link is gone and the switch alone turns a day on and off. Without a delete control, a range added with "Add hours" could never be removed.
+
+```
+Blocked on: Nothing; decided by Dave, recorded for the file.
+I read: PRD §7, C-11, DS-10, `src/features/availability/components/weekday-row.tsx`
+Options: A) An icon-only trash button (Lucide `Trash2`, name `Remove {day} hours {n}`) on the second and later ranges; the first range is cleared only by the switch B) One range per day and no "Add hours" C) Leave the Remove link as it is
+Recommend: A — keeps several ranges per day and drops the text link, with no dead end.
+Meanwhile: Built with A. The first range keeps an empty 44 px slot from `sm` up so its fields line up with later ranges; on phones the fields stack, so no slot is needed.
+```
+
+### Floating phone nav: tokens, short label and safe area (reviewer decision, 2026-12-09)
+
+```
+Blocked on: Nothing; for reviewer sign-off.
+I read: L-20, DS-01, DS-04, B-09, `docs/design/DESIGN.md` §4-5 (shape and elevation)
+Options: A) Bar = `rounded-card` (12 px; the items inside keep `rounded-button`, 8 px, so the corners nest), `shadow-modal` (the existing raised-surface token) and an `outline-variant` border; 16 px from the edges; the Profile cell reads "Profile" on phones and the name from `sm`; the bottom gap adds `env(safe-area-inset-bottom)` without changing the viewport meta B) New tokens for a floating bar, the name in the phone cell, and `viewport-fit=cover` in the root layout
+Recommend: A — no new token; a third of a 360 px bar cannot show a name; and `viewport-fit=cover` would let every screen, including sign-in and the landing page, run under the notch in landscape, so it belongs with Phase 5 PWA hardening.
+Meanwhile: Built with A. In a browser the safe-area value is 0 and the browser keeps the page clear of the home bar itself; in an installed app or a Capacitor webview that extends under it, the bar moves up by the inset.
+```
+
+### Floating phone nav: when the bar steps aside (reviewer decision, 2026-12-09)
+
+```
+Blocked on: Nothing; for reviewer sign-off.
+I read: B-09, Dave's task note ("CSS only if possible")
+Options: A) CSS only: below `sm`, hide the bar while any `textarea` or `input` other than a checkbox or radio has focus (`group-has-[…]` on the shell) B) A script that watches the visual viewport for the on-screen keyboard
+Recommend: A — no listeners and it works in a webview; it also hides for time inputs, whose native picker would sit where the bar is.
+Meanwhile: Built with A. Selects keep the bar, since they open a picker rather than a keyboard.
+```
