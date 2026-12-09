@@ -123,18 +123,20 @@ Screens: `/availability` (tutor sets a weekly template), `/requests/[id]/book` (
 - `react-day-picker` renders open slots using each user's browser-detected timezone for display only; the stored value stays UTC.
 - Booking a slot sets `availability_slots.is_booked = true` and writes `bookings.scheduled_start_utc` / `scheduled_end_utc`.
 - The `/bookings/[id]` confirmation screen displays the session time in both parties' local time explicitly, labeled by name.
+- On `/bookings/[id]` the Cancel button sits beside "Pick a time" in the status card. Cancel follows the rules in R-02.
 - `bookings` table: `id`, `request_id` (unique), `tutor_id`, `requester_id`, `scheduled_start_utc`, `scheduled_end_utc`, `status` (enum: confirmed, completed, cancelled, no_show), `reschedule_count` (default 0), `daily_room_url` (nullable), `created_at`.
 
 **FIX APPLIED:** Added the explicit "no slots in the next 14 days" state, closing an edge case where the materialization window and a request's preferred times could silently mismatch.
 
 ### 8. In-App Chat
 
-Screen: a chat panel within `/bookings/[id]`, live from the moment the booking row is created.
+Screen: `/chat`, one page. With no query it lists the user's chats (the other person's name, the latest message, its time, an unread dot, and a "Closed" label once the booking is completed or cancelled). `/chat?booking=<id>` opens one conversation, with a back button to the list. Chat is live from the moment the booking row is created. `/bookings/[id]` has no chat panel.
 
 - `messages` table: `id`, `booking_id`, `sender_id`, `content`, `created_at`, `read_at` (nullable), delivered via Supabase Realtime on a channel scoped to `booking_id`.
 - Rate limit: a trigger or Edge Function rejects an insert past 20 messages in the trailing 60 seconds on that `booking_id`.
 - Chat is text-only; no file, image, or link-preview attachments in MVP.
 - Chat remains readable, but not writable, once `bookings.status` moves to completed or cancelled, so either party can reference prior coordination if a dispute or rating disagreement arises.
+- The chat list refreshes when it opens and when the window regains focus. Only an open conversation is live over Realtime.
 
 **FIX APPLIED:** Added the read-only-after-completion rule, which was previously unspecified.
 

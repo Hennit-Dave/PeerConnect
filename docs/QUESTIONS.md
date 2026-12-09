@@ -230,6 +230,8 @@ Recommend: A — every Phase 2 screen needs navigation to be reachable.
 Meanwhile: Nothing changes in code.
 ```
 
+**Resolved (2026-12-07): A (Dave).** Built on `phase-3/app-shell`, after 3A and 3B, because `/requests` gave no way to reach your own profile, so nobody could sign out or edit their profile from it. The choices this entry did not settle are listed below as "App shell:" entries.
+
 ### Phase 2A schema details: `notifications.created_at` and `availability_templates.id`
 
 ```
@@ -679,6 +681,8 @@ Meanwhile: Left the scan and the call as they are.
 
 ### 3B corrections: text typed while a message is sending is erased
 
+**Resolved (2026-12-09): B (Dave).** The box is `readOnly` (not `disabled`, which would close a phone keyboard) while a send is in flight, with `aria-busy` on it and a spinner on the Send button, which stays focusable and ignores a second press. On success the draft clears; on failure the text stays and the error shows. A send lock taken before the first await closes the gap before the re-render. Tested in `src/features/chat/send-lock.test.ts` and in a production-build browser run (typing during a held send changed nothing; a second press saved no second message).
+
 Read from the code, not reproduced. The message box stays editable during a send, and `chat-composer.tsx` clears the whole box when the send succeeds. This is older than these corrections.
 
 ```
@@ -686,5 +690,211 @@ Blocked on: Nothing; for a later small task.
 I read: PRD §8, CS-05, `src/features/chat/components/chat-composer.tsx`
 Options: A) Clear the box only if it still holds what was sent B) Make the box read-only while sending
 Recommend: A — nothing typed is lost and the box never locks.
+Meanwhile: Not changed.
+```
+
+### App shell: phone layout (reviewer decision, 2026-12-07)
+
+```
+Blocked on: Nothing; for reviewer sign-off.
+I read: C-11, DS-S03, L-23 (Mobbin iOS: Lloyds, Fidelity and Google top tab rows)
+Options: A) A top bar in two short rows below `sm`: the BrandLogo, then Requests, Availability and the Profile link (initials plus the name, which truncates) B) A bottom tab bar
+Recommend: A — the three labels fit on one row at 360 px (the row is 46 px tall, no sideways scroll), a top bar keeps clear of the chat box at the bottom of `/bookings/[id]`, and a bottom bar would need icons, which DESIGN.md does not name (DS-S02).
+Meanwhile: Built with A. The logo and the three items do not fit on one 360 px row, so the logo sits above them; from `sm` they share one row.
+```
+
+### App shell: laptop layout (reviewer decision, 2026-12-07)
+
+```
+Blocked on: Nothing; for reviewer sign-off.
+I read: the proposal above, `PageContainer` (`max-w-2xl`), L-23 (Mobbin web: Link, Substack sidebars)
+Options: A) A left sidebar from `lg` (240 px): BrandLogo, then the three links, with the account link last B) The top bar at every width
+Recommend: A — it is what the proposal asked for, and at 1024 px and up the 672 px reading column still fits beside it, so no page gets narrower or wider.
+Meanwhile: Built with A. From `sm` to `lg` the top bar is one row. Measured at 1280 px: the content column stays 672 px on every shell screen.
+```
+
+### App shell: the three nav items and their order (reviewer decision, 2026-12-07)
+
+```
+Blocked on: Nothing; for reviewer sign-off.
+I read: AGENTS.md section 4 routes, PRD §2, §5, §7
+Options: A) Requests, Availability, Profile (own `/profile/[userId]`, initials and name) B) Profile first, as in the proposal's account block at the top
+Recommend: A — Requests is the home screen since signed-in `/` goes there, Availability is the other screen a tutor returns to, and Profile last puts the account next to the edge, where most apps keep it.
+Meanwhile: Built with A. `/requests/*` marks Requests; `/availability` marks Availability; own profile and `/profile/edit` mark Profile; `/bookings/[id]` and another person's profile mark nothing (`src/features/app-shell/active-nav-item.test.ts`).
+```
+
+### App shell: sign-out stays on the profile screen (reviewer decision, 2026-12-07)
+
+```
+Blocked on: Nothing; for reviewer sign-off.
+I read: CS-01, `src/features/profile/components/profile-view.tsx`
+Options: A) Keep the one Sign out button on the own profile; the shell links there B) Add a second Sign out to the shell
+Recommend: A — one sign-out path to keep CS-01-correct, and the profile is now one tap away from every signed-in screen.
+Meanwhile: Built with A.
+```
+
+### App shell: no notification bell until Phase 4 (reviewer decision, 2026-12-07)
+
+```
+Blocked on: Nothing; for reviewer sign-off.
+I read: P-01, P-03, the proposal above (which listed `/notifications` and a bell)
+Options: A) Leave the bell and the `/notifications` link out until Phase 4 builds that screen B) Add a placeholder now
+Recommend: A — `/notifications` is a Phase 4 route and a placeholder would be building ahead (P-01).
+Meanwhile: Built with A. Phase 4 adds the bell to `src/features/app-shell/components/app-nav.tsx`.
+```
+
+### App shell: `/guidelines` stays outside the shell (reviewer decision, 2026-12-07)
+
+```
+Blocked on: Nothing; for reviewer sign-off.
+I read: R-04, PRD §14, the proposal above ("the shell would replace that [Back link] too")
+Options: A) Leave `/guidelines` outside the shell, with its stopgap Back link B) Show the shell on `/guidelines` for signed-in readers only
+Recommend: A for now — the page is readable signed out, so it would need two layouts; B is a small follow-up if you want the signed-in reader to keep the nav there.
+Meanwhile: Built with A. `/guidelines` and its Back link are unchanged.
+```
+
+### App shell: an image-like id skipped the eligibility gate (fixed, Dave to confirm)
+
+Found while proving N-01. The proxy matcher skipped any path ending in `.png`, `.svg` and similar, at any depth. So for a signed-in user who had not confirmed eligibility, `/requests/x.png`, `/profile/x.png` or `/bookings/x.svg` never reached the gate and rendered the real screen, now with the shell, their name and the nav. The screens' data calls still failed (the ids are not uuids, and RLS needs eligibility for writes), but the route rendered. This is older than the shell; the shell made the leak include the user's name.
+
+```
+Blocked on: Nothing; for reviewer sign-off, because `src/proxy.ts` is security-sensitive.
+I read: N-01, R-08, SEC-03, `src/proxy.ts`
+Options: A) Skip the proxy only for image files at the root (`[^/]*\.(svg|png|…)$`); `/icons/` and the manifest keep their own exclusions B) Leave the matcher and add an eligibility check inside the shell layout as well
+Recommend: A — one character class closes it at the boundary N-01 names; B would be a second gate in a client-facing layout.
+Meanwhile: Built with A, in its own commit. Checked on `next start`: the three paths above now give the unconfirmed user only the eligibility modal (raw HTML and RSC hold no nav label and no name), signed out they go to `/login?next=`, and `/icons/icon-192.png` and `/manifest.webmanifest` still load signed out.
+```
+
+Seen and not fixed: a signed-out request for `/sw.js` is redirected to `/login`, because the matcher does not skip it. This is older than the shell. It matters for Phase 5 PWA hardening, not for this task.
+
+### Icon package for the app shell
+
+**Resolved (2026-12-08): icon package approved by Dave** ("we can add an icon package, i approve it, lucidicons or heroicons should do"). Chose `lucide-react` over Heroicons: it has no dependencies and each icon has its own import path (`lucide-react/icons/<name>`), so only the icons used ship. It also has outline icons for every nav item (`ClipboardList`, `CalendarClock`, `User`). This also settles DS-S02, since `DESIGN.md` names no icon set. The AGENTS.md stack table has no icon row; Dave may add one.
+
+### App shell polish: icon size and the current-item cue (reviewer decision, 2026-12-08)
+
+```
+Blocked on: Nothing; for reviewer sign-off.
+I read: L-20, DS-01, DS-04, DS-07, `docs/design/DESIGN.md` (no icon-size token; `spacing.compact` 4px is named for icon-to-label gaps)
+Options: A) Icons at `size-5` (20 px: the `sm` line-height token and a 4 px spacing step, the size the app already uses for its other icons), 4 px gap (`gap-1`, `spacing.compact`); current item = grey box, darker text and semibold, inactive = regular weight B) Add an icon-size token to DESIGN.md (Dave runs `npm run tokens`) and keep the weight the same on all items
+Recommend: A — no new token is needed, and the weight change gives a cue beyond colour now that the underline is gone (the grey box is only 1.2:1 against the bar).
+Meanwhile: Built with A.
+```
+
+### Availability: deleting an extra range once the Remove link is gone
+
+**Resolved (2026-12-09): A (Dave).** The text Remove link is gone and the switch alone turns a day on and off. Without a delete control, a range added with "Add hours" could never be removed.
+
+```
+Blocked on: Nothing; decided by Dave, recorded for the file.
+I read: PRD §7, C-11, DS-10, `src/features/availability/components/weekday-row.tsx`
+Options: A) An icon-only trash button (Lucide `Trash2`, name `Remove {day} hours {n}`) on the second and later ranges; the first range is cleared only by the switch B) One range per day and no "Add hours" C) Leave the Remove link as it is
+Recommend: A — keeps several ranges per day and drops the text link, with no dead end.
+Meanwhile: Built with A. The first range keeps an empty 44 px slot from `sm` up so its fields line up with later ranges; on phones the fields stack, so no slot is needed.
+```
+
+### Floating phone nav: tokens, short label and safe area (reviewer decision, 2026-12-09)
+
+```
+Blocked on: Nothing; for reviewer sign-off.
+I read: L-20, DS-01, DS-04, B-09, `docs/design/DESIGN.md` §4-5 (shape and elevation)
+Options: A) Bar = `rounded-card` (12 px; the items inside keep `rounded-button`, 8 px, so the corners nest), `shadow-modal` (the existing raised-surface token) and an `outline-variant` border; 16 px from the edges; the Profile cell reads "Profile" on phones and the name from `sm`; the bottom gap adds `env(safe-area-inset-bottom)` without changing the viewport meta B) New tokens for a floating bar, the name in the phone cell, and `viewport-fit=cover` in the root layout
+Recommend: A — no new token; a third of a 360 px bar cannot show a name; and `viewport-fit=cover` would let every screen, including sign-in and the landing page, run under the notch in landscape, so it belongs with Phase 5 PWA hardening.
+Meanwhile: Built with A. In a browser the safe-area value is 0 and the browser keeps the page clear of the home bar itself; in an installed app or a Capacitor webview that extends under it, the bar moves up by the inset.
+```
+
+### Floating phone nav: when the bar steps aside (reviewer decision, 2026-12-09)
+
+```
+Blocked on: Nothing; for reviewer sign-off.
+I read: B-09, Dave's task note ("CSS only if possible")
+Options: A) CSS only: below `sm`, hide the bar while any `textarea` or `input` other than a checkbox or radio has focus (`group-has-[…]` on the shell) B) A script that watches the visual viewport for the on-screen keyboard
+Recommend: A — no listeners and it works in a webview; it also hides for time inputs, whose native picker would sit where the bar is.
+Meanwhile: Built with A. Selects keep the bar, since they open a picker rather than a keyboard.
+```
+
+### `/chat`: one route for the chat list and one conversation
+
+**Resolved (2026-12-09): `/chat` approved by Dave** ("approve", answering "Do you approve one `/chat` route?"). One page: the list of the viewer's chats, and one conversation at `/chat?booking=<booking id>`. No page per chat. Rejected alternative: a chat overlay with no route of its own, which could not be linked to, would not survive a reload, and would not give the browser Back button a list to return to. Chat no longer lives inside `/bookings/[id]`, and that page gets no "Open chat" button (Dave). AGENTS.md section 4 already lists `/chat` (commit `e9fbad7`); PRD §8 still says chat sits on the booking screen and needs Dave's amendment.
+
+### `/chat`: how the back button handles history (reviewer decision, 2026-12-09)
+
+```
+Blocked on: Nothing; for reviewer sign-off.
+I read: Dave's task note ("the browser Back button must not trap the user in a loop"), C-11
+Options: A) The back button is a real link to `/chat`; a plain click goes back in history when the conversation was opened from the list on this page, and otherwise replaces the conversation entry with `/chat` B) Always push `/chat` C) Always `router.back()`
+Recommend: A — no duplicate entries and no loop either way; B leaves list, chat, list in history, and C leaves the app when the chat was opened from a link.
+Meanwhile: Built with A. Checked on `next start`: list, chat, back button, browser Back lands on the page before `/chat`; a direct link, then back, then browser Back does not return to the chat.
+```
+
+### `/chat`: the list has a cap and no "load more" (reviewer decision, 2026-12-09)
+
+```
+Blocked on: Nothing; for reviewer sign-off.
+I read: CS-S14, Dave's task note (no new database function, view, table or column)
+Options: A) Read the newest 100 bookings by creation time, sort them by last activity in the browser, and say "Showing your 100 most recent chats." when the cap is reached; read up to 1,000 unread rows for the dots B) Paginate, which needs the database to sort by last message time (a view or function), which the task rules out
+Recommend: A — a student will not reach 100 sessions in the MVP, and the cap is stated on screen rather than hidden.
+Meanwhile: Built with A. If the cap ever matters, a view ordered by last activity is the clean fix and needs Dave's approval.
+```
+
+### `/chat`: the list is not live (reviewer decision, 2026-12-09)
+
+```
+Blocked on: Nothing; for reviewer sign-off.
+I read: N-06, CS-02, PRD §8
+Options: A) Refresh the list when it mounts and when the window regains focus B) One Realtime channel per booking while the list is open
+Recommend: A — B breaks the one-channel-per-open-booking rule and grows with every booking.
+Meanwhile: Built with A. A conversation stays live on its own booking channel. A new message from someone else shows in the list the next time it is opened or the window is focused.
+```
+
+### `/chat` and the phone nav: the pill radius token (reviewer decision, 2026-12-09)
+
+```
+Blocked on: Nothing; for reviewer sign-off.
+I read: L-20, DS-01, `docs/design/DESIGN.md` §4 (`shape.button-pill`, 9999px, "Optional pill variant for primary CTAs")
+Options: A) Use `rounded-button-pill` for the floating nav bar, its current item, the message bar and the round Send and back buttons B) Add a separate `shape.nav-pill` token (Dave edits DESIGN.md and runs `npm run tokens`)
+Recommend: A — it is the only fully round semantic token that is not for avatars or badges, and the nav items and Send are buttons; from `sm` the nav items keep `rounded-button`.
+Meanwhile: Built with A. Measured at 360 px: bar and current item both compute to 9999px.
+```
+
+### `/chat`: a signed-out link loses the conversation after sign-in (seen, not fixed)
+
+Signed out, `/chat?booking=<id>` redirects to `/login?booking=<id>&next=%2Fchat`. The proxy puts only the path in `next`, so after signing in the user lands on the list, not the conversation. This is older than `/chat` (it applies to every query string). Not changed here because `src/proxy.ts` and SEC-04 are security-sensitive.
+
+```
+Blocked on: Nothing; for a later small task.
+I read: N-01, SEC-04, `src/proxy.ts`, `src/lib/auth/safe-redirect.ts`
+Options: A) Put path plus query in `next` and keep `getSafeRedirectPath` as the guard B) Leave it
+Recommend: A — one line in the proxy, still a relative path, and it helps every deep link.
+Meanwhile: Not changed.
+```
+
+### Profile: sign-out errors are now shown (deviation, 2026-12-09)
+
+While moving Sign out onto one row with Edit profile, I found that a failed sign-out showed nothing. It now shows the mapped message in an alert under the row (C-06). `useSignOut` and its channel handling are unchanged.
+
+### Chat: the quiet Send colour (reviewer decision, 2026-12-09)
+
+```
+Blocked on: Nothing; for reviewer sign-off.
+I read: DS-07, L-20, `docs/design/DESIGN.md` (`secondary`: "Low-emphasis buttons"), Dave's request for a more subtle Send
+Options: A) `secondary` fill with an `on-secondary` icon (7.09:1 icon on fill, 7.09:1 circle on the white bar) B) `primary-container` with `on-primary-container`, as suggested (icon 13.78:1, but the circle is 1.28:1 on the white bar, under the 3:1 asked for)
+Recommend: A — the nearest quiet pair that passes both checks; it is already the Edit profile fill. Disabled uses `surface-container-high` with an `on-surface-variant` icon (4.09:1 icon; the grey circle is 1.18:1 on the bar, exempt as disabled, and the icon keeps it visible).
+Meanwhile: Built with A.
+```
+
+### Chat: pressing Send on a phone missed the button (fixed, 2026-12-09)
+
+Found while checking the disabled Send. On a phone the nav hides while the message box has focus, and the bar drops to the bottom. Pressing Send took focus from the box on pointer-down, so the nav came back, the bar moved up 88 px, and the click landed where Send used to be: nothing was sent. Older than this task (it came with the `/chat` layout); the earlier check sent with Enter. Fixed by keeping focus in the box on pointer-down (`preventDefault` on `mousedown`), the usual chat pattern, which also keeps the phone keyboard open. Tab still reaches Send. Checked on `next start` at 360 px with touch: a tapped Send now sends and arrives live on the other account. A real phone is still untested.
+
+### `rounded-chip` is not a token (seen, partly fixed, 2026-12-09)
+
+`DESIGN.md` has no chip radius, so the class `rounded-chip` generates no CSS. The "Booked" chip on `/availability` used it and showed square corners; it now uses `rounded-badge` (`shape.badge`, the status-pill radius), since "Booked" is a status. Two loading skeletons in `src/features/requests/components/requests-list.tsx` still use `rounded-chip` and render square. Not changed, because that file is outside this task.
+
+```
+Blocked on: Nothing; for a later small task.
+I read: L-20, DS-01, `docs/design/DESIGN.md` §4 (shape scale)
+Options: A) Change the two skeletons to `rounded-badge`, to match the subject chips they stand in for B) Add a `shape.chip` token to DESIGN.md (Dave runs `npm run tokens`)
+Recommend: A — no new token; the chips they imitate are pill-shaped.
 Meanwhile: Not changed.
 ```

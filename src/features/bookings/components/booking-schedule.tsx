@@ -1,5 +1,3 @@
-import { ButtonLink } from '@/components/ui/button-link';
-
 import { CLOSED_BOOKING_MESSAGES } from '../constants';
 import type { ParticipantBooking } from '../queries';
 import { SessionTimes } from './session-times';
@@ -38,12 +36,5 @@ export function BookingSchedule({ booking, viewerId }: BookingScheduleProps) {
     return <p className="text-base text-on-surface">The requester has not picked a time yet.</p>;
   }
 
-  return (
-    <div className="flex flex-col items-start gap-3">
-      <p className="text-base text-on-surface">No time is set yet.</p>
-      <ButtonLink href={`/requests/${booking.requestId}/book`} className="text-sm">
-        Pick a time
-      </ButtonLink>
-    </div>
-  );
+  return <p className="text-base text-on-surface">No time is set yet.</p>;
 }

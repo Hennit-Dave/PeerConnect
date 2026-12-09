@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { ErrorState } from '@/components/ui/error-state';
-import type { Database } from '@/types/database.types';
+import type { Enums } from '@/types/database.types';
 
 import { CHAT_LIVE_PAUSED_COPY } from '../constants';
 import { didSend } from '../did-send';
@@ -15,16 +15,15 @@ import { useSendMessage } from '../hooks/use-send-message';
 import { ChatComposer } from './chat-composer';
 import { ChatMessageList } from './chat-message-list';
 
-type BookingStatus = Database['public']['Enums']['booking_status'];
-
-type ChatPanelProps = {
+type ChatThreadProps = {
   bookingId: string;
-  bookingStatus: BookingStatus;
+  bookingStatus: Enums<'booking_status'>;
   viewerId: string;
   partnerName: string;
 };
 
-export function ChatPanel({ bookingId, bookingStatus, viewerId, partnerName }: ChatPanelProps) {
+/** The messages and the message bar of one booking, live on that booking's channel only. */
+export function ChatThread({ bookingId, bookingStatus, viewerId, partnerName }: ChatThreadProps) {
   const isClosed = bookingStatus !== 'confirmed';
   const isNearBottomRef = useRef(true);
   const hasMarkedInitialRef = useRef(false);
@@ -62,17 +61,44 @@ export function ChatPanel({ bookingId, bookingStatus, viewerId, partnerName }: C
     return didSend(() => sendMutation.mutateAsync({ content }));
   }
 
-  return (
-    <section
-      aria-labelledby="chat-heading"
-      className="flex flex-col gap-4 rounded-card border border-outline-variant bg-surface-container-lowest p-5 shadow-card sm:p-6"
-    >
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="chat-heading" className="text-lg font-semibold text-on-surface">
-          Chat with {partnerName}
-        </h2>
-      </div>
+  function renderMessages() {
+    if (messagesQuery.isPending) {
+      return (
+        <div
+          className="flex flex-1 flex-col gap-2 py-2"
+          role="status"
+          aria-label="Loading messages"
+        >
+          <div className="h-12 w-3/4 animate-pulse rounded-card bg-surface-container-low motion-reduce:animate-none" />
+          <div className="h-12 w-2/3 self-end animate-pulse rounded-card bg-surface-container-low motion-reduce:animate-none" />
+        </div>
+      );
+    }
+    if (messagesQuery.isError) {
+      return (
+        <div className="flex-1">
+          <ErrorState
+            message={messagesQuery.error.message}
+            onRetry={() => void messagesQuery.refetch()}
+          />
+        </div>
+      );
+    }
+    return (
+      <ChatMessageList
+        messages={messagesQuery.data.messages}
+        viewerId={viewerId}
+        partnerName={partnerName}
+        hasMoreHistory={messagesQuery.data.hasMoreHistory}
+        isNearBottomRef={isNearBottomRef}
+        showJumpButton={showJumpButton}
+        onReachBottom={handleReachBottom}
+      />
+    );
+  }
 
+  return (
+    <div className="flex min-h-0 flex-1 flex-col gap-3">
       {connectionState === 'paused' && !isClosed ? (
         <div
           role="status"
@@ -85,27 +111,7 @@ export function ChatPanel({ bookingId, bookingStatus, viewerId, partnerName }: C
         </div>
       ) : null}
 
-      {messagesQuery.isPending ? (
-        <div className="flex flex-col gap-2 py-2" aria-label="Loading messages">
-          <div className="h-12 w-3/4 animate-pulse rounded-card bg-surface-container-low" />
-          <div className="h-12 w-2/3 self-end animate-pulse rounded-card bg-surface-container-low" />
-        </div>
-      ) : messagesQuery.isError ? (
-        <ErrorState
-          message={messagesQuery.error.message}
-          onRetry={() => void messagesQuery.refetch()}
-        />
-      ) : (
-        <ChatMessageList
-          messages={messagesQuery.data.messages}
-          viewerId={viewerId}
-          partnerName={partnerName}
-          hasMoreHistory={messagesQuery.data.hasMoreHistory}
-          isNearBottomRef={isNearBottomRef}
-          showJumpButton={showJumpButton}
-          onReachBottom={handleReachBottom}
-        />
-      )}
+      {renderMessages()}
 
       <ChatComposer
         isClosed={isClosed}
@@ -114,6 +120,6 @@ export function ChatPanel({ bookingId, bookingStatus, viewerId, partnerName }: C
         onSend={handleSend}
         onClearError={() => sendMutation.reset()}
       />
-    </section>
+    </div>
   );
 }

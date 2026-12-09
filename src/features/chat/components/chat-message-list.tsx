@@ -69,22 +69,23 @@ export function ChatMessageList({
 
   if (messages.length === 0) {
     return (
-      // Same height as the list, so the input does not jump when the first message arrives.
-      <p className="flex min-h-48 items-center justify-center rounded-input bg-surface-container-low px-4 py-6 text-center text-sm text-on-surface-variant">
+      // Fills the same space as the list, so the message bar does not move when one arrives.
+      <p className="flex min-h-0 flex-1 items-center justify-center rounded-card bg-surface-container-low px-4 py-6 text-center text-sm text-on-surface-variant">
         No messages yet. Say hello or coordinate what you want to cover.
       </p>
     );
   }
 
   return (
-    <div className="relative flex flex-col gap-2">
+    // Only this list scrolls; the page around the conversation stays still.
+    <div className="flex min-h-0 flex-1 flex-col gap-2">
       {hasMoreHistory ? (
         <p className="rounded-input bg-surface-container-low px-3 py-2 text-xs text-on-surface-variant">
           {CHAT_HISTORY_CAP_COPY}
         </p>
       ) : null}
 
-      <div className="relative">
+      <div className="relative min-h-0 flex-1">
         <div
           ref={scrollRef}
           onScroll={handleScroll}
@@ -92,7 +93,7 @@ export function ChatMessageList({
           aria-live="polite"
           aria-label="Chat messages"
           tabIndex={0}
-          className="flex max-h-96 min-h-48 flex-col gap-1 overflow-y-auto rounded-input border border-outline-variant bg-surface p-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          className="flex h-full flex-col gap-1 overflow-y-auto overscroll-contain rounded-card py-2 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
         >
           {messages.map((msg, index) => {
             const isOwn = msg.senderId === viewerId;
@@ -117,7 +118,7 @@ export function ChatMessageList({
           })}
         </div>
 
-        {/* Over the list, so the input below does not move when it appears. */}
+        {/* Over the list, so the message bar below does not move when it appears. */}
         {showJumpButton ? (
           <div className="pointer-events-none absolute inset-x-0 bottom-2 flex justify-center">
             <Button

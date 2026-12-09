@@ -1,10 +1,13 @@
 import { useRef } from 'react';
 import { flushSync } from 'react-dom';
+import Trash2 from 'lucide-react/icons/trash-2';
 
 import { MAX_RANGES_PER_DAY, TIME_INPUT_STEP_SECONDS } from '../constants';
 import type { RangeDraft } from '../draft';
 import { rangeFieldLabel, type RangeField } from '../range-label';
 import type { FieldError } from '../schemas';
+
+import { DaySwitch } from './day-switch';
 
 type WeekdayRowProps = {
   label: string;
@@ -69,22 +72,13 @@ export function WeekdayRow({
     >
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-base font-semibold text-on-surface">{label}</h2>
-        <button
+        <DaySwitch
           ref={switchRef}
-          type="button"
-          role="switch"
-          aria-checked={isOn}
-          aria-label={`${label} availability`}
-          disabled={isDisabled}
-          onClick={onToggle}
-          className={`inline-flex min-h-11 min-w-11 items-center justify-center rounded-button px-3 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-50 ${
-            isOn
-              ? 'bg-primary-container text-primary-on-container'
-              : 'bg-surface-container-high text-on-surface'
-          }`}
-        >
-          {isOn ? 'On' : 'Off'}
-        </button>
+          label={label}
+          isOn={isOn}
+          isDisabled={isDisabled}
+          onToggle={onToggle}
+        />
       </div>
 
       {isOn ? (
@@ -124,15 +118,21 @@ export function WeekdayRow({
                       className={FIELD_CLASS}
                     />
                   </label>
-                  <button
-                    type="button"
-                    disabled={isDisabled}
-                    aria-label={`Remove ${label} hours ${index + 1}`}
-                    onClick={() => removeRange(range.id)}
-                    className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-button px-3 text-sm text-on-surface-variant underline hover:text-on-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-50"
-                  >
-                    Remove
-                  </button>
+                  {index === 0 ? (
+                    // The first range is cleared with the switch. Keep its slot so the fields
+                    // line up with later ranges and nothing moves when a second one appears.
+                    <span aria-hidden="true" className="hidden size-11 shrink-0 sm:block" />
+                  ) : (
+                    <button
+                      type="button"
+                      disabled={isDisabled}
+                      aria-label={`Remove ${label} hours ${index + 1}`}
+                      onClick={() => removeRange(range.id)}
+                      className="inline-flex size-11 shrink-0 items-center justify-center self-end rounded-button text-on-surface-variant transition-colors duration-instant hover:bg-surface-container-high hover:text-on-surface focus-visible:text-on-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:bg-surface-container-highest disabled:opacity-50"
+                    >
+                      <Trash2 aria-hidden="true" className="size-5" />
+                    </button>
+                  )}
                 </div>
                 {startError ? (
                   <p id={startErrorId} role="alert" className="text-sm text-error-on-container">

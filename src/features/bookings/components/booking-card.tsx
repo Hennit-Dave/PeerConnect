@@ -1,3 +1,7 @@
+import type { ReactNode } from 'react';
+import CalendarPlus from 'lucide-react/icons/calendar-plus';
+
+import { ButtonLink } from '@/components/ui/button-link';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { TextLink } from '@/components/ui/text-link';
 import { displayName } from '@/features/profile/display-name';
@@ -9,10 +13,17 @@ import { BookingSchedule } from './booking-schedule';
 type BookingCardProps = {
   booking: ParticipantBooking;
   viewerId: string;
+  /** The cancel control, when the session can still be cancelled. */
+  cancelControl?: ReactNode;
 };
 
-export function BookingCard({ booking, viewerId }: BookingCardProps) {
+export function BookingCard({ booking, viewerId, cancelControl }: BookingCardProps) {
   const other = booking.requester.id === viewerId ? booking.tutor : booking.requester;
+  // R-01: only the requester picks the time, and only while none is set.
+  const canPickTime =
+    booking.status === 'confirmed' &&
+    booking.requester.id === viewerId &&
+    booking.scheduledStartUtc === null;
 
   return (
     <section
@@ -33,6 +44,18 @@ export function BookingCard({ booking, viewerId }: BookingCardProps) {
         <h2 className="text-sm font-semibold text-on-surface">Session time</h2>
         <BookingSchedule booking={booking} viewerId={viewerId} />
       </div>
+      {canPickTime || cancelControl ? (
+        // Wraps onto two lines on a narrow phone; the cancel question takes the full width.
+        <div className="flex flex-wrap items-start gap-3">
+          {canPickTime ? (
+            <ButtonLink href={`/requests/${booking.requestId}/book`} className="text-sm">
+              <CalendarPlus aria-hidden="true" className="size-5 shrink-0" />
+              Pick a time
+            </ButtonLink>
+          ) : null}
+          {cancelControl}
+        </div>
+      ) : null}
     </section>
   );
 }
