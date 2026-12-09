@@ -22,8 +22,13 @@ type WeekdayRowProps = {
   onRemove: (id: string) => void;
 };
 
+/*
+ * iOS Safari gives a time field its own minimum width and native look, and then ignores
+ * `w-full`. `appearance-none` plus `min-w-0 max-w-full` let it fit the card. iOS centres the
+ * value; `text-left` reaches the WebKit value box through the preflight's `text-align: inherit`.
+ */
 const FIELD_CLASS =
-  'min-h-11 w-full rounded-input border border-outline bg-surface-container-lowest px-3 text-base text-on-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:bg-surface-container-high';
+  'min-h-11 w-full min-w-0 max-w-full appearance-none rounded-input border border-outline bg-surface-container-lowest px-3 text-left text-base text-on-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:bg-surface-container-high';
 
 function fieldError(
   fieldErrors: readonly FieldError[],
@@ -68,7 +73,7 @@ export function WeekdayRow({
   return (
     <li
       ref={rowRef}
-      className="flex flex-col gap-3 rounded-card border border-outline-variant bg-surface-container-low p-3"
+      className="flex min-w-0 flex-col gap-3 rounded-card border border-outline-variant bg-surface-container-low p-3"
     >
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-base font-semibold text-on-surface">{label}</h2>
@@ -82,15 +87,15 @@ export function WeekdayRow({
       </div>
 
       {isOn ? (
-        <ul className="flex flex-col gap-3">
+        <ul className="flex min-w-0 flex-col gap-3">
           {ranges.map((range, index) => {
             const startError = fieldError(fieldErrors, dayOfWeek, index, 'start');
             const endError = fieldError(fieldErrors, dayOfWeek, index, 'end');
             const startErrorId = `${range.id}-start-error`;
             const endErrorId = `${range.id}-end-error`;
             return (
-              <li key={range.id} className="flex flex-col gap-2">
-                <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
+              <li key={range.id} className="flex min-w-0 flex-col gap-2">
+                <div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-end">
                   <label className="flex min-w-0 flex-1 flex-col gap-1 text-xs font-semibold text-on-surface">
                     <span>{rangeFieldLabel(label, 'start', index, ranges.length)}</span>
                     <input
