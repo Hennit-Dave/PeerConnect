@@ -8,6 +8,7 @@ import { PasswordInput } from '@/components/ui/password-input';
 import { TextLink } from '@/components/ui/text-link';
 import { trimField, trimOnBlur } from '@/lib/text/trim-field';
 
+import { useAutofillSync } from '../hooks/use-autofill-sync';
 import { useHasSession } from '../hooks/use-has-session';
 import { useUpdatePassword } from '../hooks/use-update-password';
 import { loginHref } from '../login-view';
@@ -32,6 +33,10 @@ export function SetPasswordForm({ nextPath }: SetPasswordFormProps) {
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const [fieldErrors, setFieldErrors] = useState<NewPasswordErrors>({});
+  const formRef = useAutofillSync({
+    password: { value: password, set: setPassword },
+    confirm: { value: confirm, set: setConfirm },
+  });
 
   function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -105,7 +110,13 @@ export function SetPasswordForm({ nextPath }: SetPasswordFormProps) {
         <p className="text-sm text-on-surface-variant">Choose a new password for your account.</p>
       </div>
 
-      <form method="post" className="flex flex-col gap-4" onSubmit={onSubmit} noValidate>
+      <form
+        ref={formRef}
+        method="post"
+        className="flex flex-col gap-4"
+        onSubmit={onSubmit}
+        noValidate
+      >
         <div>
           <PasswordInput
             label="New password"

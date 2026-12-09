@@ -8,6 +8,7 @@ import { TextLink } from '@/components/ui/text-link';
 import { trimField, trimOnBlur } from '@/lib/text/trim-field';
 
 import { authAppOrigin } from '../app-origin';
+import { useAutofillSync } from '../hooks/use-autofill-sync';
 import { useRequestPasswordReset } from '../hooks/use-request-password-reset';
 import { loginHref } from '../login-view';
 import { validateEmailField } from '../schemas';
@@ -22,6 +23,7 @@ export function ForgotPasswordForm({ nextPath }: ForgotPasswordFormProps) {
   const [email, setEmail] = useState('');
   const [emailError, setEmailError] = useState<string | undefined>();
   const [sentTo, setSentTo] = useState<string | null>(null);
+  const formRef = useAutofillSync({ email: { value: email, set: setEmail } });
 
   function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -76,7 +78,13 @@ export function ForgotPasswordForm({ nextPath }: ForgotPasswordFormProps) {
         </p>
       </div>
 
-      <form method="post" className="flex flex-col gap-4" onSubmit={onSubmit} noValidate>
+      <form
+        ref={formRef}
+        method="post"
+        className="flex flex-col gap-4"
+        onSubmit={onSubmit}
+        noValidate
+      >
         <Input
           label="Email"
           name="email"

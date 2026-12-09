@@ -9,6 +9,7 @@ import { TextLink } from '@/components/ui/text-link';
 import { trimField, trimOnBlur } from '@/lib/text/trim-field';
 
 import { authAppOrigin } from '../app-origin';
+import { useAutofillSync } from '../hooks/use-autofill-sync';
 import { useGoogleSignIn } from '../hooks/use-google-sign-in';
 import { useSignUp } from '../hooks/use-sign-up';
 import { useSignupFormState } from '../hooks/use-signup-form-state';
@@ -22,6 +23,10 @@ export function SignupForm() {
   const signUp = useSignUp();
   const google = useGoogleSignIn();
   const form = useSignupFormState();
+  const formRef = useAutofillSync({
+    email: { value: form.email, set: form.changeEmail },
+    password: { value: form.password, set: form.setPassword },
+  });
   const [checkEmail, setCheckEmail] = useState(false);
 
   function onSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -90,7 +95,13 @@ export function SignupForm() {
         <div className="h-px flex-1 bg-outline-variant" />
       </div>
 
-      <form method="post" className="flex flex-col gap-4" onSubmit={onSubmit} noValidate>
+      <form
+        ref={formRef}
+        method="post"
+        className="flex flex-col gap-4"
+        onSubmit={onSubmit}
+        noValidate
+      >
         <Input
           label="Email"
           name="email"
