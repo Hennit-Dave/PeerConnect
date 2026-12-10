@@ -19,6 +19,8 @@ type BookingDetailViewProps = {
   viewerId: string;
   /** Set when the slot picker sent the viewer here. */
   hasJustBooked: boolean;
+  /** Set by the Reschedule action on `/bookings`. Display only: the database decides (R-09). */
+  shouldOpenReschedule: boolean;
 };
 
 type NoticeFacts = {
@@ -34,7 +36,12 @@ function pickNotice({ hasCancelled, rescheduledCount, hasArrivedFromBooking }: N
   return hasArrivedFromBooking ? SESSION_BOOKED_NOTICE : '';
 }
 
-export function BookingDetailView({ bookingId, viewerId, hasJustBooked }: BookingDetailViewProps) {
+export function BookingDetailView({
+  bookingId,
+  viewerId,
+  hasJustBooked,
+  shouldOpenReschedule,
+}: BookingDetailViewProps) {
   useRecordTimeZone(viewerId);
   const bookingQuery = useBooking(viewerId, bookingId);
   const cancelBooking = useCancelBooking(viewerId, bookingId);
@@ -84,6 +91,7 @@ export function BookingDetailView({ bookingId, viewerId, hasJustBooked }: Bookin
       <BookingDetailBody
         booking={booking}
         viewerId={viewerId}
+        shouldOpenReschedule={shouldOpenReschedule}
         cancelBooking={cancelBooking}
         rescheduleBooking={rescheduleBooking}
       />
@@ -96,6 +104,7 @@ export function BookingDetailView({ bookingId, viewerId, hasJustBooked }: Bookin
       backToRequestId={booking?.requestId}
       backLabel={isRequester ? 'Back to your request' : 'Back to the request'}
       headingRef={headingRef}
+      hasSessionsLink
     >
       {/* Always mounted: a live region added together with its text is often not announced. */}
       <p
