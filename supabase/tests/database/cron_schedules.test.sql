@@ -9,7 +9,7 @@ create temporary view scheduled as
    where jobname in ('materialize-availability-nightly', 'expire-requests-daily');
 
 create temporary view invoker as
-  select pg_get_functiondef('private.invoke_edge_function(text)'::regprocedure) as definition;
+  select pg_get_functiondef('private.invoke_edge_function(text, jsonb)'::regprocedure) as definition;
 
 -- Everything an error would carry to the log or to cron.job_run_details.
 create function pg_temp.failure_of(p_sql text)
@@ -91,14 +91,14 @@ select ok(
 
 select ok(
   (select prosecdef and proconfig = array['search_path=""']
-     from pg_proc where oid = 'private.invoke_edge_function(text)'::regprocedure),
+     from pg_proc where oid = 'private.invoke_edge_function(text, jsonb)'::regprocedure),
   'db12_definer: security definer with an empty search_path'
 );
 select is(
   (select count(*)
      from scheduled s
      join pg_proc p on p.proowner = s.username::regrole
-    where p.oid = 'private.invoke_edge_function(text)'::regprocedure),
+    where p.oid = 'private.invoke_edge_function(text, jsonb)'::regprocedure),
   2::bigint,
   'db12_owner: both jobs run as the role that owns the function'
 );
@@ -138,7 +138,7 @@ select is_empty(
       from invoker
      cross join lateral regexp_matches(invoker.definition, '''([^'']*)''', 'g') as m(literal)
      where m.literal[1] not in (
-       '', 'materialize-availability', 'expire-requests', 'project_url', 'cron_secret',
+       '', 'materialize-availability', 'expire-requests', 'create-video-room', 'project_url', 'cron_secret',
        'unknown_function', 'cron_not_configured', 'cron_call_failed', '/', '/functions/v1/',
        'Content-Type', 'application/json', 'x-cron-secret', '{}'
      )$$,
@@ -183,7 +183,7 @@ select throws_ok(
 reset role;
 
 select ok(
-  not has_function_privilege('service_role', 'private.invoke_edge_function(text)', 'execute'),
+  not has_function_privilege('service_role', 'private.invoke_edge_function(text, jsonb)', 'execute'),
   'db12_service_role: service_role cannot execute it either'
 );
 
