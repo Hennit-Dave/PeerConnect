@@ -1,69 +1,82 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import type { UseMutationResult } from '@tanstack/react-query';
 
-import { useRequestDetail } from '@/features/requests/hooks/use-request-detail';
+import type { UtcTimeRange } from '@/lib/time/format';
 
-import type { useBookSlot } from '../hooks/use-book-slot';
+import type { SlotChoiceError } from '../error-messages';
 import { useBookableSlots } from '../hooks/use-bookable-slots';
 import { OpenSlots } from './open-slots';
+import type { SlotChoiceCopy } from './time-list';
 
-type SlotPickerProps = {
+/** Booking a first time and rescheduling both send one chosen slot to the database. */
+type SlotMutation<TVariables> = Pick<
+  UseMutationResult<void, SlotChoiceError, TVariables>,
+  'isPending' | 'error' | 'reset' | 'mutate'
+>;
+
+type SlotPickerProps<TVariables> = {
   viewerId: string;
-  requestId: string;
-  bookingId: string;
   tutorId: string;
-  bookSlot: ReturnType<typeof useBookSlot>;
+  preferredTimes: readonly UtcTimeRange[];
+  mutation: SlotMutation<TVariables>;
+  toVariables: (slotId: string) => TVariables;
+  copy: SlotChoiceCopy;
+  emptyMessage: string;
 };
 
-export function SlotPicker({ viewerId, requestId, bookingId, tutorId, bookSlot }: SlotPickerProps) {
+export function SlotPicker<TVariables>({
+  viewerId,
+  tutorId,
+  preferredTimes,
+  mutation,
+  toVariables,
+  copy,
+  emptyMessage,
+}: SlotPickerProps<TVariables>) {
   const slotsQuery = useBookableSlots(viewerId, tutorId);
-  // Only decorates matching times, so the picker works without it.
-  const requestQuery = useRequestDetail(viewerId, requestId);
   const [dayKey, setDayKey] = useState<string | null>(null);
   const [slotId, setSlotId] = useState<string | null>(null);
   const isSubmittingRef = useRef(false);
   const alertRef = useRef<HTMLParagraphElement>(null);
 
-  // A refused booking removes the pressed button, so focus moves to the reason.
+  // A refusal removes the pressed button, so focus moves to the reason.
   useEffect(() => {
-    if (bookSlot.error) alertRef.current?.focus();
-  }, [bookSlot.error]);
+    if (mutation.error) alertRef.current?.focus();
+  }, [mutation.error]);
 
   function choose(nextDayKey: string | null, nextSlotId: string | null) {
-    if (bookSlot.isPending) return;
-    bookSlot.reset();
+    if (mutation.isPending) return;
+    mutation.reset();
     setDayKey(nextDayKey);
     setSlotId(nextSlotId);
   }
 
-  function book(chosenSlotId: string) {
+  function submit(chosenSlotId: string) {
     // The ref closes the gap before the pending state renders (CS-05).
     if (isSubmittingRef.current) return;
     isSubmittingRef.current = true;
-    bookSlot.mutate(
-      { bookingId, slotId: chosenSlotId, tutorId },
-      {
-        onError: (error) => {
-          if (error.kind === 'slot_taken') setSlotId(null);
-        },
-        onSettled: () => {
-          isSubmittingRef.current = false;
-        },
+    mutation.mutate(toVariables(chosenSlotId), {
+      onError: (error) => {
+        if (error.kind === 'slot_taken') setSlotId(null);
       },
-    );
+      onSettled: () => {
+        isSubmittingRef.current = false;
+      },
+    });
   }
 
   return (
     <div className="flex flex-col gap-4">
-      {bookSlot.error ? (
+      {mutation.error ? (
         <p
           ref={alertRef}
           tabIndex={-1}
           role="alert"
           className="rounded-card bg-error-container p-4 text-error-on-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
-          {bookSlot.error.message}
+          {mutation.error.message}
         </p>
       ) : null}
       <OpenSlots
@@ -73,13 +86,15 @@ export function SlotPicker({ viewerId, requestId, bookingId, tutorId, bookSlot }
         onRetry={() => {
           void slotsQuery.refetch();
         }}
-        preferredTimes={requestQuery.data?.preferredTimes ?? []}
+        preferredTimes={preferredTimes}
         dayKey={dayKey}
         slotId={slotId}
-        isBooking={bookSlot.isPending}
+        isBooking={mutation.isPending}
+        copy={copy}
+        emptyMessage={emptyMessage}
         onChooseDay={(key) => choose(key, null)}
         onChooseSlot={(id) => choose(dayKey, id)}
-        onBook={book}
+        onBook={submit}
       />
     </div>
   );

@@ -6,7 +6,9 @@ import { useEffect } from 'react';
 import { ErrorState } from '@/components/ui/error-state';
 import { useRecordTimeZone } from '@/features/profile/hooks/use-record-time-zone';
 import { RequestUnavailable } from '@/features/requests/components/request-unavailable';
+import { useRequestDetail } from '@/features/requests/hooks/use-request-detail';
 
+import { NO_SLOTS_MESSAGE } from '../constants';
 import { useBookSlot } from '../hooks/use-book-slot';
 import { useBookingForRequest } from '../hooks/use-booking-for-request';
 import { BookingLayout } from './booking-layout';
@@ -19,10 +21,17 @@ type BookingViewProps = {
 };
 
 const PICKER_TITLE = 'Pick a time';
+const BOOK_COPY = {
+  confirm: (chosenSession: string) => `Book ${chosenSession}`,
+  action: 'Book this time',
+  pendingAction: 'Booking…',
+};
 
 export function BookingView({ requestId, viewerId }: BookingViewProps) {
   const bookingQuery = useBookingForRequest(viewerId, requestId);
   const bookSlot = useBookSlot(viewerId, requestId);
+  // Only decorates matching times, so the picker works without it.
+  const requestQuery = useRequestDetail(viewerId, requestId);
   const router = useRouter();
   useRecordTimeZone(viewerId);
 
@@ -92,10 +101,12 @@ export function BookingView({ requestId, viewerId }: BookingViewProps) {
     <BookingLayout title={PICKER_TITLE} backToRequestId={requestId}>
       <SlotPicker
         viewerId={viewerId}
-        requestId={requestId}
-        bookingId={booking.id}
         tutorId={booking.tutorId}
-        bookSlot={bookSlot}
+        preferredTimes={requestQuery.data?.preferredTimes ?? []}
+        mutation={bookSlot}
+        toVariables={(slotId) => ({ bookingId: booking.id, slotId, tutorId: booking.tutorId })}
+        copy={BOOK_COPY}
+        emptyMessage={NO_SLOTS_MESSAGE}
       />
     </BookingLayout>
   );

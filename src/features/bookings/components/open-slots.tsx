@@ -3,10 +3,9 @@ import { ErrorState } from '@/components/ui/error-state';
 import { getBrowserTimeZone, type UtcTimeRange } from '@/lib/time/format';
 import { groupByLocalDate } from '@/lib/time/group-by-local-date';
 
-import { NO_SLOTS_MESSAGE } from '../constants';
 import type { BookableSlot } from '../queries';
 import { SlotCalendar } from './slot-calendar';
-import { TimeList } from './time-list';
+import { TimeList, type SlotChoiceCopy } from './time-list';
 
 type OpenSlotsProps = {
   slots: BookableSlot[] | undefined;
@@ -17,6 +16,8 @@ type OpenSlotsProps = {
   dayKey: string | null;
   slotId: string | null;
   isBooking: boolean;
+  copy: SlotChoiceCopy;
+  emptyMessage: string;
   onChooseDay: (dayKey: string) => void;
   onChooseSlot: (slotId: string) => void;
   onBook: (slotId: string) => void;
@@ -38,7 +39,7 @@ export function OpenSlots(props: OpenSlotsProps) {
   const timeZone = getBrowserTimeZone();
   const days = groupByLocalDate(props.slots ?? [], timeZone);
   // The link back to the request sits above this, in the screen header.
-  if (days.length === 0) return <EmptyState message={NO_SLOTS_MESSAGE} />;
+  if (days.length === 0) return <EmptyState message={props.emptyMessage} />;
 
   const selectedDay = days.find((day) => day.key === props.dayKey);
 
@@ -62,6 +63,7 @@ export function OpenSlots(props: OpenSlotsProps) {
             preferredTimes={props.preferredTimes}
             selectedSlotId={props.slotId}
             isBooking={props.isBooking}
+            copy={props.copy}
             onSelect={props.onChooseSlot}
             onBook={props.onBook}
           />

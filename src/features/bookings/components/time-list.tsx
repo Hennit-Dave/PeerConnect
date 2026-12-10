@@ -4,6 +4,14 @@ import { formatLocalSession, formatLocalTimeSpan, type UtcTimeRange } from '@/li
 
 import type { BookableSlot } from '../queries';
 
+/** The words of the in-page confirm step, so booking and rescheduling share one list. */
+export type SlotChoiceCopy = {
+  /** The question under the chosen time, given that time in the viewer's zone. */
+  confirm: (chosenSession: string) => string;
+  action: string;
+  pendingAction: string;
+};
+
 type TimeListProps = {
   heading: string;
   slots: readonly BookableSlot[];
@@ -11,6 +19,7 @@ type TimeListProps = {
   preferredTimes: readonly UtcTimeRange[];
   selectedSlotId: string | null;
   isBooking: boolean;
+  copy: SlotChoiceCopy;
   onSelect: (slotId: string) => void;
   onBook: (slotId: string) => void;
 };
@@ -28,6 +37,7 @@ export function TimeList({
   preferredTimes,
   selectedSlotId,
   isBooking,
+  copy,
   onSelect,
   onBook,
 }: TimeListProps) {
@@ -56,10 +66,10 @@ export function TimeList({
               {isSelected ? (
                 <div className="flex flex-col gap-2 rounded-card bg-surface-container-low p-3">
                   <p className="text-sm text-on-surface">
-                    Book {formatLocalSession(slot.startUtc, slot.endUtc, timeZone)}
+                    {copy.confirm(formatLocalSession(slot.startUtc, slot.endUtc, timeZone))}
                   </p>
                   <PendingButton isPending={isBooking} onClick={() => onBook(slot.id)}>
-                    {isBooking ? 'Booking…' : 'Book this time'}
+                    {isBooking ? copy.pendingAction : copy.action}
                   </PendingButton>
                 </div>
               ) : null}
