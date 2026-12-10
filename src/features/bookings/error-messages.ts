@@ -51,3 +51,41 @@ export function toCancelBookingError(rawMessage: string): CancelBookingError {
   }
   return new CancelBookingError('failed', BOOKING_GENERIC_MESSAGE);
 }
+
+/** What the slot picker needs from any error its mutation can throw. */
+export type SlotChoiceError = Error & { readonly kind: string };
+
+export const RESCHEDULE_NOT_ALLOWED_MESSAGE = 'You cannot change the time of this session.';
+export const RESCHEDULE_TOO_LATE_MESSAGE =
+  'The session starts in less than 1 hour, so its time can no longer be changed. You can still cancel it.';
+export const RESCHEDULE_LIMIT_ERROR_MESSAGE =
+  'This session has already been moved twice. To change the time again, cancel it and post a new request.';
+
+export type RescheduleBookingFailure =
+  'slot_taken' | 'too_late' | 'limit_reached' | 'booking_changed' | 'not_allowed' | 'failed';
+
+export class RescheduleBookingError extends Error {
+  readonly kind: RescheduleBookingFailure;
+
+  constructor(kind: RescheduleBookingFailure, userMessage: string) {
+    super(userMessage);
+    this.name = 'RescheduleBookingError';
+    this.kind = kind;
+  }
+}
+
+const RESCHEDULE_ERRORS: ReadonlyArray<[string, RescheduleBookingFailure, string]> = [
+  ['slot_unavailable', 'slot_taken', SLOT_TAKEN_MESSAGE],
+  ['too_late', 'too_late', RESCHEDULE_TOO_LATE_MESSAGE],
+  ['reschedule_limit', 'limit_reached', RESCHEDULE_LIMIT_ERROR_MESSAGE],
+  ['wrong_state', 'booking_changed', BOOKING_CHANGED_MESSAGE],
+  ['not_allowed', 'not_allowed', RESCHEDULE_NOT_ALLOWED_MESSAGE],
+];
+
+/** Maps `reschedule_booking` error names to fixed sentences (SEC-06, DS-14). */
+export function toRescheduleBookingError(rawMessage: string): RescheduleBookingError {
+  const match = RESCHEDULE_ERRORS.find(([code]) => rawMessage.includes(code));
+  if (!match) return new RescheduleBookingError('failed', BOOKING_GENERIC_MESSAGE);
+  const [, kind, message] = match;
+  return new RescheduleBookingError(kind, message);
+}
