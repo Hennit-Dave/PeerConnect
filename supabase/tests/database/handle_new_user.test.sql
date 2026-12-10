@@ -5,32 +5,32 @@ select plan(8);
 insert into auth.users (id, email, raw_user_meta_data) values
   (
     '00000000-0000-0000-0000-000000000101',
-    'fullname@example.test',
+    'fixture-fullname@pgtap.invalid',
     '{"full_name":"  Ada Lovelace  ","avatar_url":"https://example.test/a.png"}'::jsonb
   ),
   (
     '00000000-0000-0000-0000-000000000102',
-    'nameonly@example.test',
+    'fixture-nameonly@pgtap.invalid',
     '{"name":"  Grace Hopper  "}'::jsonb
   ),
   (
     '00000000-0000-0000-0000-000000000103',
-    'both@example.test',
+    'fixture-both@pgtap.invalid',
     '{"full_name":"Ada Lovelace","name":"A. Lovelace"}'::jsonb
   ),
   (
     '00000000-0000-0000-0000-000000000104',
-    'nometa@example.test',
+    'fixture-nometa@pgtap.invalid',
     null
   ),
   (
     '00000000-0000-0000-0000-000000000105',
-    'blank@example.test',
+    'fixture-blank@pgtap.invalid',
     '{"full_name":"   \t\n  "}'::jsonb
   ),
   (
     '00000000-0000-0000-0000-000000000106',
-    'longname@example.test',
+    'fixture-longname@pgtap.invalid',
     jsonb_build_object('full_name', repeat('é', 125))
   );
 

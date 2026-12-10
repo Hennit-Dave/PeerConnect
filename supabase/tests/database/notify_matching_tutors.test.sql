@@ -3,14 +3,14 @@ begin;
 select plan(10);
 
 insert into auth.users (id, email) values
-  ('00000000-0000-0000-0000-000000000901', 'requester@example.test'),
-  ('00000000-0000-0000-0000-000000000902', 'tutor-one@example.test'),
-  ('00000000-0000-0000-0000-000000000903', 'tutor-both@example.test'),
-  ('00000000-0000-0000-0000-000000000904', 'blocked-by-req@example.test'),
-  ('00000000-0000-0000-0000-000000000905', 'blocked-req@example.test'),
-  ('00000000-0000-0000-0000-000000000906', 'suspended-tutor@example.test'),
-  ('00000000-0000-0000-0000-000000000907', 'seeking-only@example.test'),
-  ('00000000-0000-0000-0000-000000000908', 'unrelated-tutor@example.test');
+  ('00000000-0000-0000-0000-000000000901', 'fixture-requester@pgtap.invalid'),
+  ('00000000-0000-0000-0000-000000000902', 'fixture-tutor-one@pgtap.invalid'),
+  ('00000000-0000-0000-0000-000000000903', 'fixture-tutor-both@pgtap.invalid'),
+  ('00000000-0000-0000-0000-000000000904', 'fixture-blocked-by-req@pgtap.invalid'),
+  ('00000000-0000-0000-0000-000000000905', 'fixture-blocked-req@pgtap.invalid'),
+  ('00000000-0000-0000-0000-000000000906', 'fixture-suspended-tutor@pgtap.invalid'),
+  ('00000000-0000-0000-0000-000000000907', 'fixture-seeking-only@pgtap.invalid'),
+  ('00000000-0000-0000-0000-000000000908', 'fixture-unrelated-tutor@pgtap.invalid');
 
 update public.profiles set age_eligibility_confirmed = true;
 update public.profiles

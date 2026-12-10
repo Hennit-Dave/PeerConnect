@@ -3,9 +3,9 @@ begin;
 select plan(22);
 
 insert into auth.users (id, email) values
-  ('00000000-0000-0000-0000-00000000f101', 'rules-req@example.test'),
-  ('00000000-0000-0000-0000-00000000f102', 'rules-tutor@example.test'),
-  ('00000000-0000-0000-0000-00000000f103', 'rules-stranger@example.test');
+  ('00000000-0000-0000-0000-00000000f101', 'fixture-rules-req@pgtap.invalid'),
+  ('00000000-0000-0000-0000-00000000f102', 'fixture-rules-tutor@pgtap.invalid'),
+  ('00000000-0000-0000-0000-00000000f103', 'fixture-rules-stranger@pgtap.invalid');
 
 update public.profiles
    set age_eligibility_confirmed = true,
