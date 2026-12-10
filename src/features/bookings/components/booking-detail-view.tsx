@@ -2,7 +2,6 @@
 
 import { useEffect, useRef } from 'react';
 
-import { ButtonLink } from '@/components/ui/button-link';
 import { ErrorState } from '@/components/ui/error-state';
 import { useRecordTimeZone } from '@/features/profile/hooks/use-record-time-zone';
 import { RequestUnavailable } from '@/features/requests/components/request-unavailable';
@@ -10,10 +9,10 @@ import { RequestUnavailable } from '@/features/requests/components/request-unava
 import { SESSION_BOOKED_NOTICE, SESSION_CANCELLED_NOTICE } from '../constants';
 import { useBooking } from '../hooks/use-booking';
 import { useCancelBooking } from '../hooks/use-cancel-booking';
-import type { ParticipantBooking } from '../queries';
-import { BookingCard } from './booking-card';
+import { useRescheduleBooking } from '../hooks/use-reschedule-booking';
+import { rescheduledNotice } from '../reschedule-option';
+import { BookingDetailBody } from './booking-detail-body';
 import { BookingLayout } from './booking-layout';
-import { CancelBookingControl } from './cancel-booking-control';
 
 type BookingDetailViewProps = {
   bookingId: string;
@@ -22,8 +21,16 @@ type BookingDetailViewProps = {
   hasJustBooked: boolean;
 };
 
-function pickNotice(hasCancelled: boolean, hasArrivedFromBooking: boolean): string {
+type NoticeFacts = {
+  hasCancelled: boolean;
+  /** The count read back after this viewer's reschedule, or null when there was none. */
+  rescheduledCount: number | null;
+  hasArrivedFromBooking: boolean;
+};
+
+function pickNotice({ hasCancelled, rescheduledCount, hasArrivedFromBooking }: NoticeFacts) {
   if (hasCancelled) return SESSION_CANCELLED_NOTICE;
+  if (rescheduledCount !== null) return rescheduledNotice(rescheduledCount);
   return hasArrivedFromBooking ? SESSION_BOOKED_NOTICE : '';
 }
 
@@ -31,37 +38,26 @@ export function BookingDetailView({ bookingId, viewerId, hasJustBooked }: Bookin
   useRecordTimeZone(viewerId);
   const bookingQuery = useBooking(viewerId, bookingId);
   const cancelBooking = useCancelBooking(viewerId, bookingId);
+  const rescheduleBooking = useRescheduleBooking(viewerId, bookingId);
   const headingRef = useRef<HTMLHeadingElement>(null);
-  const alertRef = useRef<HTMLParagraphElement>(null);
-  const isSubmittingRef = useRef(false);
 
   const booking = bookingQuery.data;
   const isRequester = booking?.requester.id === viewerId;
   const hasArrivedFromBooking =
     hasJustBooked && booking?.status === 'confirmed' && booking.scheduledStartUtc !== null;
-  const notice = pickNotice(cancelBooking.isSuccess, hasArrivedFromBooking);
+  const notice = pickNotice({
+    hasCancelled: cancelBooking.isSuccess,
+    // The hook reads the booking back before it reports success, so the count is the new one.
+    rescheduledCount: rescheduleBooking.isSuccess && booking ? booking.rescheduleCount : null,
+    hasArrivedFromBooking,
+  });
 
   useEffect(() => {
     if (hasArrivedFromBooking) headingRef.current?.focus();
   }, [hasArrivedFromBooking]);
   useEffect(() => {
-    if (cancelBooking.isSuccess) headingRef.current?.focus();
-  }, [cancelBooking.isSuccess]);
-  // A refusal can remove the pressed button, so focus moves to the reason.
-  useEffect(() => {
-    if (cancelBooking.error) alertRef.current?.focus();
-  }, [cancelBooking.error]);
-
-  function cancel(target: ParticipantBooking) {
-    // The ref closes the gap before the pending state renders (CS-05).
-    if (isSubmittingRef.current) return;
-    isSubmittingRef.current = true;
-    cancelBooking.mutate(target, {
-      onSettled: () => {
-        isSubmittingRef.current = false;
-      },
-    });
-  }
+    if (cancelBooking.isSuccess || rescheduleBooking.isSuccess) headingRef.current?.focus();
+  }, [cancelBooking.isSuccess, rescheduleBooking.isSuccess]);
 
   function renderBooking() {
     if (bookingQuery.isPending) {
@@ -85,38 +81,12 @@ export function BookingDetailView({ bookingId, viewerId, hasJustBooked }: Bookin
     if (!booking) return <RequestUnavailable />;
 
     return (
-      <>
-        {cancelBooking.error ? (
-          <p
-            ref={alertRef}
-            tabIndex={-1}
-            role="alert"
-            className="rounded-card bg-error-container p-4 text-error-on-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-          >
-            {cancelBooking.error.message}
-          </p>
-        ) : null}
-        <BookingCard
-          booking={booking}
-          viewerId={viewerId}
-          cancelControl={
-            booking.status === 'confirmed' && !booking.hasStarted ? (
-              <CancelBookingControl
-                isPending={cancelBooking.isPending}
-                onConfirm={() => cancel(booking)}
-              />
-            ) : null
-          }
-        />
-        {cancelBooking.isSuccess ? (
-          <ButtonLink
-            href={isRequester ? '/requests/new' : '/requests'}
-            className="self-start text-sm"
-          >
-            {isRequester ? 'Post a new request' : 'Browse open requests'}
-          </ButtonLink>
-        ) : null}
-      </>
+      <BookingDetailBody
+        booking={booking}
+        viewerId={viewerId}
+        cancelBooking={cancelBooking}
+        rescheduleBooking={rescheduleBooking}
+      />
     );
   }
 
