@@ -180,16 +180,38 @@ export function formatLocalTimeSpan(
   return `${start} to ${formatLocalDateHeading(endUtc, timeZone, locale)}, ${end}`;
 }
 
-/** "Tuesday, Mar 9, 2:00 PM to 3:00 PM" in the given zone. */
+/**
+ * "Tuesday, Mar 9, 2:00–3:00 PM" in the given zone. The range is written once, so a sentence
+ * that names two sessions ("from … to …") never reads "to" twice in a row. A session that
+ * crosses midnight names both days: "Monday, Mar 8, 11:30 PM – Tuesday, Mar 9, 12:30 AM".
+ */
 export function formatLocalSession(
   startUtc: string,
   endUtc: string,
   timeZone?: string,
   locale?: string,
 ): string {
-  const span = formatLocalTimeSpan(startUtc, endUtc, timeZone, locale);
-  if (!span) return '';
-  return `${formatLocalDateHeading(startUtc, timeZone, locale)}, ${span}`;
+  const start = new Date(startUtc);
+  const end = new Date(endUtc);
+  if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return '';
+
+  const zone = timeZone ?? getBrowserTimeZone();
+  const range = new Intl.DateTimeFormat(locale, {
+    weekday: 'long',
+    month: 'short',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+    timeZone: zone,
+  })
+    .formatRange(start, end)
+    // Intl pads the dash with thin spaces; plain spaces match every other time in the app.
+    .replace(/[  ]/g, ' ');
+
+  if (localDateKey(startUtc, zone) === localDateKey(endUtc, zone)) {
+    return range.replace(/\s*–\s*/, '–');
+  }
+  return range;
 }
 
 /** YYYY-MM-DD in the given zone, for grouping only. Not shown to the user. */

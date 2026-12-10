@@ -12,6 +12,7 @@ import {
 } from './format';
 
 const TOKYO = 'Asia/Tokyo';
+const LOS_ANGELES = 'America/Los_Angeles';
 
 test('formatLocalTimeOfDay renders the wall clock in the given zone', () => {
   assert.equal(formatLocalTimeOfDay('2027-03-08T14:00:00.000Z', TOKYO, 'en-US'), '11:00 PM');
@@ -42,14 +43,48 @@ test('formatters return an empty string for a bad timestamp', () => {
   assert.equal(localDateKey('not-a-time', TOKYO), '');
 });
 
-test('formatLocalSession names the day and both times in the given zone', () => {
+test('formatLocalSession names the day once and the time range once, in the given zone', () => {
   assert.equal(
     formatLocalSession('2027-03-08T20:00:00Z', '2027-03-08T21:00:00Z', 'America/Chicago', 'en-US'),
-    'Monday, Mar 8, 2:00 PM to 3:00 PM',
+    'Monday, Mar 8, 2:00–3:00 PM',
   );
   assert.equal(
     formatLocalSession('2027-03-08T20:00:00Z', '2027-03-08T21:00:00Z', TOKYO, 'en-US'),
-    'Tuesday, Mar 9, 5:00 AM to 6:00 AM',
+    'Tuesday, Mar 9, 5:00–6:00 AM',
+  );
+});
+
+test('formatLocalSession keeps both halves of the day when the range crosses noon', () => {
+  assert.equal(
+    formatLocalSession('2026-12-14T19:30:00Z', '2026-12-14T20:30:00Z', LOS_ANGELES, 'en-US'),
+    'Monday, Dec 14, 11:30 AM–12:30 PM',
+  );
+});
+
+test('formatLocalSession names both days when the session crosses midnight', () => {
+  assert.equal(
+    formatLocalSession('2026-12-15T07:30:00Z', '2026-12-15T08:30:00Z', LOS_ANGELES, 'en-US'),
+    'Monday, Dec 14, 11:30 PM – Tuesday, Dec 15, 12:30 AM',
+  );
+  assert.equal(formatLocalSession('bad', 'bad', TOKYO, 'en-US'), '');
+});
+
+test('two sessions in one sentence read with a single "to" between them', () => {
+  const from = formatLocalSession(
+    '2026-12-14T17:00:00Z',
+    '2026-12-14T18:00:00Z',
+    LOS_ANGELES,
+    'en-US',
+  );
+  const to = formatLocalSession(
+    '2026-12-14T18:15:00Z',
+    '2026-12-14T19:15:00Z',
+    LOS_ANGELES,
+    'en-US',
+  );
+  assert.equal(
+    `Move this session from ${from} to ${to}?`,
+    'Move this session from Monday, Dec 14, 9:00–10:00 AM to Monday, Dec 14, 10:15–11:15 AM?',
   );
 });
 

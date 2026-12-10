@@ -1,6 +1,7 @@
 import { EmptyState } from '@/components/ui/empty-state';
 import { ErrorState } from '@/components/ui/error-state';
 import { getBrowserTimeZone, type UtcTimeRange } from '@/lib/time/format';
+import { formatTimeZoneName } from '@/lib/time/zone-name';
 import { groupByLocalDate } from '@/lib/time/group-by-local-date';
 
 import type { BookableSlot } from '../queries';
@@ -52,7 +53,9 @@ export function OpenSlots(props: OpenSlotsProps) {
           firstOpenKey={days[0]?.key ?? null}
           onSelect={props.onChooseDay}
         />
-        <p className="text-sm text-on-surface-variant">Times are shown in {timeZone}.</p>
+        <p className="text-sm text-on-surface-variant">
+          Times are shown in {formatTimeZoneName(timeZone)}.
+        </p>
       </div>
       <div className="min-w-0 flex-1">
         {selectedDay ? (

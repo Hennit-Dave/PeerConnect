@@ -10,7 +10,7 @@ test('the viewer is marked and read in their own zone', () => {
   const person = { fullName: 'Sam', isViewer: true, timeZone: 'America/Chicago' };
   assert.deepEqual(sessionLine(person, START, END, 'en-US'), {
     label: 'Sam (you)',
-    detail: 'Tuesday, Mar 2, 4:00 PM to 5:00 PM, America/Chicago',
+    detail: 'Tuesday, Mar 2, 4:00–5:00 PM, Central Time',
   });
 });
 
@@ -18,7 +18,7 @@ test('the other person is labeled by name, in their zone', () => {
   const person = { fullName: 'Alex', isViewer: false, timeZone: 'Europe/London' };
   assert.deepEqual(sessionLine(person, START, END, 'en-US'), {
     label: 'Alex',
-    detail: 'Tuesday, Mar 2, 10:00 PM to 11:00 PM, Europe/London',
+    detail: 'Tuesday, Mar 2, 10:00–11:00 PM, United Kingdom Time',
   });
 });
 
@@ -26,6 +26,6 @@ test('a person with no stored zone or name gets UTC, the note and the fallback n
   const person = { fullName: null, isViewer: false, timeZone: null };
   assert.deepEqual(sessionLine(person, START, END, 'en-US'), {
     label: 'Unnamed student',
-    detail: 'Tuesday, Mar 2, 10:00 PM to 11:00 PM, UTC (time zone not shared yet)',
+    detail: 'Tuesday, Mar 2, 10:00–11:00 PM, Coordinated Universal Time (time zone not shared yet)',
   });
 });

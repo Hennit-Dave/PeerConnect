@@ -12,7 +12,7 @@ const UNSCHEDULED = { scheduledStartUtc: null, scheduledEndUtc: null };
 test('a scheduled booking reads as a session in the given zone', () => {
   assert.equal(
     bookingSummaryLine({ status: 'confirmed', ...TIMES }, 'Asia/Tokyo', 'en-US'),
-    'Session: Tuesday, Mar 9, 1:00 AM to 2:00 AM (Asia/Tokyo)',
+    'Session: Tuesday, Mar 9, 1:00–2:00 AM (Asia/Tokyo)',
   );
 });
 
