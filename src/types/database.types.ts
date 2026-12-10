@@ -444,6 +444,7 @@ export type Database = {
       book_slot: { Args: { booking_id: string; slot_id: string }; Returns: undefined };
       cancel_booking: { Args: { booking_id: string }; Returns: undefined };
       claim_request: { Args: { request_id: string; tutor_id: string }; Returns: string };
+      complete_booking: { Args: { booking_id: string }; Returns: undefined };
       create_request: {
         Args: { description: string; preferred_times: Json; subject_ids: string[] };
         Returns: string;
@@ -454,6 +455,16 @@ export type Database = {
         Returns: {
           timezone: string;
           user_id: string;
+        }[];
+      };
+      get_call_access: {
+        Args: { p_booking_id: string };
+        Returns: {
+          ends_at: string;
+          opens_at: string;
+          room_url: string;
+          starts_at: string;
+          state: string;
         }[];
       };
       get_own_eligibility: {
