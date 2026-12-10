@@ -8,7 +8,7 @@ This version incorporates every fix agreed on in the Skeptic / Author / Engineer
 
 ## Product Summary
 
-PeerConnect is a peer-to-peer academic tutoring web app (Next.js PWA, mobile-ready later via Capacitor) for college and university students. There is a single account type: any user can toggle between "seeking help" and "offering to tutor" on a per-subject basis. A student posts a help request naming a subject and preferred times; matching tutors are notified, one claims it, which creates a booking; the two coordinate over in-app chat, meet on an embedded Daily.co video call, and rate each other afterward. The platform is open across any school or institution, not limited to one campus, and has no school administration involvement or oversight. Eligibility (college student, 18+) is self-attested at signup, not verified. The entire stack runs on free tiers (Vercel Hobby, Supabase Free, Daily.co Free) with $0 budget and no credit card on file anywhere.
+PeerConnect is a peer-to-peer academic tutoring web app (Next.js PWA, mobile-ready later via Capacitor) for college and university students. There is a single account type: any user can toggle between "seeking help" and "offering to tutor" on a per-subject basis. A student posts a help request naming a subject and preferred times; matching tutors are notified, one claims it, which creates a booking; the two coordinate over in-app chat, meet on an embedded video call, and rate each other afterward. The platform is open across any school or institution, not limited to one campus, and has no school administration involvement or oversight. Eligibility (college student, 18+) is self-attested at signup, not verified. The entire stack runs on free tiers (Vercel Hobby, Supabase Free, Digital Samba free plan) with $0 budget and no credit card on file anywhere.
 
 **FIX APPLIED:** Added "matching tutors are notified" to reflect the new active discovery mechanism, closing the gap between what this summary promised and what the product actually did.
 
@@ -144,8 +144,8 @@ Screen: `/chat`, one page. With no query it lists the user's chats (the other pe
 
 Screen: `/bookings/[id]/call`, reachable once `now() >= scheduled_start_utc - 10 minutes`.
 
-- On booking confirmation, an Edge Function creates a Daily.co room and stores the URL in `bookings.daily_room_url`. The call screen embeds it via Daily's prebuilt iframe.
-- When the call ends (Daily's left-meeting webhook or client-side event), `bookings.status` is set to completed and the client navigates to the rating modal.
+- On booking confirmation, an Edge Function creates a Digital Samba room and stores the URL in `bookings.daily_room_url` (the column keeps its name, R-10). The call screen embeds it in an iframe.
+- When the call ends (the provider's client-side leave event; there is no webhook, R-06), `bookings.status` is set to completed and the client navigates to the rating modal.
 
 ### 10. No-Show Detection (new)
 
@@ -197,10 +197,10 @@ Screen: `/guidelines`, linked from onboarding and the footer.
 
 - **Frontend:** Next.js (App Router), next-pwa for the service worker/offline shell, Tailwind CSS, following the locked design system.
 - **State/data:** Zustand for local/UI state, TanStack Query for all server-state fetching/caching against Supabase.
-- **Backend:** Supabase Postgres for all tables above; Supabase Auth; Supabase Realtime for chat; Edge Functions for nightly availability materialization, request expiry sweep, subject-match notification, hourly no-show sweep, Daily.co room creation, chat rate-limit enforcement, and the report-notification webhook.
+- **Backend:** Supabase Postgres for all tables above; Supabase Auth; Supabase Realtime for chat; Edge Functions for nightly availability materialization, request expiry sweep, subject-match notification, hourly no-show sweep, video room creation, chat rate-limit enforcement, and the report-notification webhook.
 - **Row-Level Security:** every table has RLS policies restricting reads/writes to the relevant participant(s), and every policy additionally requires the acting user's `is_suspended = false` so suspension takes effect immediately, not on session refresh.
 - **Realtime:** RLS must be enabled on `messages` (and any other Realtime-replicated table) so that Realtime broadcasts respect the same booking-scoped access restriction as direct table reads.
-- **Video:** Daily.co free tier, one room per booking, created server-side; the API key is never exposed client-side.
+- **Video:** Digital Samba Embedded free plan (replaced Daily.co, R-10), one room per booking, created server-side; the developer key is never exposed client-side.
 - **Scheduling UI:** react-day-picker; timezone conversion via the browser Intl API; all persisted times in UTC.
 - **Hosting:** Vercel Hobby plan, single production environment, no staging environment.
 - **Optional, non-mandatory:** Sentry free tier for error visibility. Not a required substitution to the locked stack.
@@ -224,7 +224,7 @@ Post-capstone (forward-looking only, not designed or built): if usage outgrew fr
 - Per-account spam caps (5 open requests, chat rate limits) are not resistant to multi-accounting, since there's no identity verification preventing a bad actor from creating additional free accounts. Accepted as a capstone-scale risk, consistent with the broader eligibility gap above.
 - **Report/block has no dedicated moderation team.** Enforcement depends on the developer manually reviewing a `reports` row and flipping `is_suspended` by hand; this works at capstone scale and would not scale past that without real moderation tooling or staff.
 - **next-pwa maintenance risk.** Serwist is the named fallback if PWA behavior becomes unstable mid-build.
-- **Daily.co free-tier cap.** At roughly 165 thirty-minute sessions/month, further video calls will fail to start until the next billing cycle. Accepted as low-probability at capstone demo scale.
+- **Video free-plan cap.** The Digital Samba free plan gives 10,000 participation minutes a month, roughly 165 thirty-minute two-person sessions. Past that, further video calls will fail to start until the quota resets. Digital Samba branding is visible on the free plan. Accepted as low-probability at capstone demo scale.
 - **Open, cross-institution reach without a gatekeeper.** The self-attestation checkbox and reporting flow are the only mitigations against users well outside the intended demographic.
 - **Timezone correctness** depends entirely on correct client-side detection. A misreporting browser will show a wrong local time even though the stored UTC value is correct.
 - The claim race condition and duplicate-booking protection are closed by the `bookings.request_id` unique constraint at the database layer. Any future migration touching `bookings` should explicitly re-verify this constraint remains in place.
@@ -281,7 +281,7 @@ Auth (email + Google), eligibility/onboarding gate, profile CRUD, subject taggin
 Post request, subject-match notification trigger, browse/search requests, atomic claim flow with suspension/block checks, booking creation, availability template + nightly materialization job.
 
 **Phase 3 — Session Delivery**
-In-app chat (with rate limiting and post-completion read-only state), Daily.co video integration, booking confirmation screen with dual-timezone display, reschedule flow with cap and notifications.
+In-app chat (with rate limiting and post-completion read-only state), video integration, booking confirmation screen with dual-timezone display, reschedule flow with cap and notifications.
 
 **Phase 4 — Trust and Feedback**
 Two-sided rating and profile aggregation, report/block flow, RLS-based suspension enforcement, hourly no-show sweep job, in-app notifications.

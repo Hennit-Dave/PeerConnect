@@ -16,13 +16,13 @@
 
 - **UP-01.** Never add a file upload. That means no `<input type="file">`, no drag-and-drop zone, no paste-an-image handler, no Supabase Storage bucket, no signed upload URL and no upload Edge Function. (PRD §8; AGENTS.md Not in the MVP)
 - **UP-02.** Never store files, images or base64 data in a Postgres column, in `notifications.payload`, or in `localStorage` or IndexedDB. User content in the database is text only, within the length caps in database-schema.md DB-17.
-- **UP-03.** Never record a call. Never enable recording, transcription or live streaming on a Daily.co room, and never store a recording (security.md SEC-15). Sessions between students are private.
+- **UP-03.** Never record a call. Never enable recording, transcription or live streaming on a video room, and never store a recording (security.md SEC-15). Sessions between students are private.
 - **UP-04.** Never add avatars, profile photos or cover images. Use the initials avatar (design-system-rule.md DS-17).
 - **UP-05.** Never accept or show attachments, images, GIFs, stickers or link previews in chat (PRD §8).
 
 ### No third parties by accident
 
-- **UP-06.** Load no image, font, script, stylesheet or video from a third-party host at runtime. That includes CDNs, hotlinked images, social widgets and tracking pixels. A request to a third party tells it who visited (AGENTS.md N-18). It also breaks the offline shell. The only third-party resources are the Supabase API and the Daily.co call frame (security.md SEC-13).
+- **UP-06.** Load no image, font, script, stylesheet or video from a third-party host at runtime. That includes CDNs, hotlinked images, social widgets and tracking pixels. A request to a third party tells it who visited (AGENTS.md N-18). It also breaks the offline shell. The only third-party resources are the Supabase API and the Digital Samba call frame (security.md SEC-13).
 - **UP-07.** Serve fonts from this app (design-system-rule.md DS-12) and icons from the one approved icon set. Add no remote icon fonts.
 - **UP-08.** Never cache user content in the service worker or browser storage. The service worker holds only the static app shell (AGENTS.md B-10).
 

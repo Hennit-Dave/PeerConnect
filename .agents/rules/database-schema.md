@@ -50,7 +50,7 @@
   - `reschedule_booking(booking_id, new_slot_id)`: either participant. Check `reschedule_count < 2` and `now() <= scheduled_start_utc - interval '1 hour'` (R-09). Book the new slot atomically, release the old one, increment the count, and notify the other party (N-16).
   - `cancel_booking(booking_id)` and `complete_booking(booking_id)`: exactly as R-02 and R-06 say.
 - **DB-12.** Every `SECURITY DEFINER` function sets `search_path` (for example `SET search_path = public, pg_temp`), uses schema-qualified names, and has its execute right set on purpose: `REVOKE EXECUTE ... FROM PUBLIC, anon;` then `GRANT EXECUTE ... TO authenticated;`. Postgres grants new functions to `PUBLIC` by default. Functions meant for the scheduler or an Edge Function are granted to `service_role` only.
-- **DB-13.** Room creation must not depend on the browser surviving. In Phase 3, trigger `create-daily-room` from the database (`pg_net`) after `book_slot` writes the times and `daily_room_url` is still NULL. Ask Dave to confirm this approach in `docs/QUESTIONS.md` before building it.
+- **DB-13.** Room creation must not depend on the browser surviving. In Phase 3, trigger `create-video-room` from the database (`pg_net`) after `book_slot` writes the times and `daily_room_url` is still NULL. Dave confirmed this approach on 2026-12-09 (`docs/QUESTIONS.md`).
 - **DB-14.** Enable only these extensions: `pg_cron` and `pg_net` (R-03), plus `pgtap` for local tests. Any other extension needs Dave's approval.
 
 ### Realtime
