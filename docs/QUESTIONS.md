@@ -934,3 +934,23 @@ Recommend: A — one helper call each, same look everywhere.
 Meanwhile: Not changed.
 Answer: Dave chose A on 2026-12-10 ("yes"). Queued as a small task after video (3C).
 ```
+
+### Video: is Digital Samba's generated room name random? (raised 2026-12-10)
+
+SEC-15 asks for a provider-generated room name that is confirmed random, not sequential or guessable. `create-video-room` never sends `friendly_url`, so Digital Samba names each room. Its REST docs say only "If you don't provide a friendly_url ... the API will auto-generate one", with examples such as `l5zIyafmlEFMPKA` (15 characters) and `qQJbdgI7tQsUwzhHS2cC5YeOZWwL05FT` (32 characters). They do not say how it is generated. The docs also say the room UUID (`id`) opens the same room. Rooms are `public` (no token), so the URL is the key; it leaves the database only in state `ready` (N-15), and each room holds at most 2 people.
+
+```
+Blocked on: Nothing; built with the provider's name. Needs a yes or no.
+I read: SEC-15, R-10, Digital Samba REST docs (Create room, 2026-12-10)
+Options: A) Accept the provider's name (built; long, mixed-case, looks random) B) Change SEC-15 so create-video-room sends its own 32-character name from crypto.getRandomValues as friendly_url
+Recommend: A — the name looks random and the URL is hidden until 10 minutes before the start; B is a one-line change if you want certainty you can read in our code.
+Meanwhile: Built A. ROOM_SETTINGS in supabase/functions/create-video-room/digital-samba.ts is the one place to change for B.
+```
+
+### Video: the call screen keeps the call after the other person leaves (decision, 2026-12-10)
+
+R-06 completes the session when either person leaves. If the other person leaves first, the session becomes `completed`, but a call already on screen stays open: `/bookings/[id]/call` stops asking the server once it is `ready`, even when the tab regains focus. Reloading the page shows "This session has ended". This keeps the call from vanishing mid-sentence. Say if you want the screen to close the call as soon as the other person has left instead.
+
+### Video: SDK version and console lines (seen 2026-12-10)
+
+`@digitalsamba/embedded-sdk` is pinned at 0.0.59, its `latest` tag; every release is 0.0.x and none is marked alpha, beta or rc. The SDK prints its version with `console.log` when the call opens. A refused `get_call_access` (someone outside the booking) shows the browser's own "400 (Bad Request)" network line in the console, as other refused RPCs do; the screen shows its plain "not available" panel.
