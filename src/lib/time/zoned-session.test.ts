@@ -8,7 +8,7 @@ const END = '2027-03-02T23:00:00Z';
 
 test('a shared zone formats the session in that clock', () => {
   assert.deepEqual(sessionInZone(START, END, 'America/Chicago', 'en-US'), {
-    when: 'Tuesday, Mar 2, 4:00 PM to 5:00 PM',
+    when: 'Tuesday, Mar 2, 4:00–5:00 PM',
     timeZone: 'America/Chicago',
     isShared: true,
   });
@@ -16,7 +16,7 @@ test('a shared zone formats the session in that clock', () => {
 
 test('a missing zone reads as UTC and says it is not shared', () => {
   assert.deepEqual(sessionInZone(START, END, null, 'en-US'), {
-    when: 'Tuesday, Mar 2, 10:00 PM to 11:00 PM',
+    when: 'Tuesday, Mar 2, 10:00–11:00 PM',
     timeZone: 'UTC',
     isShared: false,
   });

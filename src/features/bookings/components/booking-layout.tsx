@@ -1,4 +1,5 @@
 import type { ReactNode, Ref } from 'react';
+import ArrowLeft from 'lucide-react/icons/arrow-left';
 
 import { PageContainer } from '@/components/ui/page-container';
 import { TextLink } from '@/components/ui/text-link';
@@ -9,6 +10,8 @@ type BookingLayoutProps = {
   backToRequestId?: string;
   backLabel?: string;
   headingRef?: Ref<HTMLHeadingElement>;
+  /** Adds the link back to `/bookings` (R-11). */
+  hasSessionsLink?: boolean;
   children: ReactNode;
 };
 
@@ -17,19 +20,26 @@ export function BookingLayout({
   backToRequestId,
   backLabel = 'Back to your request',
   headingRef,
+  hasSessionsLink = false,
   children,
 }: BookingLayoutProps) {
   return (
     <PageContainer>
       <div className="flex flex-col gap-2">
-        {backToRequestId ? (
-          <TextLink
-            href={`/requests/${backToRequestId}`}
-            weight="normal"
-            className="self-start text-sm"
-          >
-            {backLabel}
-          </TextLink>
+        {backToRequestId || hasSessionsLink ? (
+          <div className="flex flex-wrap items-center gap-x-4">
+            {hasSessionsLink ? (
+              <TextLink href="/bookings" weight="normal" className="gap-1 text-sm">
+                <ArrowLeft aria-hidden="true" className="size-4 shrink-0" />
+                All sessions
+              </TextLink>
+            ) : null}
+            {backToRequestId ? (
+              <TextLink href={`/requests/${backToRequestId}`} weight="normal" className="text-sm">
+                {backLabel}
+              </TextLink>
+            ) : null}
+          </div>
         ) : null}
         <h1
           ref={headingRef}

@@ -21,3 +21,19 @@ export const RESCHEDULE_LIMIT_MESSAGE =
 export const RESCHEDULE_CLOSED_MESSAGE =
   'The time can no longer be changed within 1 hour of the start.';
 export const NO_RESCHEDULE_SLOTS_MESSAGE = 'No open times from this tutor right now.';
+
+/** R-11: how many sessions each section of `/bookings` lists. There is no paging. */
+export const SESSIONS_UPCOMING_LIMIT = 25;
+export const SESSIONS_PAST_LIMIT = 20;
+
+export const SESSIONS_EMPTY_COPY =
+  'No sessions yet. When a tutor claims your request, or you claim one, it shows up here.';
+export const SESSIONS_UPCOMING_EMPTY_COPY = 'Nothing coming up.';
+export const SESSIONS_PAST_EMPTY_COPY = 'No past sessions yet.';
+export const SESSIONS_UPCOMING_CAP_COPY = `Showing your next ${SESSIONS_UPCOMING_LIMIT} sessions.`;
+export const SESSIONS_PAST_CAP_COPY = `Showing your ${SESSIONS_PAST_LIMIT} most recent past sessions.`;
+export const SESSION_WAITING_FOR_TIME_COPY = 'Waiting for a time';
+/** A closed session that never had a time, such as one cancelled before a time was picked. */
+export const SESSION_NO_TIME_COPY = 'No time was set';
+export const SESSION_STUDENT_PICKS_COPY = 'The student picks a time';
+export const SESSION_TOO_CLOSE_COPY = 'Too close to the start to reschedule';

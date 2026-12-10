@@ -1,0 +1,34 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+
+import { formatTimeZoneName } from './zone-name';
+
+const WINTER = '2026-12-14T17:00:00Z';
+const SUMMER = '2027-07-14T17:00:00Z';
+
+test('names a zone in plain words instead of its id', () => {
+  assert.equal(formatTimeZoneName('America/Los_Angeles', 'en-US', WINTER), 'Pacific Time');
+  assert.equal(formatTimeZoneName('America/Chicago', 'en-US', WINTER), 'Central Time');
+  assert.equal(formatTimeZoneName('Africa/Lagos', 'en-US', WINTER), 'West Africa Time');
+});
+
+test('the generic name stays the same across daylight saving', () => {
+  assert.equal(
+    formatTimeZoneName('America/Los_Angeles', 'en-US', SUMMER),
+    formatTimeZoneName('America/Los_Angeles', 'en-US', WINTER),
+  );
+});
+
+test('falls back to the long name when the generic one is only an offset', () => {
+  // Intl gives "GMT+00:00" as the generic name of UTC.
+  assert.equal(formatTimeZoneName('UTC', 'en-US', WINTER), 'Coordinated Universal Time');
+});
+
+test('a zone Intl does not know, or a bad moment, keeps the id instead of throwing', () => {
+  assert.equal(formatTimeZoneName('Not/AZone', 'en-US', WINTER), 'Not/AZone');
+  assert.equal(formatTimeZoneName('America/Chicago', 'en-US', 'not-a-time'), 'America/Chicago');
+});
+
+test('works without a moment, using the current one', () => {
+  assert.equal(formatTimeZoneName('America/Chicago', 'en-US'), 'Central Time');
+});

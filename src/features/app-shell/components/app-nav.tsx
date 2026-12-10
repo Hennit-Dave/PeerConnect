@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { ComponentType, ReactNode, SVGProps } from 'react';
+import CalendarCheck from 'lucide-react/icons/calendar-check';
 import CalendarClock from 'lucide-react/icons/calendar-clock';
 import ClipboardList from 'lucide-react/icons/clipboard-list';
 import MessageCircle from 'lucide-react/icons/message-circle';
@@ -24,7 +25,7 @@ type NavLinkProps = {
 };
 
 /*
- * Below `sm` the nav is a pill floating over the bottom of the page: four equal cells with
+ * Below `sm` the nav is a pill floating over the bottom of the page: five equal cells with
  * the icon above a short label, and the current cell is a pill inside it. From `sm` it is the top row, and from `lg` the sidebar.
  * While a text field has focus (an on-screen keyboard is likely open) the bar steps aside;
  * `group/shell` is on the shell's outer element.
@@ -63,7 +64,7 @@ export function AppNav({ viewerId }: AppNavProps) {
 
   return (
     <nav aria-label="Main" className={NAV_CLASS}>
-      <ul className="grid grid-cols-4 gap-1 sm:flex sm:items-center lg:flex-col lg:items-stretch">
+      <ul className="grid grid-cols-5 gap-1 sm:flex sm:items-center lg:flex-col lg:items-stretch">
         <li className="min-w-0">
           <NavLink href="/requests" isCurrent={current === 'requests'} icon={ClipboardList}>
             Requests
@@ -75,13 +76,18 @@ export function AppNav({ viewerId }: AppNavProps) {
           </NavLink>
         </li>
         <li className="min-w-0">
+          <NavLink href="/bookings" isCurrent={current === 'sessions'} icon={CalendarCheck}>
+            Sessions
+          </NavLink>
+        </li>
+        <li className="min-w-0">
           <NavLink href="/chat" isCurrent={current === 'chat'} icon={MessageCircle}>
             Chat
           </NavLink>
         </li>
         <li className="min-w-0 sm:flex-1 sm:max-w-52 lg:max-w-none">
           <NavLink href={`/profile/${viewerId}`} isCurrent={current === 'profile'} icon={User}>
-            {/* The phone cell is a quarter of the bar, so it keeps the short label. */}
+            {/* The phone cell is a fifth of the bar, so it keeps the short label. */}
             <span className={fullName ? 'sm:hidden' : undefined}>Profile</span>
             {fullName ? (
               <span className="hidden min-w-0 truncate sm:inline">

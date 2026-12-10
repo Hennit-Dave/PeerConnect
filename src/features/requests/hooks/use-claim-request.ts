@@ -2,6 +2,7 @@
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
+import { bookingKeys } from '@/features/bookings/keys';
 import { createClient } from '@/lib/supabase/browser';
 
 import { ClaimRequestError, toClaimRequestError } from '../error-messages';
@@ -14,6 +15,8 @@ export function useClaimRequest(viewerId: string) {
     void queryClient.invalidateQueries({ queryKey: requestKeys.openListPrefix(viewerId) });
     void queryClient.invalidateQueries({ queryKey: requestKeys.ownList(viewerId) });
     void queryClient.invalidateQueries({ queryKey: requestKeys.detail(viewerId, requestId) });
+    // A claim creates a booking, which the Sessions list shows (R-11).
+    void queryClient.invalidateQueries({ queryKey: bookingKeys.sessions(viewerId) });
   }
 
   return useMutation({

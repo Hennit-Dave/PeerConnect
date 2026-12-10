@@ -41,6 +41,7 @@ export function useBookSlot(viewerId: string, requestId: string) {
       queryClient.removeQueries({ queryKey: bookingKeys.detail(viewerId, bookingId) });
       void queryClient.invalidateQueries({ queryKey: bookingKeys.openSlots(viewerId, tutorId) });
       void queryClient.invalidateQueries({ queryKey: requestKeys.detail(viewerId, requestId) });
+      void queryClient.invalidateQueries({ queryKey: bookingKeys.sessions(viewerId) });
     },
   });
 }

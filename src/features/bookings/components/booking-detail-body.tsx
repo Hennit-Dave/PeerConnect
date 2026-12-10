@@ -16,6 +16,8 @@ import { ReschedulePanel } from './reschedule-panel';
 type BookingDetailBodyProps = {
   booking: ParticipantBooking;
   viewerId: string;
+  /** Open the picker straight away, as the Reschedule action on `/bookings` asks. */
+  shouldOpenReschedule: boolean;
   cancelBooking: ReturnType<typeof useCancelBooking>;
   rescheduleBooking: ReturnType<typeof useRescheduleBooking>;
 };
@@ -24,10 +26,13 @@ type BookingDetailBodyProps = {
 export function BookingDetailBody({
   booking,
   viewerId,
+  shouldOpenReschedule,
   cancelBooking,
   rescheduleBooking,
 }: BookingDetailBodyProps) {
-  const [isPicking, setIsPicking] = useState(false);
+  // Only a wish: the picker opens only while the reschedule option is 'available', and
+  // otherwise the same sentence as always takes its place.
+  const [isPicking, setIsPicking] = useState(shouldOpenReschedule);
   const alertRef = useRef<HTMLParagraphElement>(null);
   const rescheduleButtonRef = useRef<HTMLButtonElement>(null);
   const pickerHeadingRef = useRef<HTMLHeadingElement>(null);

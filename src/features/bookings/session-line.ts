@@ -1,4 +1,5 @@
 import { displayName } from '@/features/profile/display-name';
+import { formatTimeZoneName } from '@/lib/time/zone-name';
 import { sessionInZone } from '@/lib/time/zoned-session';
 
 export const ZONE_NOT_SHARED_NOTE = 'time zone not shared yet';
@@ -9,7 +10,10 @@ export type SessionPerson = {
   timeZone: string | null;
 };
 
-/** One participant's line on the booking screen: who, then the session in their clock (DS-15). */
+/**
+ * One participant's line on the booking screen: who, then the session in their clock with the
+ * zone in plain words, "Pacific Time" rather than "America/Los_Angeles" (DS-15).
+ */
 export function sessionLine(
   person: SessionPerson,
   startUtc: string,
@@ -22,6 +26,6 @@ export function sessionLine(
 
   return {
     label: person.isViewer ? `${name} (you)` : name,
-    detail: `${session.when}, ${session.timeZone}${note}`,
+    detail: `${session.when}, ${formatTimeZoneName(session.timeZone, locale, startUtc)}${note}`,
   };
 }

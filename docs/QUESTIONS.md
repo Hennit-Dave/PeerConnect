@@ -908,3 +908,27 @@ Options: A) Trigger `create-daily-room` from the database with `pg_net` after `b
 Recommend: A — room creation does not depend on the browser surviving.
 Answer: Dave confirmed A on 2026-12-09 ("yes, do it from the database").
 ```
+
+### Sessions list: "too close" line vs R-11 wording (raised 2026-12-10)
+
+R-11 in AGENTS.md says a card shows "nothing when the session is closed or the cut-off has passed". The Phase 3E task (Dave, 2026-12-10) asks for the plain line "Too close to the start to reschedule" once the cut-off has passed. The card follows the task: it shows that line, with no button. A closed session (past, or a session in progress) shows nothing, as R-11 says.
+
+```
+Blocked on: Nothing; built as the task asked. Needs a yes or no.
+I read: R-11, R-09, Phase 3E task text
+Options: A) Keep the "Too close to the start to reschedule" line (as built) B) Show nothing after the cut-off, as R-11 reads
+Recommend: A — it tells the person why there is no button; if kept, R-11's wording could say so.
+Meanwhile: Built A. One constant (`SESSION_TOO_CLOSE_COPY`) and one branch in `sessionCardAction` to change for B.
+```
+
+### Raw zone names left on three screens (seen 2026-12-10)
+
+Phase 3E added `formatTimeZoneName` (`src/lib/time/zone-name.ts`) and used it on `/bookings/[id]`, the slot picker note and the Sessions cards, as asked. Three other places still show the IANA id: the "Session: … (America/Los_Angeles)" line on `/requests/[id]` (`booking-summary-line.ts`), "Times are in your time zone: …" in the preferred-times picker on `/requests/new`, and "Times are in …" on `/availability`. The slot buttons on the picker also still read "1:00 PM to 2:00 PM", while session lines now read "1:00–2:00 PM".
+
+```
+Blocked on: Nothing; outside this task.
+I read: B-07, N-20, DS-15
+Options: A) Use `formatTimeZoneName` in those three places, and the en dash in the slot buttons, in one small task B) Leave them
+Recommend: A — one helper call each, same look everywhere.
+Meanwhile: Not changed.
+```

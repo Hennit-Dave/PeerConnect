@@ -33,6 +33,7 @@ export function useCancelBooking(viewerId: string, bookingId: string) {
       void queryClient.invalidateQueries({ queryKey: bookingKeys.openSlots(viewerId, tutor.id) });
       void queryClient.invalidateQueries({ queryKey: requestKeys.detail(viewerId, requestId) });
       void queryClient.invalidateQueries({ queryKey: requestKeys.ownList(viewerId) });
+      void queryClient.invalidateQueries({ queryKey: bookingKeys.sessions(viewerId) });
     },
   });
 }
