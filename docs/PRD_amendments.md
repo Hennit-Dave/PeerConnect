@@ -6,10 +6,10 @@ Paste each item under the section named. They match AGENTS.md rules R-01 to R-06
 - The booking row created by `claim_request` has `scheduled_start_utc` and `scheduled_end_utc` set to NULL (both columns nullable) and `status = 'confirmed'`. NULL times mean the booking is waiting for a time. The requester then books a slot on `/requests/[id]/book`.
 
 **§7 Scheduling and Booking** (R-01)
-- `/requests/[id]/book` is built in Phase 2. Booking a slot writes the scheduled times and triggers Daily room creation (§9).
+- `/requests/[id]/book` is built in Phase 2. Booking a slot writes the scheduled times and triggers video room creation (§9).
 
 **§9 Embedded Video Call** (R-01, R-06)
-- The Daily.co room is created when the slot is booked, not when the request is claimed.
+- The video room is created when the slot is booked, not when the request is claimed.
 - A database function `complete_booking(booking_id)` sets `status = 'completed'`. Only a participant can call it, only after `scheduled_start_utc`, and only while `status = 'confirmed'`. The client calls it when a participant leaves the call, then shows the rating modal. A dropped connection therefore counts as completed (accepted).
 
 **New: cancel flows** (R-02), add under §6 or §13

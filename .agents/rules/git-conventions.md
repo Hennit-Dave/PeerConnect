@@ -19,7 +19,7 @@
 
 ### Secrets
 
-- **GIT-03.** Before every commit, read `git diff --staged` and confirm it contains no secret: a key, token, password, `.env*` file, service-role key, Daily.co API key, webhook secret or JWT (AGENTS.md N-17). The first commit of the project includes a `.gitignore` that covers every pattern in GIT-08.
+- **GIT-03.** Before every commit, read `git diff --staged` and confirm it contains no secret: a key, token, password, `.env*` file, service-role key, video provider developer key, webhook secret or JWT (AGENTS.md N-17). The first commit of the project includes a `.gitignore` that covers every pattern in GIT-08.
 - **GIT-04.** If a secret has been committed, even on a local branch, stop. Do not just delete it in a new commit, because history keeps it. Tell Dave what was exposed and which key to rotate, then wait.
 
 ### Protecting work and instructions
@@ -45,7 +45,7 @@
   ```
 
   Types: `feat`, `fix`, `db` (migrations, policies, functions), `test`, `docs`, `refactor`, `chore`. The scope is a feature or folder (`requests`, `chat`, `rls`, `deps`). The `Refs:` line lists the PRD sections and the rule IDs the change implements or touches. A commit with no `Refs:` line fails review.
-- **GIT-12.** If your tool or environment adds a trailer to the commit message (for example a co-author line), keep it. Do not remove or rewrite it.
+- **GIT-12.** Never add a `Co-Authored-By` line, a "Generated with" line or any other attribution trailer to a commit message, a pull request description or a git command (Dave, 2026-12-10). If your tool or environment adds one, remove it before the commit is made.
 - **GIT-13.** The pull request description is the end-of-task report from AGENTS.md section 6, unchanged in shape. A pull request without it is not ready.
 
 ---

@@ -18,7 +18,7 @@ Read this whole file before every task. It tells you **how to behave**. The PRD 
   | `.agents/rules/database-schema.md` | `DB-` | any migration, RLS policy, database function, trigger, or code that reads or writes a table |
   | `.agents/rules/design-system-rule.md` | `DS-` | any screen, `src/components/ui/` component, Tailwind setup, or interface text |
   | `.agents/rules/git-conventions.md` | `GIT-` | your first commit or branch in a session, and any git command that changes history |
-  | `.agents/rules/security.md` | `SEC-` | auth, sessions, Edge Functions, forms or user-written text, `next.config`, middleware, environment variables, Daily.co, or any new personal data |
+  | `.agents/rules/security.md` | `SEC-` | auth, sessions, Edge Functions, forms or user-written text, `next.config`, middleware, environment variables, the video provider, or any new personal data |
   | `.agents/rules/uploads-and-storage.md` | `UP-` | any file input, image, attachment, avatar, recording, storage, static asset, font, script or embed |
 
   If a rules file conflicts with this file, this file wins. If it conflicts with the PRD on WHAT to build, the PRD wins. Stop and ask (U-01).
@@ -44,7 +44,7 @@ Only Dave edits the line above. Never change it yourself.
 
 PeerConnect is a peer-to-peer academic tutoring web app (Next.js PWA, wrapped for iOS and Android later with Capacitor). It is for college and university students aged 18 or older, at any school. There is one account type. Each user chooses, subject by subject, whether they are seeking help or offering to tutor.
 
-The flow is fixed: a student posts a help request → matching tutors are notified → one tutor claims it, which creates a booking → the two coordinate in in-app chat → they meet on an embedded Daily.co video call → they rate each other.
+The flow is fixed: a student posts a help request → matching tutors are notified → one tutor claims it, which creates a booking → the two coordinate in in-app chat → they meet on an embedded video call (Digital Samba, R-10) → they rate each other.
 
 - **Version being built:** the MVP only, as defined by the five phases in the PRD roadmap. Solo developer (Dave). Capstone project. $0 budget. No credit card on file anywhere.
 - **Source of truth:** `docs/PRD.md` (from `PeerConnect_PRD_Revised`). If any other document, chat message or your own memory disagrees with it, the PRD wins on WHAT.
@@ -57,7 +57,7 @@ The flow is fixed: a student posts a help request → matching tutors are notifi
 |---|---|---|
 | 1 | Foundation | §1 auth and eligibility gate, §2 profile and subject tagging, §14 Guidelines page, plus the signed-out landing page at `/` (R-07) |
 | 2 | Core Loop | §3 post request, §4 subject-match notification, §5 browse, §6 claim flow, booking creation, availability template (`/availability`) and nightly materialization job, the slot-booking screen `/requests/[id]/book` (R-01), and request cancel plus the `cancel_booking` function (R-02) |
-| 3 | Session Delivery | §8 chat, §9 video (including `create-daily-room`, wired to slot booking, and `complete_booking`), §7 booking confirmation screen with dual-timezone display and the booking cancel button, §13 reschedule |
+| 3 | Session Delivery | §8 chat, §9 video (including `create-video-room`, wired to slot booking, and `complete_booking`), §7 booking confirmation screen with dual-timezone display and the booking cancel button, §13 reschedule |
 | 4 | Trust and Feedback | §11 ratings, §12 report/block and suspension screen, §10 no-show sweep, §15 `/notifications` screen |
 | 5 | Polish and Demo | PWA hardening, cross-device QA, wake the Supabase project before a demo, optional Sentry, Capacitor (stretch) |
 
@@ -89,7 +89,7 @@ The flow is fixed: a student posts a help request → matching tutors are notifi
 | Local UI state | Zustand |
 | Server state | TanStack Query, for every Supabase fetch |
 | Backend | Supabase: Postgres, Auth (email/password and Google OAuth), Realtime, Edge Functions |
-| Video | Daily.co free tier, prebuilt iframe, one room per booking, created server-side |
+| Video | Digital Samba Embedded free plan, iframe embed, one room per booking, created server-side (R-10, replaced Daily.co) |
 | Scheduling UI | `react-day-picker`. Timezones through the browser Intl API only. All stored times are UTC. |
 | Scheduler | Supabase `pg_cron` with `pg_net`, calling the Edge Functions (R-03) |
 | Hosting | Vercel Hobby, single production environment, no staging |
@@ -108,7 +108,7 @@ The flow is fixed: a student posts a help request → matching tutors are notifi
   - Vercel Cron. Hobby allows once per day only (R-03).
   - Any paid service, any service that needs a credit card, and any service outside the locked list.
 - **L-03.** Do not add a UI component library (shadcn, MUI, Chakra and similar). Build components with Tailwind and the tokens. (set by this file)
-- **L-04.** Do not add a runtime dependency that is not in the locked stack without Dave's approval. Ask first with the section 7 question format. Dev-only tooling for lint, types and tests is allowed. So are the official client packages of a locked tool (for example `@supabase/supabase-js`, `@supabase/ssr`, `@tanstack/react-query`, `@daily-co/daily-js`). (set by this file)
+- **L-04.** Do not add a runtime dependency that is not in the locked stack without Dave's approval. Ask first with the section 7 question format. Dev-only tooling for lint, types and tests is allowed. So are the official client packages of a locked tool (for example `@supabase/supabase-js`, `@supabase/ssr`, `@tanstack/react-query`, `@digitalsamba/embedded-sdk`). (set by this file)
 
 ### Database design
 
@@ -129,7 +129,7 @@ The flow is fixed: a student posts a help request → matching tutors are notifi
   - Postgres function `create_request(description, preferred_times, subject_ids)` (PRD §3, §4). It is the only way to create a request, and it sends the matching notifications by calling the private function `private.notify_matching_tutors`. Dave approved both on 2026-12-03: the database option replaces the `notify-matching-tutors` Edge Function (PRD §4 allows a trigger or an Edge Function).
   - Postgres functions `cancel_booking(booking_id)` (R-02) and `complete_booking(booking_id)` (R-06)
   - Postgres functions `book_slot(booking_id, slot_id)` and `reschedule_booking(booking_id, new_slot_id)`, because N-09 and N-16 need one transaction each (details in `.agents/rules/database-schema.md` DB-11)
-  - Edge Functions: `materialize-availability` (nightly, §7), `expire-requests` (daily, §3), `sweep-no-shows` (hourly, §10), `create-daily-room` (§9), `limit-chat-rate` (§8, a database trigger is allowed), `notify-report` (§12)
+  - Edge Functions: `materialize-availability` (nightly, §7), `expire-requests` (daily, §3), `sweep-no-shows` (hourly, §10), `create-video-room` (§9), `limit-chat-rate` (§8, a database trigger is allowed), `notify-report` (§12)
   - The triggers and helper functions that the never-rules in section 3 require are allowed. So is the trigger that creates a `profiles` row for each new auth user. They are not new features.
 
 ### Design system
@@ -205,12 +205,12 @@ The flow is fixed: a student posts a help request → matching tutors are notifi
   - A trigger recalculates the ratee's `avg_rating` and `rating_count` on insert.
 
   (PRD §11; limiting ratings to `completed` bookings is set by this file, because the PRD only says the modal follows the call)
-- **N-15.** Never let a call start early or on the client's clock. `/bookings/[id]/call` opens only when the server's `now() >= scheduled_start_utc - 10 minutes`. Never put the Daily.co API key in client code. Create the room only in `create-daily-room`, one per booking. (PRD §9, Tech)
+- **N-15.** Never let a call start early or on the client's clock. `/bookings/[id]/call` opens only when the server's `now() >= scheduled_start_utc - 10 minutes`. Never put the video provider's developer key in client code. Create the room only in `create-video-room`, one per booking. (PRD §9, Tech)
 - **N-16.** Never allow more than 2 reschedules per booking, and never allow one less than 1 hour before `scheduled_start_utc` (R-09). Enforce `reschedule_count < 2` in the database. A reschedule releases the old `availability_slots` row, books the new one atomically (N-09), increments `reschedule_count`, and writes a notification to the other party. Use only the cut-off in R-09 and invent no other. (PRD §13)
 
 ### Privacy and data
 
-- **N-17.** Never expose secrets. Never put the Supabase service-role key, the Daily.co API key or any webhook secret in client code or in a `NEXT_PUBLIC_*` variable. Never commit `.env*` files. Verify the sender of every incoming webhook before acting on it. (PRD Tech; webhook verification is set by this file)
+- **N-17.** Never expose secrets. Never put the Supabase service-role key, the Digital Samba developer key or any webhook secret in client code or in a `NEXT_PUBLIC_*` variable. Never commit `.env*` files. Verify the sender of every incoming webhook before acting on it. (PRD Tech; webhook verification is set by this file)
 - **N-18.** Never add analytics, tracking pixels, session recording, fingerprinting or ads. Success metrics are plain SQL queries Dave runs by hand. (PRD Business Model, Success Metrics)
 - **N-19.** Never send a notification outside the app. Notifications are `notifications` rows plus the in-app bell, nothing else. The one outbound message is the developer alert for a new `reports` row (`notify-report`, email or Slack webhook). Supabase Auth's own sign-up and password-reset emails are not notifications and are allowed. (PRD §12, §15)
 - **N-20.** Never store times in a local timezone. Persist UTC only. Convert to a user's timezone for display only, with the browser Intl API. The booking confirmation screen shows the session time in both parties' local time, each labeled by name. (PRD §7, Tech)
@@ -257,7 +257,7 @@ supabase/
     materialize-availability/
     expire-requests/
     sweep-no-shows/
-    create-daily-room/
+    create-video-room/
     limit-chat-rate/
     notify-report/
     _shared/                  helpers used by more than one function (guard.ts)
@@ -296,7 +296,7 @@ Do not add another page route. Three technical routes are allowed, and all are s
 - **B-03.** Files in `src/app/` compose feature components and set up the route. They contain no Supabase calls and no business logic. The one exception is `src/app/auth/callback/route.ts`, the route handler that B-01 allows: it must call Supabase to finish sign-in (Dave, 2026-12-09).
 - **B-04.** Server state lives in TanStack Query only. Zustand holds UI state only, never fetched data.
 - **B-05.** `supabase/functions/` and `src/` never import from each other. Share only through the database and the generated types.
-- **B-06.** Daily.co is touched in exactly two places: the `create-daily-room` function and one call component. Nothing else imports the Daily SDK.
+- **B-06.** The video provider (Digital Samba) is touched in exactly two places: the `create-video-room` function and one call component. Nothing else imports its SDK.
 - **B-07.** `src/lib/time` is the only place that converts or formats time. No other file calls `toLocaleString`, `Intl.DateTimeFormat` or date math on stored values.
 - **B-08.** Only `src/lib/supabase/` creates Supabase clients.
 - **B-09.** Keep the web code Capacitor-compatible. No server-only assumptions in client features, and no APIs that a wrapped webview lacks.
@@ -429,7 +429,7 @@ The PRD was silent or contradictory on these seven points. Dave decided each one
   - `claim_request` creates the `bookings` row with `scheduled_start_utc` and `scheduled_end_utc` both NULL and `status = 'confirmed'`. Both columns are nullable. NULL times mean "waiting for a time". Add no new status value (L-11).
   - Chat is live from the moment the booking row exists (§8).
   - The requester picks a slot on `/requests/[id]/book`, built in Phase 2. Booking the slot (`book_slot`, N-09) writes both times.
-  - `create-daily-room` runs when the slot is booked and stores `daily_room_url`. Build it in Phase 3 and wire it to slot booking then.
+  - `create-video-room` runs when the slot is booked and stores `daily_room_url`. Build it in Phase 3 and wire it to slot booking then.
   - `sweep-no-shows` never touches a booking with NULL times. The call screen needs both times and a room.
 - **R-02. Cancel flows (gap in §3, §6).**
   - Build `cancel_booking(booking_id)` as a database function. Only the booking's two participants may call it. It works only while `status = 'confirmed'`, and either before `scheduled_start_utc` or while the times are NULL.
@@ -448,7 +448,7 @@ The PRD was silent or contradictory on these seven points. Dave decided each one
 - **R-06. End of call (gap in §9).**
   - Build `complete_booking(booking_id)` as a database function. Only a participant may call it, only after `scheduled_start_utc`, and only while `status = 'confirmed'`. Calling it twice is harmless.
   - The client calls it when a participant leaves the call, then shows the rating modal. The client never writes `bookings.status` directly.
-  - Known trade-off, accepted: if a participant's connection drops, the session counts as completed. Do not build a Daily webhook for this.
+  - Known trade-off, accepted: if a participant's connection drops, the session counts as completed. Do not build a video-provider webhook for this.
 
 - **R-08. Eligibility as a modal (Dave, 2026-12-01).** Amends PRD §1 and N-01. Dave chose this in chat: "the eligibility page should be attached to the create account page and not having its own page, it should be a pop up modal in whatever screen."
   - There is no eligibility page. A signed-in user who has not confirmed eligibility sees a blocking modal on whatever gated screen they open first (after email confirmation, Google sign-in or a password reset). The sign-up form has no eligibility step.
@@ -472,6 +472,17 @@ The PRD was silent or contradictory on these seven points. Dave decided each one
   - A reschedule is allowed only until 1 hour before `scheduled_start_utc`. `reschedule_booking` checks this against the server's `now()`, never the client's clock (N-16).
   - Only a `confirmed` booking with both times set can be rescheduled. A booking still waiting for a time uses "Pick a time" (`book_slot`), not reschedule.
   - The "Reschedule" button on `/bookings/[id]` is hidden from 1 hour before the start. Cancel (R-02) is unchanged and still works until the start.
+
+- **R-10. Video provider (Dave, 2026-12-10).** Replaces Daily.co with Digital Samba Embedded. Amends PRD §9, PRD Tech and Risks, the Video row in L-00, L-14, N-15, N-17, B-06, SEC-05, SEC-14 and SEC-15. Reason: Daily.co's dashboard asks for a credit card before its API can be used, and N-22 and L-02 forbid a card. Digital Samba's free plan asked for none when Dave signed up on 2026-12-10, and two people joined one room.
+  - Provider: Digital Samba Embedded, free plan, 10,000 participation minutes a month. Team subdomain `peerconnect.digitalsamba.com`.
+  - Rooms: one per booking, created server-side by the Edge Function `create-video-room` (renamed from `create-daily-room`; folder `supabase/functions/create-video-room/`), triggered from the database after `book_slot` writes the times (DB-13, confirmed 2026-12-09).
+  - The column stays `bookings.daily_room_url` (L-10). It now holds the Digital Samba room URL. Do not rename it without Dave's approval.
+  - Secrets: `DIGITAL_SAMBA_TEAM_ID` and `DIGITAL_SAMBA_DEVELOPER_KEY`, only in Supabase secrets, and for local runs only in the untracked `supabase/.env.local` (SEC-05, N-17). Dave creates and sets them himself. The agent never sees them.
+  - Room settings (SEC-15): a maximum of 2 participants, recording, transcription and live streaming off, and a provider-generated name that is not guessable. Read Digital Samba's current REST documentation first and do not guess property names. If a setting does not exist, or the generated name is guessable, stop and ask (U-01).
+  - Call frame: a plain iframe or the official `@digitalsamba/embedded-sdk` (an official client package of a locked tool, L-04). The SDK is imported only in the one call component (B-06). Permissions are `camera; microphone; autoplay; display-capture` (SEC-14) and the CSP `frame-src` allows `https://*.digitalsamba.com` and nothing else for video. The client-side leave event calls `complete_booking` (R-06). There is no provider webhook.
+  - Free-plan limits: Digital Samba branding is visible. At the 10,000-minute cap, new calls fail until the quota resets (PRD Risks). If Digital Samba ever asks for a card or payment to continue, stop (N-22, U-01).
+  - Unchanged: the N-15 timing rule (the call opens at the server's `now() >= scheduled_start_utc - 10 minutes`), N-11, R-06 and the DB-13 approach.
+  - Do not use the Daily.co API or create a Daily.co key.
 
 ### Resolved item
 
