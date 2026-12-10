@@ -57,7 +57,7 @@ The flow is fixed: a student posts a help request → matching tutors are notifi
 |---|---|---|
 | 1 | Foundation | §1 auth and eligibility gate, §2 profile and subject tagging, §14 Guidelines page, plus the signed-out landing page at `/` (R-07) |
 | 2 | Core Loop | §3 post request, §4 subject-match notification, §5 browse, §6 claim flow, booking creation, availability template (`/availability`) and nightly materialization job, the slot-booking screen `/requests/[id]/book` (R-01), and request cancel plus the `cancel_booking` function (R-02) |
-| 3 | Session Delivery | §8 chat, §9 video (including `create-video-room`, wired to slot booking, and `complete_booking`), §7 booking confirmation screen with dual-timezone display and the booking cancel button, §13 reschedule |
+| 3 | Session Delivery | §8 chat, §9 video (including `create-video-room`, wired to slot booking, and `complete_booking`), §7 booking confirmation screen with dual-timezone display and the booking cancel button, the Sessions list `/bookings` (R-11), §13 reschedule |
 | 4 | Trust and Feedback | §11 ratings, §12 report/block and suspension screen, §10 no-show sweep, §15 `/notifications` screen |
 | 5 | Polish and Demo | PWA hardening, cross-device QA, wake the Supabase project before a demo, optional Sentry, Capacitor (stretch) |
 
@@ -147,6 +147,7 @@ The flow is fixed: a student posts a help request → matching tutors are notifi
   | Status badges (request and booking status) | Dub |
   | Chat input | Attio |
   | Chat after a match | Tinder, "Writing message after match" journey |
+  | Sessions list (`/bookings`) | Mobbin screens in Dave's collection "PeerConnect – chat, booking and app shell": TheFork and Peerspace (phone), Lyssna and Calendly (web). Upcoming and Past sections, a card per session with its action |
   | Landing page (`/`) | `find_ui_materials` (website design systems), then `get_journey` for the sign-up flow |
   | `/login`, `/signup`, forgot and reset password views | Mobbin web screens in Dave's collection "PeerConnect – login, sign-up, reset password" (split layout with illustration, centred card, Google-first stack, reset flow); uxkin `get_journey` for the reset sequence |
 
@@ -283,9 +284,11 @@ public/                       icons and PWA manifest
 
 ### Routes (exactly these)
 
-`/signup`, `/login`, `/profile/[userId]`, `/profile/edit`, `/requests/new`, `/requests`, `/requests/[id]`, `/availability`, `/requests/[id]/book`, `/bookings/[id]`, `/chat`, `/bookings/[id]/call`, `/guidelines`, `/notifications`.
+`/signup`, `/login`, `/profile/[userId]`, `/profile/edit`, `/requests/new`, `/requests`, `/requests/[id]`, `/availability`, `/requests/[id]/book`, `/bookings`, `/bookings/[id]`, `/chat`, `/bookings/[id]/call`, `/guidelines`, `/notifications`.
 
 `/chat` (approved by Dave, 2026-12-09) is one page: it lists the viewer's chats, and shows one conversation when the URL is `/chat?booking=<booking id>`. Chat does not live inside `/bookings/[id]`. Do not add a page per chat.
+
+`/bookings` (approved by Dave, 2026-12-10, R-11) is one page, called "Sessions" in the signed-in nav: it lists the viewer's own bookings, whether they are the tutor or the requester. `/bookings/[id]` stays the detail page. Do not add a page per list or per filter.
 
 Do not add another page route. Three technical routes are allowed, and all are set by this file: `/` renders the landing page for signed-out visitors and redirects to `/requests` for signed-in users (R-07), `/auth/callback` is the route handler that finishes OAuth and email-confirmation sign-in (B-01), and `/onboarding/eligibility` is an internal rewrite target that renders only the eligibility modal (R-08). It is never linked or redirected to, and a direct visit redirects to `/`.
 
@@ -483,6 +486,13 @@ The PRD was silent or contradictory on these seven points. Dave decided each one
   - Free-plan limits: Digital Samba branding is visible. At the 10,000-minute cap, new calls fail until the quota resets (PRD Risks). If Digital Samba ever asks for a card or payment to continue, stop (N-22, U-01).
   - Unchanged: the N-15 timing rule (the call opens at the server's `now() >= scheduled_start_utc - 10 minutes`), N-11, R-06 and the DB-13 approach.
   - Do not use the Daily.co API or create a Daily.co key.
+
+- **R-11. Sessions list (Dave, 2026-12-10).** Adds the route `/bookings` and amends PRD §7. Dave found that a tutor has no way back to a claimed booking: a claimed request leaves the tutor's `/requests` list, and nothing else links to `/bookings/[id]`. Dave said: "there can also be a screen for the tutor for bookings for the recent ones and the old ones and under that the rescheduling can be there."
+  - One page, `/bookings`, labelled "Sessions" in the signed-in nav between Availability and Chat. It lists every booking the viewer is part of, as tutor or as requester, with a plain label saying which.
+  - Two sections: Upcoming (status `confirmed`, with no time yet or an end time still in the future) and Past (everything else: `completed`, `cancelled`, `no_show`, and a `confirmed` booking whose end time has passed). Each has loading, empty and error states (C-14).
+  - Each card shows the other person's name, the subject, the session time in the viewer's own time zone through `src/lib/time` (B-07), the status, and the reschedule state: "N reschedules left" with a Reschedule action, "No reschedules left" in plain words when the limit is used, nothing when the session is closed or the cut-off has passed. A session still waiting for a time shows "Pick a time" for the requester. Reschedule opens the existing picker on `/bookings/[id]`. The database stays the authority (R-09, N-16); the card only mirrors it.
+  - No new table, column or enum value (L-10, L-11). Participants already read their own bookings (N-11). Any server value the card needs that the current queries do not return is added in a new migration only if truly required, and reported.
+  - Unchanged: R-01, R-02, R-09, N-16 and every other rule.
 
 ### Resolved item
 

@@ -9,6 +9,7 @@
   },
   "scripts": {
     "dev": "next dev",
+    "dev:phone": "NEXT_PUBLIC_SUPABASE_URL=http://$(ipconfig getifaddr en0):54321 DEV_EXTRA_ORIGINS=$(ipconfig getifaddr en0) next dev",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",

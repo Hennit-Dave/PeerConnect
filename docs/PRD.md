@@ -116,7 +116,7 @@ Screen: `/requests/[id]`, with a "Claim this request" button.
 
 ### 7. Scheduling and Booking
 
-Screens: `/availability` (tutor sets a weekly template), `/requests/[id]/book` (requester picks an open slot), `/bookings/[id]` (confirmation and detail view).
+Screens: `/availability` (tutor sets a weekly template), `/requests/[id]/book` (requester picks an open slot), `/bookings` (the viewer's sessions, upcoming and past, R-11), `/bookings/[id]` (confirmation and detail view).
 
 - Weekly availability is implemented as a template (`availability_templates`: `tutor_id`, `day_of_week`, `local_start_time`, `local_end_time`, `timezone`), materialized nightly by a scheduled Edge Function into concrete UTC rows in `availability_slots` (`id`, `tutor_id`, `start_utc`, `end_utc`, `is_booked`) for the next 14 days.
 - If a request's `preferred_times` fall beyond the next 14 days of materialized slots, the booking screen shows "No slots available in the next 14 days — check back closer to your preferred time" rather than an empty, unexplained list.
@@ -124,6 +124,7 @@ Screens: `/availability` (tutor sets a weekly template), `/requests/[id]/book` (
 - Booking a slot sets `availability_slots.is_booked = true` and writes `bookings.scheduled_start_utc` / `scheduled_end_utc`.
 - The `/bookings/[id]` confirmation screen displays the session time in both parties' local time explicitly, labeled by name.
 - On `/bookings/[id]` the Cancel button sits beside "Pick a time" in the status card. Cancel follows the rules in R-02.
+- `/bookings` ("Sessions" in the nav) lists every booking the viewer is part of, as tutor or requester, in two sections: Upcoming and Past. Each card shows the other person, the subject, the time in the viewer's zone, the status and the reschedule state ("N reschedules left" with a Reschedule action, or "No reschedules left" once the limit is used). Reschedule follows §13.
 - `bookings` table: `id`, `request_id` (unique), `tutor_id`, `requester_id`, `scheduled_start_utc`, `scheduled_end_utc`, `status` (enum: confirmed, completed, cancelled, no_show), `reschedule_count` (default 0), `daily_room_url` (nullable), `created_at`.
 
 **FIX APPLIED:** Added the explicit "no slots in the next 14 days" state, closing an edge case where the materialization window and a request's preferred times could silently mismatch.
