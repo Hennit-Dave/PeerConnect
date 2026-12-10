@@ -7,4 +7,6 @@ export const bookingKeys = {
     ['bookings', viewerId, 'zones', bookingId] as const,
   openSlots: (viewerId: string, tutorId: string) =>
     ['bookings', viewerId, 'open-slots', tutorId] as const,
+  /** Both sections of `/bookings` (R-11). Every booking mutation refreshes it. */
+  sessions: (viewerId: string) => ['bookings', viewerId, 'sessions'] as const,
 };

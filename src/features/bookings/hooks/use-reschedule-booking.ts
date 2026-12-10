@@ -50,6 +50,7 @@ export function useRescheduleBooking(viewerId: string, bookingId: string) {
         queryKey: bookingKeys.forRequest(viewerId, requestId),
       });
       void queryClient.invalidateQueries({ queryKey: requestKeys.detail(viewerId, requestId) });
+      void queryClient.invalidateQueries({ queryKey: bookingKeys.sessions(viewerId) });
     },
   });
 }
