@@ -463,7 +463,9 @@ export type Database = {
           policy_accepted_at: string;
         }[];
       };
+      is_reschedule_window_open: { Args: { p_booking_id: string }; Returns: boolean };
       materialize_availability_slots: { Args: Record<PropertyKey, never>; Returns: number };
+      reschedule_booking: { Args: { booking_id: string; new_slot_id: string }; Returns: undefined };
       save_availability: { Args: { p_ranges: Json; p_timezone: string }; Returns: number };
     };
     Enums: {
