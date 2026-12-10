@@ -919,6 +919,7 @@ I read: R-11, R-09, Phase 3E task text
 Options: A) Keep the "Too close to the start to reschedule" line (as built) B) Show nothing after the cut-off, as R-11 reads
 Recommend: A — it tells the person why there is no button; if kept, R-11's wording could say so.
 Meanwhile: Built A. One constant (`SESSION_TOO_CLOSE_COPY`) and one branch in `sessionCardAction` to change for B.
+Answer: Dave chose A on 2026-12-10 ("yes"). R-11 in AGENTS.md now says the card shows the "Too close" line after the cut-off.
 ```
 
 ### Raw zone names left on three screens (seen 2026-12-10)
@@ -931,4 +932,5 @@ I read: B-07, N-20, DS-15
 Options: A) Use `formatTimeZoneName` in those three places, and the en dash in the slot buttons, in one small task B) Leave them
 Recommend: A — one helper call each, same look everywhere.
 Meanwhile: Not changed.
+Answer: Dave chose A on 2026-12-10 ("yes"). Queued as a small task after video (3C).
 ```
