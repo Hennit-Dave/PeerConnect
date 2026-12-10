@@ -29,8 +29,9 @@ const MAIN_CLASS =
 
 /**
  * The frame around every signed-in screen: on phones a logo bar with the nav floating at the
- * bottom, from `sm` a top bar, and from `lg` a sidebar, where the pages still get their full
- * reading width. It is not an access check.
+ * bottom, from `sm` a top bar (the logo above the five nav items until `md`, where they share
+ * one row), and from `lg` a sidebar, where the pages still get their full reading width. It is
+ * not an access check.
  */
 export async function AppShell({ children }: AppShellProps) {
   const supabase = await createClient();
@@ -51,7 +52,7 @@ export async function AppShell({ children }: AppShellProps) {
         Skip to main content
       </a>
       <header className="border-b border-outline-variant bg-surface-container-lowest lg:w-60 lg:shrink-0 lg:border-b-0 lg:border-r">
-        <div className="flex flex-col gap-1 px-4 py-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4 lg:sticky lg:top-0 lg:flex-col lg:items-stretch lg:justify-start lg:py-6">
+        <div className="flex flex-col gap-1 px-4 py-2 md:flex-row md:items-center md:justify-between md:gap-4 lg:sticky lg:top-0 lg:flex-col lg:items-stretch lg:justify-start lg:py-6">
           <BrandLogo size="sm" />
           <AppNav viewerId={user.id} />
         </div>

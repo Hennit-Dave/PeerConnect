@@ -35,13 +35,16 @@ test("marks nothing on another person's profile", () => {
   assert.equal(activeNavItem(`/profile/${OTHER}`, VIEWER), null);
 });
 
-test('marks nothing on a booking', () => {
-  assert.equal(activeNavItem(`/bookings/${OTHER}`, VIEWER), null);
+test('marks Sessions on the list and on one booking', () => {
+  for (const path of ['/bookings', `/bookings/${OTHER}`, `/bookings/${OTHER}/call`]) {
+    assert.equal(activeNavItem(path, VIEWER), 'sessions', path);
+  }
 });
 
 test('does not match a path that only starts with the same letters', () => {
   assert.equal(activeNavItem('/requests-archive', VIEWER), null);
   assert.equal(activeNavItem('/availability-help', VIEWER), null);
+  assert.equal(activeNavItem('/bookingsx', VIEWER), null);
   assert.equal(activeNavItem('/chats', VIEWER), null);
   assert.equal(activeNavItem(`/chat/${OTHER}`, VIEWER), null);
   assert.equal(activeNavItem(`/profile/${VIEWER}-old`, VIEWER), null);
