@@ -13,11 +13,11 @@ import { BookingSchedule } from './booking-schedule';
 type BookingCardProps = {
   booking: ParticipantBooking;
   viewerId: string;
-  /** The cancel control, when the session can still be cancelled. */
-  cancelControl?: ReactNode;
+  /** Reschedule and cancel controls, when the session still allows them. */
+  actions?: ReactNode;
 };
 
-export function BookingCard({ booking, viewerId, cancelControl }: BookingCardProps) {
+export function BookingCard({ booking, viewerId, actions }: BookingCardProps) {
   const other = booking.requester.id === viewerId ? booking.tutor : booking.requester;
   // R-01: only the requester picks the time, and only while none is set.
   const canPickTime =
@@ -44,7 +44,7 @@ export function BookingCard({ booking, viewerId, cancelControl }: BookingCardPro
         <h2 className="text-sm font-semibold text-on-surface">Session time</h2>
         <BookingSchedule booking={booking} viewerId={viewerId} />
       </div>
-      {canPickTime || cancelControl ? (
+      {canPickTime || actions ? (
         // Wraps onto two lines on a narrow phone; the cancel question takes the full width.
         <div className="flex flex-wrap items-start gap-3">
           {canPickTime ? (
@@ -53,7 +53,7 @@ export function BookingCard({ booking, viewerId, cancelControl }: BookingCardPro
               Pick a time
             </ButtonLink>
           ) : null}
-          {cancelControl}
+          {actions}
         </div>
       ) : null}
     </section>

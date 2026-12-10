@@ -10,3 +10,14 @@ export const CLOSED_BOOKING_MESSAGES = {
   completed: 'This session is complete.',
   no_show: 'This session was marked as a no-show.',
 } as const;
+
+/** PRD §13. Mirrors the database for display only. `reschedule_booking` has the last word. */
+export const MAX_RESCHEDULES = 2;
+
+/** PRD §13: shown in place of the Reschedule button once the limit is reached. */
+export const RESCHEDULE_LIMIT_MESSAGE =
+  'This session has been moved twice, the most allowed. To change the time again, cancel it and post a new request.';
+/** R-09: shown when the button is hidden because the start is less than 1 hour away. */
+export const RESCHEDULE_CLOSED_MESSAGE =
+  'The time can no longer be changed within 1 hour of the start.';
+export const NO_RESCHEDULE_SLOTS_MESSAGE = 'No open times from this tutor right now.';

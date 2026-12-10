@@ -29,6 +29,9 @@ export type ParticipantBooking = {
   scheduledEndUtc: string | null;
   /** Decided by the database clock (CS-04). `cancel_booking` has the last word. */
   hasStarted: boolean;
+  rescheduleCount: number;
+  /** R-09 cut-off, decided by the database clock (CS-04). `reschedule_booking` has the last word. */
+  isRescheduleWindowOpen: boolean;
 };
 
 export type BookableSlot = {
@@ -102,7 +105,7 @@ export async function getBooking(
     supabase
       .from('bookings')
       .select(
-        'id, request_id, status, tutor_id, requester_id, scheduled_start_utc, scheduled_end_utc, tutor:profiles!bookings_tutor_id_fkey(full_name), requester:profiles!bookings_requester_id_fkey(full_name)',
+        'id, request_id, status, tutor_id, requester_id, scheduled_start_utc, scheduled_end_utc, reschedule_count, tutor:profiles!bookings_tutor_id_fkey(full_name), requester:profiles!bookings_requester_id_fkey(full_name)',
       )
       .eq('id', bookingId)
       .maybeSingle(),
@@ -119,6 +122,11 @@ export async function getBooking(
   const data = booking.data;
   if (!data || (data.requester_id !== viewerId && data.tutor_id !== viewerId)) return null;
 
+  const isRescheduleWindowOpen = await readRescheduleWindow(
+    bookingId,
+    data.status === 'confirmed' && data.scheduled_start_utc !== null,
+  );
+
   return {
     id: data.id,
     requestId: data.request_id,
@@ -128,7 +136,22 @@ export async function getBooking(
     scheduledStartUtc: data.scheduled_start_utc,
     scheduledEndUtc: data.scheduled_end_utc,
     hasStarted: !notStarted.data,
+    rescheduleCount: data.reschedule_count,
+    isRescheduleWindowOpen,
   };
+}
+
+/** Asked only once the viewer is known to be a participant of a scheduled booking. */
+async function readRescheduleWindow(bookingId: string, isScheduled: boolean): Promise<boolean> {
+  if (!isScheduled) return false;
+
+  const supabase = createClient();
+  const { data, error } = await supabase.rpc('is_reschedule_window_open', {
+    p_booking_id: bookingId,
+  });
+
+  if (error) throw new Error(BOOKING_GENERIC_MESSAGE);
+  return data;
 }
 
 /** Each participant's stored zone by user id, or null. Only participants may ask (DB-10). */
