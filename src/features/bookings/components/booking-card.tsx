@@ -4,6 +4,7 @@ import CalendarPlus from 'lucide-react/icons/calendar-plus';
 import { ButtonLink } from '@/components/ui/button-link';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { TextLink } from '@/components/ui/text-link';
+import { JoinCallControl } from '@/features/call/components/join-call-control';
 import { displayName } from '@/features/profile/display-name';
 
 import type { ParticipantBooking } from '../queries';
@@ -24,6 +25,8 @@ export function BookingCard({ booking, viewerId, actions }: BookingCardProps) {
     booking.status === 'confirmed' &&
     booking.requester.id === viewerId &&
     booking.scheduledStartUtc === null;
+  // PRD §9: only a confirmed session with a time can have a call. The server opens it.
+  const canHaveCall = booking.status === 'confirmed' && booking.scheduledStartUtc !== null;
 
   return (
     <section
@@ -43,6 +46,7 @@ export function BookingCard({ booking, viewerId, actions }: BookingCardProps) {
       <div className="flex flex-col gap-3 border-t border-outline-variant pt-4">
         <h2 className="text-sm font-semibold text-on-surface">Session time</h2>
         <BookingSchedule booking={booking} viewerId={viewerId} />
+        {canHaveCall ? <JoinCallControl viewerId={viewerId} bookingId={booking.id} /> : null}
       </div>
       {canPickTime || actions ? (
         // Wraps onto two lines on a narrow phone; the cancel question takes the full width.
