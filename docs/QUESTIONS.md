@@ -945,6 +945,7 @@ I read: SEC-15, R-10, Digital Samba REST docs (Create room, 2026-12-10)
 Options: A) Accept the provider's name (built; long, mixed-case, looks random) B) Change SEC-15 so create-video-room sends its own 32-character name from crypto.getRandomValues as friendly_url
 Recommend: A — the name looks random and the URL is hidden until 10 minutes before the start; B is a one-line change if you want certainty you can read in our code.
 Meanwhile: Built A. ROOM_SETTINGS in supabase/functions/create-video-room/digital-samba.ts is the one place to change for B.
+Answer: Dave chose A on 2026-12-11. To confirm: the first real room's name in the Digital Samba dashboard should be long and mixed-case; if it looks sequential, switch to B.
 ```
 
 ### Video: the call screen keeps the call after the other person leaves (decision, 2026-12-10)
