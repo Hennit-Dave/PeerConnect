@@ -31,7 +31,7 @@ Laws live in `.agents/rules/git-conventions.md` (GIT-01 to GIT-13) and AGENTS.md
 10. Put every gap, idea or question in `docs/QUESTIONS.md` in the U-05 format. Each `TODO` in code needs a matching entry (C-07).
 11. Stage by path, not with `git add -A`: `git add <path> <path>`. Include each migration with its pgTAP test and its regenerated `src/types/database.types.ts` (GIT-09).
 12. Read the whole of `git diff --staged`. Look for a key, token, password, JWT, `.env*` file, service-role key, video provider key or webhook secret (GIT-03). If you find a secret that is already committed, stop and tell Dave which key to rotate (GIT-04).
-13. Commit with the GIT-11 shape (skeleton below). One concern per commit, and each commit builds on its own (GIT-S02). Keep any trailer your tool adds (GIT-12). Never use `--no-verify` (GIT-06).
+13. Commit with the GIT-11 shape (skeleton below). One concern per commit, and each commit builds on its own (GIT-S02). Never add a trailer, and remove any your tool adds (GIT-12). Never use `--no-verify` (GIT-06).
 14. Do not push, merge, deploy or open a remote branch unless Dave asks (GIT-01, GIT-02, C-13).
 15. Write the report. Copy the shape from AGENTS.md section 6 and fill every line, including `Rules files read` and `Skills used`. Name each rules file and each skill you loaded.
 16. If a never-rule is FAILED or a build box is unchecked, say so at the top of the report (section 6).
