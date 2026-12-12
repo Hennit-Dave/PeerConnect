@@ -55,7 +55,7 @@ export async function GuidelinesContent() {
           optional school name, bio), subject tags, help requests, bookings, chat messages, ratings,
           reports, blocks, and in-app notifications. Session times are stored in UTC. We do not sell
           your data. We do not use ads, analytics trackers, or session recording. Video calls run
-          through Daily.co for the scheduled session only.
+          through Digital Samba for the scheduled session only.
         </p>
         <p className="text-on-surface">
           We also store your time zone, from your browser or from the hours you save. It is shown
@@ -77,7 +77,8 @@ export async function GuidelinesContent() {
           Individual ratings are visible only to the two people in a booking; other students see
           only your average rating and rating count. We do not sell your data and we do not share it
           with anyone for their own use. The services that run PeerConnect process it on our behalf:
-          Supabase for the database and sign-in, Daily.co for video calls, and Vercel for hosting.
+          Supabase for the database and sign-in, Digital Samba for video calls, and Vercel for
+          hosting.
         </p>
       </section>
 

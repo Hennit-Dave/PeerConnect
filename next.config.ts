@@ -27,6 +27,9 @@ const supabaseHost = (() => {
   }
 })();
 
+// R-10: the Digital Samba team subdomain that serves every room.
+const VIDEO_TEAM_ORIGIN = 'https://peerconnect.digitalsamba.com';
+
 const contentSecurityPolicy = [
   "default-src 'self'",
   `connect-src 'self' https://${supabaseHost} http://${supabaseHost} wss://${supabaseHost} ws://${supabaseHost} https://*.supabase.co wss://*.supabase.co`,
@@ -35,7 +38,8 @@ const contentSecurityPolicy = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data:",
   "font-src 'self'",
-  'frame-src https://*.daily.co',
+  // R-10, SEC-14: the Digital Samba call frame is the only page this app embeds.
+  'frame-src https://*.digitalsamba.com',
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",
@@ -65,7 +69,9 @@ const nextConfig: NextConfig = {
         { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
         {
           key: 'Permissions-Policy',
-          value: 'camera=(self), microphone=(self), geolocation=()',
+          // The call frame is cross-origin, so it needs its team host here as well as its
+          // allow attribute, or the browser refuses it the camera and microphone (R-10).
+          value: `camera=(self "${VIDEO_TEAM_ORIGIN}"), microphone=(self "${VIDEO_TEAM_ORIGIN}"), geolocation=()`,
         },
       ],
     },

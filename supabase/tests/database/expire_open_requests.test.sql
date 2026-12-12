@@ -3,8 +3,8 @@ begin;
 select plan(13);
 
 insert into auth.users (id, email) values
-  ('00000000-0000-0000-0000-00000000f101', 'requester@example.test'),
-  ('00000000-0000-0000-0000-00000000f102', 'other@example.test');
+  ('00000000-0000-0000-0000-00000000f101', 'fixture-requester@pgtap.invalid'),
+  ('00000000-0000-0000-0000-00000000f102', 'fixture-other@pgtap.invalid');
 update public.profiles set age_eligibility_confirmed = true;
 
 -- The insert trigger sets expires_at to created_at plus 7 days.

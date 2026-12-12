@@ -3,12 +3,12 @@ begin;
 select plan(29);
 
 insert into auth.users (id, email) values
-  ('00000000-0000-0000-0000-00000000f001', 'chat-req@example.test'),
-  ('00000000-0000-0000-0000-00000000f002', 'chat-tutor@example.test'),
-  ('00000000-0000-0000-0000-00000000f003', 'chat-stranger@example.test'),
-  ('00000000-0000-0000-0000-00000000f004', 'chat-suspended@example.test'),
-  ('00000000-0000-0000-0000-00000000f005', 'chat-unconfirmed@example.test'),
-  ('00000000-0000-0000-0000-00000000f006', 'chat-blocked@example.test');
+  ('00000000-0000-0000-0000-00000000f001', 'fixture-chat-req@pgtap.invalid'),
+  ('00000000-0000-0000-0000-00000000f002', 'fixture-chat-tutor@pgtap.invalid'),
+  ('00000000-0000-0000-0000-00000000f003', 'fixture-chat-stranger@pgtap.invalid'),
+  ('00000000-0000-0000-0000-00000000f004', 'fixture-chat-suspended@pgtap.invalid'),
+  ('00000000-0000-0000-0000-00000000f005', 'fixture-chat-unconfirmed@pgtap.invalid'),
+  ('00000000-0000-0000-0000-00000000f006', 'fixture-chat-blocked@pgtap.invalid');
 
 update public.profiles
    set age_eligibility_confirmed = true,

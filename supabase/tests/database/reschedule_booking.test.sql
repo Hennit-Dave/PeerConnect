@@ -6,13 +6,13 @@ select plan(35);
 
 -- Ids: 09xx users, 091x requests, 092x bookings, 093x/094x slots.
 insert into auth.users (id, email) values
-  ('00000000-0000-0000-0000-000000000901', 'requester@example.test'),
-  ('00000000-0000-0000-0000-000000000902', 'tutor@example.test'),
-  ('00000000-0000-0000-0000-000000000903', 'stranger@example.test'),
-  ('00000000-0000-0000-0000-000000000904', 'other-tutor@example.test'),
-  ('00000000-0000-0000-0000-000000000905', 'suspended-requester@example.test'),
-  ('00000000-0000-0000-0000-000000000906', 'blocked-requester@example.test'),
-  ('00000000-0000-0000-0000-000000000907', 'second-requester@example.test');
+  ('00000000-0000-0000-0000-000000000901', 'fixture-requester@pgtap.invalid'),
+  ('00000000-0000-0000-0000-000000000902', 'fixture-tutor@pgtap.invalid'),
+  ('00000000-0000-0000-0000-000000000903', 'fixture-stranger@pgtap.invalid'),
+  ('00000000-0000-0000-0000-000000000904', 'fixture-other-tutor@pgtap.invalid'),
+  ('00000000-0000-0000-0000-000000000905', 'fixture-suspended-requester@pgtap.invalid'),
+  ('00000000-0000-0000-0000-000000000906', 'fixture-blocked-requester@pgtap.invalid'),
+  ('00000000-0000-0000-0000-000000000907', 'fixture-second-requester@pgtap.invalid');
 
 update public.profiles set age_eligibility_confirmed = true;
 update public.profiles set is_suspended = true

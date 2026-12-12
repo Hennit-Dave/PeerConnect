@@ -482,6 +482,9 @@
     },
     "expire-requests": {
       "verify_jwt": false
+    },
+    "create-video-room": {
+      "verify_jwt": false
     }
   },
 

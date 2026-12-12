@@ -3,10 +3,10 @@ begin;
 select plan(23);
 
 insert into auth.users (id, email) values
-  ('00000000-0000-0000-0000-000000000401', 'req@example.test'),
-  ('00000000-0000-0000-0000-000000000402', 'tutor@example.test'),
-  ('00000000-0000-0000-0000-000000000403', 'stranger@example.test'),
-  ('00000000-0000-0000-0000-000000000404', 'suspended@example.test');
+  ('00000000-0000-0000-0000-000000000401', 'fixture-req@pgtap.invalid'),
+  ('00000000-0000-0000-0000-000000000402', 'fixture-tutor@pgtap.invalid'),
+  ('00000000-0000-0000-0000-000000000403', 'fixture-stranger@pgtap.invalid'),
+  ('00000000-0000-0000-0000-000000000404', 'fixture-suspended@pgtap.invalid');
 
 update public.profiles set age_eligibility_confirmed = true;
 update public.profiles set is_suspended = true
