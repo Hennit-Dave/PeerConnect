@@ -12,6 +12,8 @@ type BookingLayoutProps = {
   headingRef?: Ref<HTMLHeadingElement>;
   /** Adds the link back to `/bookings` (R-11). */
   hasSessionsLink?: boolean;
+  /** Gives the content the window's width, with the link and title on one row from `md`. */
+  isWide?: boolean;
   children: ReactNode;
 };
 
@@ -21,11 +23,14 @@ export function BookingLayout({
   backLabel = 'Back to your request',
   headingRef,
   hasSessionsLink = false,
+  isWide = false,
   children,
 }: BookingLayoutProps) {
   return (
-    <PageContainer>
-      <div className="flex flex-col gap-2">
+    <PageContainer isWide={isWide}>
+      <div
+        className={`flex flex-col gap-2 ${isWide ? 'md:flex-row md:items-center md:gap-4' : ''}`}
+      >
         {backToRequestId || hasSessionsLink ? (
           <div className="flex flex-wrap items-center gap-x-4">
             {hasSessionsLink ? (

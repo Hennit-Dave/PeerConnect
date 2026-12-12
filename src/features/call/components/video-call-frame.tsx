@@ -55,13 +55,14 @@ export function VideoCallFrame({ roomUrl, isLeaving, onLeave }: VideoCallFramePr
     onLeaveRef.current();
   }
 
+  // From `lg` the frame grows into the height the wide page leaves, never under its 16:9 box.
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-4 lg:grow">
       <iframe
         ref={frameRef}
         title="Video call"
         allow="camera; microphone; autoplay; display-capture"
-        className="aspect-square w-full rounded-card border border-outline-variant bg-surface-container sm:aspect-video"
+        className="aspect-square w-full rounded-card border border-outline-variant bg-surface-container sm:aspect-video lg:grow"
       />
       <Button
         variant="outline"

@@ -16,10 +16,42 @@ type CallViewProps = {
   viewerId: string;
 };
 
+type CallSessionProps = {
+  bookingId: string;
+  viewerId: string;
+};
+
+type CallStatusProps = {
+  bookingId: string;
+  callAccess: ReturnType<typeof useCallAccess>;
+};
+
+const CALL_TITLE = 'Video call';
+
 export function CallView({ bookingId, viewerId }: CallViewProps) {
+  if (bookingId) return <CallSession bookingId={bookingId} viewerId={viewerId} />;
   return (
-    <BookingLayout title="Video call" hasSessionsLink>
-      {bookingId ? <CallBody bookingId={bookingId} viewerId={viewerId} /> : <CallUnavailable />}
+    <BookingLayout title={CALL_TITLE} hasSessionsLink>
+      <CallUnavailable />
+    </BookingLayout>
+  );
+}
+
+/** Only the live call gets the wide page; every other state keeps the reading column. */
+function CallSession({ bookingId, viewerId }: CallSessionProps) {
+  const callAccess = useCallAccess(viewerId, bookingId);
+  const access = callAccess.query.data;
+
+  if (!callAccess.isUnavailable && access?.state === 'ready' && access.roomUrl) {
+    return (
+      <BookingLayout title={CALL_TITLE} hasSessionsLink isWide>
+        <CallRoom viewerId={viewerId} bookingId={bookingId} roomUrl={access.roomUrl} />
+      </BookingLayout>
+    );
+  }
+  return (
+    <BookingLayout title={CALL_TITLE} hasSessionsLink>
+      <CallStatus bookingId={bookingId} callAccess={callAccess} />
     </BookingLayout>
   );
 }
@@ -37,8 +69,8 @@ function CallUnavailable() {
   );
 }
 
-function CallBody({ bookingId, viewerId }: { bookingId: string; viewerId: string }) {
-  const { query, isUnavailable, hasTimedOut, tryAgain } = useCallAccess(viewerId, bookingId);
+function CallStatus({ bookingId, callAccess }: CallStatusProps) {
+  const { query, isUnavailable, hasTimedOut, tryAgain } = callAccess;
   const access = query.data;
 
   if (query.isPending) {
@@ -52,9 +84,6 @@ function CallBody({ bookingId, viewerId }: { bookingId: string; viewerId: string
   if (isUnavailable) return <CallUnavailable />;
   if (!access) {
     return <ErrorState message={CALL_ERROR_MESSAGE} onRetry={() => void query.refetch()} />;
-  }
-  if (access.state === 'ready' && access.roomUrl) {
-    return <CallRoom viewerId={viewerId} bookingId={bookingId} roomUrl={access.roomUrl} />;
   }
   return (
     <CallStatusPanel
