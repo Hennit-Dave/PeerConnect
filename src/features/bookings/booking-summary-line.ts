@@ -1,4 +1,5 @@
 import { formatLocalSession } from '@/lib/time/format';
+import { formatTimeZoneName } from '@/lib/time/zone-name';
 import type { Enums } from '@/types/database.types';
 
 import { CLOSED_BOOKING_MESSAGES } from './constants';
@@ -24,5 +25,6 @@ export function bookingSummaryLine(
     timeZone,
     locale,
   );
-  return `Session: ${session} (${timeZone})`;
+  const zoneName = formatTimeZoneName(timeZone, locale, booking.scheduledStartUtc);
+  return `Session: ${session} (${zoneName})`;
 }

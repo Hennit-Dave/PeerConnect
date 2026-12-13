@@ -5,6 +5,7 @@ import { DayPicker } from 'react-day-picker';
 
 import { Button } from '@/components/ui/button';
 import { formatLocalDateLabel, getBrowserTimeZone, getDefaultFutureDate } from '@/lib/time/format';
+import { formatTimeZoneName } from '@/lib/time/zone-name';
 
 import { REQUEST_TIMES_MAX } from '../constants';
 import { END_BEFORE_START_ERROR, START_IN_FUTURE_ERROR } from '../schemas';
@@ -163,7 +164,7 @@ export function PreferredTimesPicker({
 }: PreferredTimesPickerProps) {
   const [openCalendarId, setOpenCalendarId] = useState<string | null>(null);
   const [nextId, setNextId] = useState(1);
-  const timeZone = getBrowserTimeZone();
+  const zoneName = formatTimeZoneName(getBrowserTimeZone());
 
   function addRow() {
     if (rows.length >= REQUEST_TIMES_MAX || isDisabled) return;
@@ -197,7 +198,7 @@ export function PreferredTimesPicker({
           <h2 className="text-sm font-semibold text-on-surface">
             Preferred times (optional, up to {REQUEST_TIMES_MAX})
           </h2>
-          <p className="text-xs text-on-surface-variant">Times are in your time zone: {timeZone}</p>
+          <p className="text-xs text-on-surface-variant">Times are in your time zone: {zoneName}</p>
         </div>
         {rows.length < REQUEST_TIMES_MAX ? (
           <Button type="button" variant="outline" disabled={isDisabled} onClick={addRow}>
