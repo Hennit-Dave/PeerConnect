@@ -967,4 +967,6 @@ I read: B-07, N-20, DS-15
 Options: A) Use `formatTimeZoneName` in the notice and the button, and keep the raw ids only when both plain names are the same B) Leave the raw ids
 Recommend: A — the notice then matches the line above it and still tells two zones apart.
 Meanwhile: Not changed.
+Answer: Dave chose A on 2026-12-13.
+Done: 2026-12-13, branch phase-3/zone-names
 ```

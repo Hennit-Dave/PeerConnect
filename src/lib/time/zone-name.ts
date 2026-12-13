@@ -39,3 +39,18 @@ export function formatTimeZoneName(timeZone: string, locale?: string, atUtc?: st
 
   return zoneNamePart(timeZone, 'long', at, locale) ?? generic ?? timeZone;
 }
+
+/**
+ * Two zones named side by side. Different zones can share a plain name (America/New_York and
+ * America/Detroit are both "Eastern Time"), so then both keep their ids and stay distinct.
+ */
+export function formatTimeZonePair(
+  first: string,
+  second: string,
+  locale?: string,
+  atUtc?: string,
+): [first: string, second: string] {
+  const firstName = formatTimeZoneName(first, locale, atUtc);
+  const secondName = formatTimeZoneName(second, locale, atUtc);
+  return firstName === secondName ? [first, second] : [firstName, secondName];
+}
