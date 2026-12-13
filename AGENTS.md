@@ -494,6 +494,18 @@ The PRD was silent or contradictory on these seven points. Dave decided each one
   - No new table, column or enum value (L-10, L-11). Participants already read their own bookings (N-11). Any server value the card needs that the current queries do not return is added in a new migration only if truly required, and reported.
   - Unchanged: R-01, R-02, R-09, N-16 and every other rule.
 
+- **R-12. Unblock (Dave, 2026-12-13).** Amends PRD §12, DB-05 and DB-06. The PRD creates blocks but never says they can be undone. Dave chose to allow it, so a mis-tap is not permanent.
+  - A person can delete only their own `blocks` row (`blocker_id = auth.uid()`), through a `DELETE` policy that also requires `is_suspended = false` (N-05). Nobody else can delete a block. The blocked person is never told about a block or its removal.
+  - `/profile/[userId]` shows "Unblock" when the viewer has blocked that person and "Block" otherwise. No new route (P-01) and no list of blocked people.
+  - Nothing else about blocking changes: while a row exists it still works in both directions (N-07, N-08).
+
+- **R-13. Report alerts (Dave, 2026-12-13).** Settles how `notify-report` (PRD §12, N-19) sends its one outbound message: a Slack incoming webhook, not email.
+  - A database trigger on `reports` insert calls `notify-report` through `private.invoke_edge_function` (add the name to its allow-list), the same way as the video-room trigger (R-10). The function checks the shared secret (SEC-09) and posts to the webhook.
+  - Secret: `REPORT_SLACK_WEBHOOK_URL`, only in Supabase Edge Function secrets and, for local runs, the untracked `supabase/.env.local` (SEC-05, N-17). Dave creates the webhook in his own Slack and sets it himself. The agent never sees it.
+  - The Slack message carries ids only: report id, reporter id, reported user id and the booking id if there is one. Never the report text (SEC-07). Dave reads the report itself in the Supabase table editor.
+  - The alert is best effort: if the webhook fails, the report is still saved and only a fixed warning is raised, as with the video-room trigger.
+  - No other outbound message of any kind (N-19).
+
 ### Resolved item
 
 - **O-01. Resolved 2026-12-04.** Dave confirmed that `pg_cron` and `pg_net` are enabled on the hosted PeerConnect Free project (Database, Extensions: `pg_cron` in `pg_catalog`, `pg_net` in `extensions`). Phase 2 scheduler work (R-03) may go ahead.

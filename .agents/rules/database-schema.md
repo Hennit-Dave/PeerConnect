@@ -30,10 +30,10 @@
   | `messages` | `INSERT` as a participant of a booking that is not `completed` or `cancelled` (N-12) |
   | `ratings` | `INSERT` as a participant (N-14) |
   | `reports` | `INSERT` own row |
-  | `blocks` | `INSERT` own row |
+  | `blocks` | `INSERT` and `DELETE` own row (R-12) |
   | `bookings`, `availability_slots` | **None.** Functions and jobs only |
 
-- **DB-06.** There is no `DELETE` policy on any table except `user_subjects` and `availability_templates`. The PRD defines no other deletion. Rows leave through status changes. If a task seems to need another delete, stop and ask.
+- **DB-06.** There is no `DELETE` policy on any table except `user_subjects`, `availability_templates` and `blocks` (R-12). The PRD defines no other deletion. Rows leave through status changes. If a task seems to need another delete, stop and ask.
 - **DB-07.** `availability_slots` are readable only by their tutor and by the requester of a booking with that tutor. Never let a user list every tutor's schedule. (set by this file)
 
 ### Column protection
