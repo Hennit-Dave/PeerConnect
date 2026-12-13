@@ -3,6 +3,8 @@
 import { useRouter } from 'next/navigation';
 import { useRef } from 'react';
 
+import { RATE_PARAM } from '@/features/ratings/constants';
+
 import { useCompleteBooking } from '../hooks/use-complete-booking';
 import { VideoCallFrame } from './video-call-frame';
 
@@ -14,8 +16,9 @@ type CallRoomProps = {
 
 /**
  * The call itself. Leaving marks the session completed (R-06) and returns to the session page,
- * whether the database agrees or not: a refusal there means the session was not yet started or
- * is already closed, and the session page shows which. No error is shown here.
+ * which asks for a rating (PRD §11). It goes there whether the database agrees or not: a refusal
+ * means the session was not yet started or is already closed, and the session page shows which
+ * and asks for no rating unless it is completed. No error is shown here.
  */
 export function CallRoom({ viewerId, bookingId, roomUrl }: CallRoomProps) {
   const router = useRouter();
@@ -27,7 +30,7 @@ export function CallRoom({ viewerId, bookingId, roomUrl }: CallRoomProps) {
     if (hasLeftRef.current) return;
     hasLeftRef.current = true;
     completeBooking.mutate(undefined, {
-      onSettled: () => router.push(`/bookings/${bookingId}`),
+      onSettled: () => router.push(`/bookings/${bookingId}?${RATE_PARAM}=1`),
     });
   }
 

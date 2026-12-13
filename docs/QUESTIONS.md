@@ -970,3 +970,29 @@ Meanwhile: Not changed.
 Answer: Dave chose A on 2026-12-13.
 Done: 2026-12-13, branch phase-3/zone-names
 ```
+
+### Ratings: nobody sees the comment in the app (raised 2026-12-13)
+
+The rating dialog has an optional comment, as PRD §11 defines. No screen shows it: the PRD makes only the average and the count public. The database lets the two participants of the booking read it (N-11), so the person rated could read it outside the screens. `/guidelines` already says individual ratings are visible to the two people in a booking, but the dialog itself does not.
+
+```
+Blocked on: Nothing; built as the PRD says. Needs a decision before real users write comments.
+I read: PRD §11, PRD Assumptions, N-11, SEC-16
+Options: A) Leave it as built B) Add one line under the comment box that says who can read it C) Show the received comment on /bookings/[id]
+Recommend: B — people should know the other person can read it before they write. It is one sentence and no new screen.
+Meanwhile: Built A. The viewer sees only the stars they gave, never the rating they received.
+Answer: Dave chose B on 2026-12-13.
+Done: 2026-12-13, branch phase-4/ratings
+```
+
+### Ratings: the average does not follow a manual edit (raised 2026-12-13)
+
+PRD §11 recalculates the average on insert only, and clients cannot edit or delete a rating. If Dave deletes or changes a row in the Supabase table editor (for example an abusive comment), `avg_rating` and `rating_count` stay as they were until that person is rated again.
+
+```
+Blocked on: Nothing; built as the PRD says.
+I read: PRD §11, N-14, DB-06, DB-S03
+Options: A) Leave it B) Run the same recalculation after UPDATE and DELETE too (one small migration)
+Recommend: B, together with the report and block task, because that is when a rating is most likely to be removed by hand.
+Meanwhile: Built A.
+```

@@ -310,6 +310,59 @@ export type Database = {
         };
         Relationships: [];
       };
+      ratings: {
+        Row: {
+          booking_id: string;
+          comment: string | null;
+          created_at: string;
+          id: string;
+          ratee_id: string;
+          rater_id: string;
+          stars: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          booking_id: string;
+          comment?: string | null;
+          created_at?: string;
+          id?: string;
+          ratee_id: string;
+          rater_id?: string;
+          stars: number;
+        };
+        Update: {
+          booking_id?: string;
+          comment?: string | null;
+          created_at?: string;
+          id?: string;
+          ratee_id?: string;
+          rater_id?: string;
+          stars?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'ratings_booking_id_fkey';
+            columns: ['booking_id'];
+            isOneToOne: false;
+            referencedRelation: 'bookings';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'ratings_ratee_id_fkey';
+            columns: ['ratee_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'ratings_rater_id_fkey';
+            columns: ['rater_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       request_subjects: {
         Row: {
           request_id: string;
