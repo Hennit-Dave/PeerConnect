@@ -34,7 +34,7 @@ Read this whole file before every task. It tells you **how to behave**. The PRD 
   | `.agents/skills/task-closeout/SKILL.md` | you finish any task: checks, scan, commit and report |
 - **Rules marked "set by this file"** are not in the PRD. This file adds them. Treat them as binding like every other rule.
 
-**Current phase: 3**
+**Current phase: 4**
 
 Only Dave edits the line above. Never change it yourself.
 
