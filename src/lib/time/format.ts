@@ -71,41 +71,31 @@ export function checkUtcRange(range: UtcTimeRange): 'ok' | 'invalid' | 'end_befo
   return 'ok';
 }
 
+/**
+ * "Tue, Dec 15, 2:00–3:00 PM PST" in the given zone. A range that crosses midnight names both
+ * days: "Mon, Dec 14, 11:30 PM – Tue, Dec 15, 12:30 AM PST".
+ */
 export function formatUtcRangeInLocalTime(
   startUtc: string,
   endUtc: string,
   timeZone?: string,
+  locale?: string,
 ): string {
+  const zone = timeZone ?? getBrowserTimeZone();
+  const day = { weekday: 'short', month: 'short', day: 'numeric' } as const;
+  const time = { hour: 'numeric', minute: '2-digit' } as const;
+  const endTime = { ...time, timeZoneName: 'short' } as const;
+
+  if (localDateKey(startUtc, zone) === localDateKey(endUtc, zone)) {
+    return formatRangeText(startUtc, endUtc, zone, { ...day, ...endTime }, locale);
+  }
   const start = new Date(startUtc);
   const end = new Date(endUtc);
   if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return '';
 
-  const tz = timeZone ?? getBrowserTimeZone();
-  const dayFmt = new Intl.DateTimeFormat(undefined, {
-    weekday: 'short',
-    month: 'short',
-    day: 'numeric',
-    timeZone: tz,
-  });
-  const startDay = dayFmt.format(start);
-  const endDay = dayFmt.format(end);
-
-  const startTimeFmt = new Intl.DateTimeFormat(undefined, {
-    hour: 'numeric',
-    minute: '2-digit',
-    timeZone: tz,
-  });
-  const endTimeFmt = new Intl.DateTimeFormat(undefined, {
-    hour: 'numeric',
-    minute: '2-digit',
-    timeZoneName: 'short',
-    timeZone: tz,
-  });
-
-  if (startDay === endDay) {
-    return `${startDay}, ${startTimeFmt.format(start)} – ${endTimeFmt.format(end)}`;
-  }
-  return `${startDay}, ${startTimeFmt.format(start)} – ${endDay}, ${endTimeFmt.format(end)}`;
+  const show = (at: Date, options: Intl.DateTimeFormatOptions) =>
+    new Intl.DateTimeFormat(locale, { ...options, timeZone: zone }).format(at);
+  return `${show(start, day)}, ${show(start, time)} – ${show(end, day)}, ${show(end, endTime)}`;
 }
 
 export function formatLocalDateTime(isoUtc: string, timeZone?: string): string {
