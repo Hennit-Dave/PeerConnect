@@ -981,6 +981,8 @@ I read: PRD §11, PRD Assumptions, N-11, SEC-16
 Options: A) Leave it as built B) Add one line under the comment box that says who can read it C) Show the received comment on /bookings/[id]
 Recommend: B — people should know the other person can read it before they write. It is one sentence and no new screen.
 Meanwhile: Built A. The viewer sees only the stars they gave, never the rating they received.
+Answer: Dave chose B on 2026-12-13.
+Done: 2026-12-13, branch phase-4/ratings
 ```
 
 ### Ratings: the average does not follow a manual edit (raised 2026-12-13)

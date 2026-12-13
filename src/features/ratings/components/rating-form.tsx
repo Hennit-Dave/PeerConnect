@@ -11,13 +11,20 @@ import { parseRatingDraft, type RatingErrors, type RatingInput } from '../schema
 import { StarRatingField } from './star-rating-field';
 
 type RatingFormProps = {
+  otherName: string;
   isPending: boolean;
   errorMessage: string | null;
   onSubmit: (input: RatingInput) => void;
   onDismiss: () => void;
 };
 
-export function RatingForm({ isPending, errorMessage, onSubmit, onDismiss }: RatingFormProps) {
+export function RatingForm({
+  otherName,
+  isPending,
+  errorMessage,
+  onSubmit,
+  onDismiss,
+}: RatingFormProps) {
   const [stars, setStars] = useState<number | null>(null);
   const [comment, setComment] = useState('');
   const [errors, setErrors] = useState<RatingErrors>({});
@@ -59,16 +66,22 @@ export function RatingForm({ isPending, errorMessage, onSubmit, onDismiss }: Rat
           value={comment}
           error={errors.comment}
           readOnly={isPending}
-          aria-describedby="rating-comment-count"
+          aria-describedby="rating-comment-note rating-comment-count"
           onChange={(event) => {
             setComment(event.target.value);
             setErrors((current) => ({ ...current, comment: undefined }));
           }}
         />
-        <p id="rating-comment-count" className="self-end text-xs text-on-surface">
-          {trimField(comment).length}/{RATING_COMMENT_MAX_LENGTH}
-          <span className="sr-only"> characters</span>
-        </p>
+        <div className="flex gap-3 text-xs text-on-surface">
+          {/* N-11: only the two people in the booking can read the row. */}
+          <p id="rating-comment-note" className="min-w-0 flex-1 wrap-anywhere">
+            Only you and {otherName} can read your comment.
+          </p>
+          <p id="rating-comment-count" className="shrink-0">
+            {trimField(comment).length}/{RATING_COMMENT_MAX_LENGTH}
+            <span className="sr-only"> characters</span>
+          </p>
+        </div>
       </div>
       {errorMessage ? (
         <p

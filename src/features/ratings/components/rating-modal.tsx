@@ -106,6 +106,7 @@ export function RatingModal({
         </p>
       ) : (
         <RatingForm
+          otherName={otherName}
           isPending={isPending}
           errorMessage={errorMessage}
           onSubmit={onSubmit}
