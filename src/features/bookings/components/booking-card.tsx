@@ -6,6 +6,7 @@ import { StatusBadge } from '@/components/ui/status-badge';
 import { TextLink } from '@/components/ui/text-link';
 import { JoinCallControl } from '@/features/call/components/join-call-control';
 import { displayName } from '@/features/profile/display-name';
+import { BookingRating } from '@/features/ratings/components/booking-rating';
 
 import type { ParticipantBooking } from '../queries';
 import { BookingRequestSummary } from './booking-request-summary';
@@ -48,6 +49,14 @@ export function BookingCard({ booking, viewerId, actions }: BookingCardProps) {
         <BookingSchedule booking={booking} viewerId={viewerId} />
         {canHaveCall ? <JoinCallControl viewerId={viewerId} bookingId={booking.id} /> : null}
       </div>
+      {/* PRD §11: only a completed session can be rated. The database decides (N-14). */}
+      {booking.status === 'completed' ? (
+        <BookingRating
+          viewerId={viewerId}
+          bookingId={booking.id}
+          other={{ id: other.id, name: displayName(other.fullName) }}
+        />
+      ) : null}
       {canPickTime || actions ? (
         // Wraps onto two lines on a narrow phone; the cancel question takes the full width.
         <div className="flex flex-wrap items-start gap-3">
