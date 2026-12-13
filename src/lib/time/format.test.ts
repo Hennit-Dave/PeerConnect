@@ -88,6 +88,17 @@ test('two sessions in one sentence read with a single "to" between them', () => 
   );
 });
 
+test('formatLocalTimeSpan writes a same-day range with one dash and one am/pm', () => {
+  assert.equal(
+    formatLocalTimeSpan('2026-12-14T21:00:00Z', '2026-12-14T22:00:00Z', LOS_ANGELES, 'en-US'),
+    '1:00–2:00 PM',
+  );
+  assert.equal(
+    formatLocalTimeSpan('2026-12-14T19:30:00Z', '2026-12-14T20:30:00Z', LOS_ANGELES, 'en-US'),
+    '11:30 AM–12:30 PM',
+  );
+});
+
 test('formatLocalTimeSpan names the second day when the span crosses midnight', () => {
   assert.equal(
     formatLocalTimeSpan('2027-03-08T14:00:00Z', '2027-03-08T15:00:00Z', TOKYO, 'en-US'),

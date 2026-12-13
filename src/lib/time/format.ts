@@ -164,20 +164,44 @@ export function formatLocalDateHeading(isoUtc: string, timeZone?: string, locale
   }).format(date);
 }
 
-/** "2:00 PM to 3:00 PM" in the given zone, naming the second day if the span crosses midnight. */
+/** A start and end written once by Intl. On one local day the dash is tight: "2:00–3:00 PM". */
+function formatRangeText(
+  startUtc: string,
+  endUtc: string,
+  zone: string,
+  options: Intl.DateTimeFormatOptions,
+  locale?: string,
+): string {
+  const start = new Date(startUtc);
+  const end = new Date(endUtc);
+  if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return '';
+
+  const range = new Intl.DateTimeFormat(locale, { ...options, timeZone: zone })
+    .formatRange(start, end)
+    // Intl pads the dash with thin spaces; plain spaces match every other time in the app.
+    .replace(/[  ]/g, ' ');
+  const isSameDay = localDateKey(startUtc, zone) === localDateKey(endUtc, zone);
+  return isSameDay ? range.replace(/\s*–\s*/, '–') : range;
+}
+
+/**
+ * "2:00–3:00 PM" in the given zone, the same range a session line shows. A span that crosses
+ * midnight names the second day: "11:00 PM to Tuesday, Mar 9, 12:00 AM".
+ */
 export function formatLocalTimeSpan(
   startUtc: string,
   endUtc: string,
   timeZone?: string,
   locale?: string,
 ): string {
-  const start = formatLocalTimeOfDay(startUtc, timeZone, locale);
-  const end = formatLocalTimeOfDay(endUtc, timeZone, locale);
-  if (!start || !end) return '';
-  if (localDateKey(startUtc, timeZone) === localDateKey(endUtc, timeZone)) {
-    return `${start} to ${end}`;
+  const zone = timeZone ?? getBrowserTimeZone();
+  if (localDateKey(startUtc, zone) === localDateKey(endUtc, zone)) {
+    return formatRangeText(startUtc, endUtc, zone, { hour: 'numeric', minute: '2-digit' }, locale);
   }
-  return `${start} to ${formatLocalDateHeading(endUtc, timeZone, locale)}, ${end}`;
+  const start = formatLocalTimeOfDay(startUtc, zone, locale);
+  const end = formatLocalTimeOfDay(endUtc, zone, locale);
+  if (!start || !end) return '';
+  return `${start} to ${formatLocalDateHeading(endUtc, zone, locale)}, ${end}`;
 }
 
 /**
@@ -191,27 +215,13 @@ export function formatLocalSession(
   timeZone?: string,
   locale?: string,
 ): string {
-  const start = new Date(startUtc);
-  const end = new Date(endUtc);
-  if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return '';
-
-  const zone = timeZone ?? getBrowserTimeZone();
-  const range = new Intl.DateTimeFormat(locale, {
-    weekday: 'long',
-    month: 'short',
-    day: 'numeric',
-    hour: 'numeric',
-    minute: '2-digit',
-    timeZone: zone,
-  })
-    .formatRange(start, end)
-    // Intl pads the dash with thin spaces; plain spaces match every other time in the app.
-    .replace(/[  ]/g, ' ');
-
-  if (localDateKey(startUtc, zone) === localDateKey(endUtc, zone)) {
-    return range.replace(/\s*–\s*/, '–');
-  }
-  return range;
+  return formatRangeText(
+    startUtc,
+    endUtc,
+    timeZone ?? getBrowserTimeZone(),
+    { weekday: 'long', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' },
+    locale,
+  );
 }
 
 /** YYYY-MM-DD in the given zone, for grouping only. Not shown to the user. */
