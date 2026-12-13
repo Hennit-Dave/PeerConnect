@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { ErrorState } from '@/components/ui/error-state';
 import { PageContainer } from '@/components/ui/page-container';
 import { getBrowserTimeZone } from '@/lib/time/format';
+import { formatTimeZoneName, formatTimeZonePair } from '@/lib/time/zone-name';
 
 import { MAX_RANGES_PER_DAY } from '../constants';
 import { draftFromTemplate, nextRange, type DayDraft, type EditorDraft } from '../draft';
@@ -134,6 +135,7 @@ export function AvailabilityView({ userId }: AvailabilityViewProps) {
   const browserZone = getBrowserTimeZone();
   const savedZone = template.data.timeZone;
   const showZoneNotice = savedZone !== null && draft.timeZone !== browserZone;
+  const [savedName, browserName] = formatTimeZonePair(savedZone ?? browserZone, browserZone);
 
   return (
     <PageContainer>
@@ -144,15 +146,15 @@ export function AvailabilityView({ userId }: AvailabilityViewProps) {
           tabIndex={-1}
           className="text-sm text-on-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
-          Times are in {draft.timeZone}.
+          Times are in {formatTimeZoneName(draft.timeZone)}.
         </p>
         {showZoneNotice ? (
           <div className="flex flex-col items-start gap-2 rounded-card bg-surface-container-low p-3">
             <p className="text-sm text-on-surface">
-              These hours were saved in {savedZone}. Your browser is set to {browserZone}.
+              These hours were saved in {savedName}. Your browser is set to {browserName}.
             </p>
             <Button type="button" variant="secondary" onClick={() => switchTimeZone(browserZone)}>
-              Use {browserZone} instead
+              Use {browserName} instead
             </Button>
           </div>
         ) : null}

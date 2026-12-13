@@ -933,6 +933,7 @@ Options: A) Use `formatTimeZoneName` in those three places, and the en dash in t
 Recommend: A — one helper call each, same look everywhere.
 Meanwhile: Not changed.
 Answer: Dave chose A on 2026-12-10 ("yes"). Queued as a small task after video (3C).
+Done: 2026-12-13, branch phase-3/zone-names
 ```
 
 ### Video: is Digital Samba's generated room name random? (raised 2026-12-10)
@@ -955,3 +956,17 @@ R-06 completes the session when either person leaves. If the other person leaves
 ### Video: SDK version and console lines (seen 2026-12-10)
 
 `@digitalsamba/embedded-sdk` is pinned at 0.0.59, its `latest` tag; every release is 0.0.x and none is marked alpha, beta or rc. The SDK prints its version with `console.log` when the call opens. A refused `get_call_access` (someone outside the booking) shows the browser's own "400 (Bad Request)" network line in the console, as other refused RPCs do; the screen shows its plain "not available" panel.
+
+### Raw zone names left in the `/availability` notice (seen 2026-12-13)
+
+When the saved zone differs from the browser's, `/availability` still shows two raw IANA ids: "These hours were saved in America/Chicago. Your browser is set to America/Los_Angeles." (`availability-view.tsx:153`) and the button "Use America/Los_Angeles instead" (`availability-view.tsx:156`). The line above them now says "Times are in Central Time." One catch: two different zones can share a plain name (America/New_York and America/Detroit are both "Eastern Time"), and the notice would then name the same zone twice.
+
+```
+Blocked on: Nothing; outside this task.
+I read: B-07, N-20, DS-15
+Options: A) Use `formatTimeZoneName` in the notice and the button, and keep the raw ids only when both plain names are the same B) Leave the raw ids
+Recommend: A — the notice then matches the line above it and still tells two zones apart.
+Meanwhile: Not changed.
+Answer: Dave chose A on 2026-12-13.
+Done: 2026-12-13, branch phase-3/zone-names
+```

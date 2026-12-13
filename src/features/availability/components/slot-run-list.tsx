@@ -1,4 +1,4 @@
-import { formatLocalTimeOfDay } from '@/lib/time/format';
+import { formatLocalTimeSpan } from '@/lib/time/format';
 import { groupSlotRunsByLocalDate } from '@/lib/time/merge-slot-runs';
 import { MAX_SLOTS_IN_WINDOW } from '@/lib/time/slot-window';
 
@@ -25,8 +25,7 @@ export function SlotRunList({ id, slots, timeZone }: SlotRunListProps) {
                   className="flex min-h-11 items-center justify-between gap-3 rounded-card bg-surface-container-lowest px-3 py-2"
                 >
                   <span className="text-sm text-on-surface">
-                    {formatLocalTimeOfDay(run.startUtc, timeZone)} –{' '}
-                    {formatLocalTimeOfDay(run.endUtc, timeZone)}
+                    {formatLocalTimeSpan(run.startUtc, run.endUtc, timeZone)}
                   </span>
                   {run.isBooked ? (
                     <span className="inline-flex items-center rounded-badge bg-surface-container-high px-3 py-1 text-sm font-semibold text-on-surface">

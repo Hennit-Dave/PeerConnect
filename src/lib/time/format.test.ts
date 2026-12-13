@@ -7,6 +7,7 @@ import {
   formatLocalSession,
   formatLocalTimeOfDay,
   formatLocalTimeSpan,
+  formatUtcRangeInLocalTime,
   localDateKey,
   previewWindowUtc,
 } from './format';
@@ -88,12 +89,43 @@ test('two sessions in one sentence read with a single "to" between them', () => 
   );
 });
 
+test('formatLocalTimeSpan writes a same-day range with one dash and one am/pm', () => {
+  assert.equal(
+    formatLocalTimeSpan('2026-12-14T21:00:00Z', '2026-12-14T22:00:00Z', LOS_ANGELES, 'en-US'),
+    '1:00–2:00 PM',
+  );
+  assert.equal(
+    formatLocalTimeSpan('2026-12-14T19:30:00Z', '2026-12-14T20:30:00Z', LOS_ANGELES, 'en-US'),
+    '11:30 AM–12:30 PM',
+  );
+});
+
 test('formatLocalTimeSpan names the second day when the span crosses midnight', () => {
   assert.equal(
     formatLocalTimeSpan('2027-03-08T14:00:00Z', '2027-03-08T15:00:00Z', TOKYO, 'en-US'),
     '11:00 PM to Tuesday, Mar 9, 12:00 AM',
   );
   assert.equal(formatLocalTimeSpan('bad', 'bad', TOKYO, 'en-US'), '');
+});
+
+test('formatUtcRangeInLocalTime writes a same-day range with one dash and the short zone', () => {
+  assert.equal(
+    formatUtcRangeInLocalTime('2026-12-15T22:00:00Z', '2026-12-15T23:00:00Z', LOS_ANGELES, 'en-US'),
+    'Tue, Dec 15, 2:00–3:00 PM PST',
+  );
+  assert.equal(
+    formatUtcRangeInLocalTime('2026-12-15T19:30:00Z', '2026-12-15T20:30:00Z', LOS_ANGELES, 'en-US'),
+    'Tue, Dec 15, 11:30 AM–12:30 PM PST',
+  );
+});
+
+test('formatUtcRangeInLocalTime names both days when the range crosses midnight', () => {
+  assert.equal(
+    formatUtcRangeInLocalTime('2026-12-15T07:30:00Z', '2026-12-15T08:30:00Z', LOS_ANGELES, 'en-US'),
+    'Mon, Dec 14, 11:30 PM – Tue, Dec 15, 12:30 AM PST',
+  );
+  assert.equal(formatUtcRangeInLocalTime('bad', 'bad', LOS_ANGELES, 'en-US'), '');
+  assert.equal(formatUtcRangeInLocalTime('2026-12-15T07:30:00Z', 'bad', LOS_ANGELES, 'en-US'), '');
 });
 
 test('formatChatTimestamp shows only time today and includes date on earlier days', () => {
