@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from 'react';
 
 import { ButtonLink } from '@/components/ui/button-link';
+import { displayName } from '@/features/profile/display-name';
+import { PersonSafetyActions } from '@/features/safety/components/person-safety-actions';
 
 import type { useCancelBooking } from '../hooks/use-cancel-booking';
 import type { useRescheduleBooking } from '../hooks/use-reschedule-booking';
@@ -40,6 +42,8 @@ export function BookingDetailBody({
   const isCancellingRef = useRef(false);
 
   const isRequester = booking.requester.id === viewerId;
+  const other = isRequester ? booking.tutor : booking.requester;
+  const otherName = displayName(other.fullName);
   const option = rescheduleOption(booking);
   const rescheduleError = rescheduleBooking.error;
   // A lost slot keeps the picker open and shows inside it. Any other refusal closes it.
@@ -142,6 +146,20 @@ export function BookingDetailBody({
           {isRequester ? 'Post a new request' : 'Browse open requests'}
         </ButtonLink>
       ) : null}
+      {/* PRD §12. Outside the card and last, so it never competes with the session's own actions. */}
+      <section aria-labelledby="safety-heading" className="flex flex-col items-center gap-3">
+        <h2
+          id="safety-heading"
+          className="text-center text-sm font-normal wrap-anywhere text-on-surface-variant"
+        >
+          Is something wrong with {otherName}?
+        </h2>
+        <PersonSafetyActions
+          viewerId={viewerId}
+          person={{ id: other.id, name: otherName }}
+          bookingId={booking.id}
+        />
+      </section>
     </>
   );
 }

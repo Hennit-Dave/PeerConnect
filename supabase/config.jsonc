@@ -485,6 +485,9 @@
     },
     "create-video-room": {
       "verify_jwt": false
+    },
+    "notify-report": {
+      "verify_jwt": false
     }
   },
 

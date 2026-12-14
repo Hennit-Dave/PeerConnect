@@ -995,4 +995,18 @@ I read: PRD §11, N-14, DB-06, DB-S03
 Options: A) Leave it B) Run the same recalculation after UPDATE and DELETE too (one small migration)
 Recommend: B, together with the report and block task, because that is when a rating is most likely to be removed by hand.
 Meanwhile: Built A.
+Answer: Dave chose B on 2026-12-14.
+Done: 2026-12-14, branch phase-4/report-block
+```
+
+### Reports: no limit on how many one person can send (raised 2026-12-14)
+
+PRD §12 sets no limit on reports, so none is built. One signed-in person with a script could send thousands: each one saves a row of up to 1,000 characters and sends one Slack alert. The dialog stops a double click, but that is only the screen. Suspending the person stops it at once, because a suspended person cannot insert a report (N-05).
+
+```
+Blocked on: Nothing; built as the PRD says. Needs a decision before real users arrive.
+I read: PRD §12, R-13, N-19, B-02
+Options: A) Leave it as built, and suspend anyone who floods B) Cap reports per reporter per day in the database (one small migration, for example 10 in any 24 hours; the dialog then says to try again tomorrow)
+Recommend: B — it protects the Slack channel and the free database while you are away, and 10 a day is far more than an honest person needs.
+Meanwhile: Built A.
 ```

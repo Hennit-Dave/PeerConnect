@@ -32,9 +32,10 @@ export async function GuidelinesContent() {
       <section className="flex flex-col gap-2">
         <h2 className="text-lg font-semibold text-on-surface">Reporting and blocking</h2>
         <p className="text-on-surface">
-          You can report or block another user when those tools are available in the app. A report
-          notifies the developer for manual review. A block stops matching and browsing between you
-          and that person. Reporting does not guarantee immediate action. Blocking does not erase
+          You can report or block another user from their profile, or from a session you have with
+          them. A report notifies the developer for manual review. A block stops matching, browsing
+          and new chat messages between you and that person, and you can undo it on their profile.
+          Reporting does not guarantee immediate action. Blocking does not cancel a session or erase
           past messages you already shared.
         </p>
       </section>
@@ -77,8 +78,9 @@ export async function GuidelinesContent() {
           Individual ratings are visible only to the two people in a booking; other students see
           only your average rating and rating count. We do not sell your data and we do not share it
           with anyone for their own use. The services that run PeerConnect process it on our behalf:
-          Supabase for the database and sign-in, Digital Samba for video calls, and Vercel for
-          hosting.
+          Supabase for the database and sign-in, Digital Samba for video calls, Vercel for hosting,
+          and Slack to alert the developer about a report. Slack receives only ids, never names or
+          what the report says.
         </p>
       </section>
 
