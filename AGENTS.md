@@ -506,7 +506,7 @@ The PRD was silent or contradictory on these seven points. Dave decided each one
   - The alert is best effort: if the webhook fails, the report is still saved and only a fixed warning is raised, as with the video-room trigger.
   - No other outbound message of any kind (N-19).
 
-- **R-14. Notification timestamp (Dave, 2026-12-14).** Amends PRD §15 and L-10. The PRD lists `notifications` as `id`, `user_id`, `type`, `payload`, `read_at`, which leaves no way to order or date the `/notifications` list. Dave approved one extra column: `created_at timestamptz not null default now()`, added in a new migration (L-12). Existing rows get the migration time. Nothing else about the table changes: same type CHECK, ids-only payloads, and clients still read their own rows and update only `read_at`.
+- **R-14. Notification timestamp (Dave, 2026-12-03, recorded 2026-12-14).** Amends PRD §15 and L-10. The PRD lists `notifications` as `id`, `user_id`, `type`, `payload`, `read_at`. Dave approved one extra column, `created_at timestamptz not null default now()`, so the `/notifications` list can be ordered and dated. It came with `20261203074600_add_notifications_created_at.sql`. Rows that existed then share that migration's time. Nothing else about the table changes: same type CHECK, ids-only payloads, and clients still read their own rows and update only `read_at`.
 
 ### Resolved item
 
