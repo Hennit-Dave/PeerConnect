@@ -138,7 +138,8 @@ select is_empty(
       from invoker
      cross join lateral regexp_matches(invoker.definition, '''([^'']*)''', 'g') as m(literal)
      where m.literal[1] not in (
-       '', 'materialize-availability', 'expire-requests', 'create-video-room', 'project_url', 'cron_secret',
+       '', 'materialize-availability', 'expire-requests', 'create-video-room', 'notify-report',
+       'project_url', 'cron_secret',
        'unknown_function', 'cron_not_configured', 'cron_call_failed', '/', '/functions/v1/',
        'Content-Type', 'application/json', 'x-cron-secret', '{}'
      )$$,

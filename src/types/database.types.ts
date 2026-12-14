@@ -363,6 +363,59 @@ export type Database = {
           },
         ];
       };
+      reports: {
+        Row: {
+          booking_id: string | null;
+          created_at: string;
+          id: string;
+          reason: string;
+          reported_user_id: string;
+          reporter_id: string;
+          status: Database['public']['Enums']['report_status'];
+        };
+        ComputedFields: never;
+        Insert: {
+          booking_id?: string | null;
+          created_at?: string;
+          id?: string;
+          reason: string;
+          reported_user_id: string;
+          reporter_id?: string;
+          status?: Database['public']['Enums']['report_status'];
+        };
+        Update: {
+          booking_id?: string | null;
+          created_at?: string;
+          id?: string;
+          reason?: string;
+          reported_user_id?: string;
+          reporter_id?: string;
+          status?: Database['public']['Enums']['report_status'];
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'reports_booking_id_fkey';
+            columns: ['booking_id'];
+            isOneToOne: false;
+            referencedRelation: 'bookings';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'reports_reported_user_id_fkey';
+            columns: ['reported_user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'reports_reporter_id_fkey';
+            columns: ['reporter_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       request_subjects: {
         Row: {
           request_id: string;
@@ -534,6 +587,7 @@ export type Database = {
     };
     Enums: {
       booking_status: 'confirmed' | 'completed' | 'cancelled' | 'no_show';
+      report_status: 'open' | 'reviewed' | 'actioned';
       request_status: 'open' | 'claimed' | 'expired' | 'cancelled';
       user_subject_role: 'tutor' | 'seeking';
     };
@@ -651,6 +705,7 @@ export const Constants = {
   public: {
     Enums: {
       booking_status: ['confirmed', 'completed', 'cancelled', 'no_show'],
+      report_status: ['open', 'reviewed', 'actioned'],
       request_status: ['open', 'claimed', 'expired', 'cancelled'],
       user_subject_role: ['tutor', 'seeking'],
     },
