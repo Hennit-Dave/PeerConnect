@@ -6,6 +6,3 @@ export const STAR_VALUES = [1, 2, 3, 4, 5] as const;
 
 /** `/bookings/[id]?rate=1` opens the rating dialog. The call room sends people there. */
 export const RATE_PARAM = 'rate';
-
-/** How long the thanks stays up before the dialog closes itself. */
-export const RATING_THANKS_MS = 1800;

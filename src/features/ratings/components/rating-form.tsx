@@ -2,9 +2,10 @@
 
 import { useRef, useState, type FormEvent } from 'react';
 
+import { CountedTextarea } from '@/components/ui/counted-textarea';
+import { FormError } from '@/components/ui/form-error';
+import { ModalDismissButton } from '@/components/ui/modal-dialog';
 import { PendingButton } from '@/components/ui/pending-button';
-import { Textarea } from '@/components/ui/textarea';
-import { trimField } from '@/lib/text/trim-field';
 
 import { RATING_COMMENT_MAX_LENGTH } from '../constants';
 import { parseRatingDraft, type RatingErrors, type RatingInput } from '../schemas';
@@ -15,16 +16,9 @@ type RatingFormProps = {
   isPending: boolean;
   errorMessage: string | null;
   onSubmit: (input: RatingInput) => void;
-  onDismiss: () => void;
 };
 
-export function RatingForm({
-  otherName,
-  isPending,
-  errorMessage,
-  onSubmit,
-  onDismiss,
-}: RatingFormProps) {
+export function RatingForm({ otherName, isPending, errorMessage, onSubmit }: RatingFormProps) {
   const [stars, setStars] = useState<number | null>(null);
   const [comment, setComment] = useState('');
   const [errors, setErrors] = useState<RatingErrors>({});
@@ -58,46 +52,28 @@ export function RatingForm({
           setErrors((current) => ({ ...current, stars: undefined }));
         }}
       />
-      <div className="flex flex-col gap-1">
-        <Textarea
-          ref={commentRef}
-          name="comment"
-          label="Comment (optional)"
-          value={comment}
-          error={errors.comment}
-          readOnly={isPending}
-          aria-describedby="rating-comment-note rating-comment-count"
-          onChange={(event) => {
-            setComment(event.target.value);
-            setErrors((current) => ({ ...current, comment: undefined }));
-          }}
-        />
-        <div className="flex gap-3 text-xs text-on-surface">
-          {/* N-11: only the two people in the booking can read the row. */}
-          <p id="rating-comment-note" className="min-w-0 flex-1 wrap-anywhere">
-            Only you and {otherName} can read your comment.
-          </p>
-          <p id="rating-comment-count" className="shrink-0">
-            {trimField(comment).length}/{RATING_COMMENT_MAX_LENGTH}
-            <span className="sr-only"> characters</span>
-          </p>
-        </div>
-      </div>
-      {errorMessage ? (
-        <p
-          role="alert"
-          className="rounded-input bg-error-container px-3 py-2 text-sm text-error-on-container"
-        >
-          {errorMessage}
-        </p>
-      ) : null}
+      <CountedTextarea
+        ref={commentRef}
+        id="rating-comment"
+        name="comment"
+        label="Comment (optional)"
+        value={comment}
+        maxLength={RATING_COMMENT_MAX_LENGTH}
+        // N-11: only the two people in the booking can read the row.
+        note={`Only you and ${otherName} can read your comment.`}
+        error={errors.comment}
+        readOnly={isPending}
+        onChange={(event) => {
+          setComment(event.target.value);
+          setErrors((current) => ({ ...current, comment: undefined }));
+        }}
+      />
+      <FormError message={errorMessage} />
       <div className="flex flex-col gap-2 sm:flex-row">
         <PendingButton type="submit" isPending={isPending}>
           {isPending ? 'Sending…' : 'Send rating'}
         </PendingButton>
-        <PendingButton variant="outline" isPending={isPending} onClick={onDismiss}>
-          Not now
-        </PendingButton>
+        <ModalDismissButton isPending={isPending}>Not now</ModalDismissButton>
       </div>
     </form>
   );
