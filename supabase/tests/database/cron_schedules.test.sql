@@ -1,12 +1,14 @@
--- PRD §3, §7. Proves R-03, N-17, SEC-05, SEC-07, SEC-09, DB-12 for the two scheduled jobs and
+-- PRD §3, §7, §10. Proves R-03, N-17, SEC-05, SEC-07, SEC-09, DB-12 for the three scheduled jobs and
 -- the one function they call.
 begin;
-select plan(38);
+select plan(42);
 
 create temporary view scheduled as
   select jobname, schedule, active, command, username
     from cron.job
-   where jobname in ('materialize-availability-nightly', 'expire-requests-daily');
+   where jobname in (
+     'materialize-availability-nightly', 'expire-requests-daily', 'sweep-no-shows-hourly'
+   );
 
 create temporary view invoker as
   select pg_get_functiondef('private.invoke_edge_function(text, jsonb)'::regprocedure) as definition;
@@ -62,6 +64,10 @@ select is(
   'r03_expire: exactly one job'
 );
 select is(
+  (select count(*) from cron.job where jobname = 'sweep-no-shows-hourly'), 1::bigint,
+  'r03_sweep: exactly one job'
+);
+select is(
   (select schedule from scheduled where jobname = 'materialize-availability-nightly'), '0 3 * * *',
   'r03_materialize: runs at 03:00 UTC'
 );
@@ -69,9 +75,13 @@ select is(
   (select schedule from scheduled where jobname = 'expire-requests-daily'), '30 3 * * *',
   'r03_expire: runs at 03:30 UTC'
 );
+select is(
+  (select schedule from scheduled where jobname = 'sweep-no-shows-hourly'), '10 * * * *',
+  'r03_sweep: runs every hour at minute 10'
+);
 select ok(
-  (select count(*) = 2 and bool_and(active) from scheduled),
-  'r03_active: both jobs are active'
+  (select count(*) = 3 and bool_and(active) from scheduled),
+  'r03_active: all three jobs are active'
 );
 
 select is(
@@ -83,6 +93,11 @@ select is(
   (select command from scheduled where jobname = 'expire-requests-daily'),
   $$select private.invoke_edge_function('expire-requests')$$,
   'r03_target_expire: the command is only the call for its own function'
+);
+select is(
+  (select command from scheduled where jobname = 'sweep-no-shows-hourly'),
+  $$select private.invoke_edge_function('sweep-no-shows')$$,
+  'r03_target_sweep: the command is only the call for its own function'
 );
 select ok(
   (select definition like '%''/functions/v1/'' || p_function%' from invoker),
@@ -99,8 +114,8 @@ select is(
      from scheduled s
      join pg_proc p on p.proowner = s.username::regrole
     where p.oid = 'private.invoke_edge_function(text, jsonb)'::regprocedure),
-  2::bigint,
-  'db12_owner: both jobs run as the role that owns the function'
+  3::bigint,
+  'db12_owner: all three jobs run as the role that owns the function'
 );
 
 select ok(
@@ -139,7 +154,7 @@ select is_empty(
      cross join lateral regexp_matches(invoker.definition, '''([^'']*)''', 'g') as m(literal)
      where m.literal[1] not in (
        '', 'materialize-availability', 'expire-requests', 'create-video-room', 'notify-report',
-       'project_url', 'cron_secret',
+       'sweep-no-shows', 'project_url', 'cron_secret',
        'unknown_function', 'cron_not_configured', 'cron_call_failed', '/', '/functions/v1/',
        'Content-Type', 'application/json', 'x-cron-secret', '{}'
      )$$,
@@ -155,7 +170,8 @@ $$;
 select results_eq(
   $$select jobname, count(*) from scheduled group by jobname order by jobname$$,
   $$values ('expire-requests-daily'::text, 1::bigint),
-           ('materialize-availability-nightly'::text, 1::bigint)$$,
+           ('materialize-availability-nightly'::text, 1::bigint),
+           ('sweep-no-shows-hourly'::text, 1::bigint)$$,
   'r03_idempotent: rescheduling leaves exactly one row per job name'
 );
 
@@ -197,7 +213,7 @@ $$;
 create temporary table queue_before as select count(*) as total from net.http_request_queue;
 
 select throws_ok(
-  $$select private.invoke_edge_function('sweep-no-shows')$$,
+  $$select private.invoke_edge_function('limit-chat-rate')$$,
   'P0001', 'unknown_function', 'r03_allow_list: a name outside the list is refused'
 );
 select throws_ok(
@@ -300,6 +316,19 @@ select ok(
      from net.http_request_queue q
      join queued on queued.request_id = q.id),
   'sec09_call_shape: URL without a double slash, secret header and empty JSON body'
+);
+
+-- The sweep's own stored command is accepted by the allow-list.
+do $$
+begin
+  execute (select command from scheduled where jobname = 'sweep-no-shows-hourly');
+end;
+$$;
+select is(
+  (select count(*) from net.http_request_queue
+    where url = 'http://edge.invalid/functions/v1/sweep-no-shows'),
+  1::bigint,
+  'r03_sweep_call: the hourly command queues one call to sweep-no-shows'
 );
 
 select * from finish();

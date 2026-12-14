@@ -488,6 +488,9 @@
     },
     "notify-report": {
       "verify_jwt": false
+    },
+    "sweep-no-shows": {
+      "verify_jwt": false
     }
   },
 
