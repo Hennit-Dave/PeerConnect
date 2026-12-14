@@ -995,4 +995,6 @@ I read: PRD §11, N-14, DB-06, DB-S03
 Options: A) Leave it B) Run the same recalculation after UPDATE and DELETE too (one small migration)
 Recommend: B, together with the report and block task, because that is when a rating is most likely to be removed by hand.
 Meanwhile: Built A.
+Answer: Dave chose B on 2026-12-14.
+Done: 2026-12-14, branch phase-4/report-block
 ```
