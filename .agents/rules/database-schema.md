@@ -70,7 +70,8 @@
   - `bookings`: `requester_id <> tutor_id`. `scheduled_start_utc` and `scheduled_end_utc` are both NULL or both set (R-01), and `scheduled_end_utc > scheduled_start_utc`. `reschedule_count BETWEEN 0 AND 2`.
   - `requests.expires_at` defaults to `created_at + interval '7 days'`.
   - Every free-text column has a length `CHECK` and cannot be blank after trimming. Caps: `full_name` 100, `school_name` 100, `bio` 500 (PRD), `requests.description` 2000, `messages.content` 2000, `ratings.comment` 1000, `reports.reason` 1000. Each cap protects the 500 MB free database.
-  - `notifications.type` is `text` with a `CHECK` limited to: `matching_request`, `request_claimed`, `booking_rescheduled`, `booking_cancelled`, `new_message`, `rating_received`. There is no `account_suspended` type (R-05).
+  - `notifications.type` is `text` with a `CHECK` limited to: `matching_request`, `request_claimed`, `booking_scheduled`, `booking_rescheduled`, `booking_cancelled`, `new_message`, `rating_received`. There is no `account_suspended` type (R-05).
+  - `notifications.created_at` is `timestamptz not null default now()` (R-14).
   - `notifications.payload` holds ids and nothing else (`{"request_id": "..."}`). Never message text, names or emails.
 - **DB-18.** Declare `ON DELETE` on every foreign key. Never leave the default. Use `CASCADE` for children of `profiles`, `requests` and `bookings`. Use `RESTRICT` for `ratings` and `reports`, so reputation and moderation evidence is never erased by a cascade.
 
