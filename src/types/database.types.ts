@@ -584,6 +584,7 @@ export type Database = {
       materialize_availability_slots: { Args: Record<PropertyKey, never>; Returns: number };
       reschedule_booking: { Args: { booking_id: string; new_slot_id: string }; Returns: undefined };
       save_availability: { Args: { p_ranges: Json; p_timezone: string }; Returns: number };
+      sweep_no_shows: { Args: Record<PropertyKey, never>; Returns: number };
     };
     Enums: {
       booking_status: 'confirmed' | 'completed' | 'cancelled' | 'no_show';
