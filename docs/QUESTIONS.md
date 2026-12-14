@@ -1009,4 +1009,6 @@ I read: PRD §12, R-13, N-19, B-02
 Options: A) Leave it as built, and suspend anyone who floods B) Cap reports per reporter per day in the database (one small migration, for example 10 in any 24 hours; the dialog then says to try again tomorrow)
 Recommend: B — it protects the Slack channel and the free database while you are away, and 10 a day is far more than an honest person needs.
 Meanwhile: Built A.
+Answer: Dave chose B on 2026-12-14.
+Done: 2026-12-14, branch phase-4/report-cap
 ```
