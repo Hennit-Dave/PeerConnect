@@ -3,6 +3,12 @@ export function currentEpochMs(): number {
   return Date.now();
 }
 
+/** A stored instant as a number to sort by. A bad value sorts as the oldest. */
+export function toEpochMs(isoUtc: string): number {
+  const value = Date.parse(isoUtc);
+  return Number.isNaN(value) ? 0 : value;
+}
+
 /** Milliseconds from `nowMs` until `isoUtc`, negative once it has passed. NaN for a bad value. */
 export function msUntilUtc(isoUtc: string, nowMs: number = Date.now()): number {
   return Date.parse(isoUtc) - nowMs;
