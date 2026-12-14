@@ -1012,3 +1012,103 @@ Meanwhile: Built A.
 Answer: Dave chose B on 2026-12-14.
 Done: 2026-12-14, branch phase-4/report-cap
 ```
+
+### Block: a blocked person can still join a session you already have (raised 2026-12-14)
+
+A block does not cancel a booking (PRD §12 does not ask for it), and the block dialog says so. The call follows the same rule: for a `confirmed` session, `get_call_access` still gives both people the room once it opens, whoever blocked whom. Checked on the local database in task 4Z. Either person can still cancel the session until it starts.
+
+```
+Blocked on: Nothing; built as the PRD says. Needs a yes or no.
+I read: PRD §9, PRD §12, R-02, R-12, N-11, N-15
+Options: A) Leave it: a block stops new matches and claims only, and cancelling is a separate step B) Refuse the call to both people while a block exists (one small migration and one new panel text) C) Cancel their confirmed sessions when someone blocks
+Recommend: A — the dialog already tells the person, and cancel is on the same screen. B without a cancel would leave the session to be marked no_show.
+Meanwhile: Not changed.
+```
+
+### Phone nav: labels overlap when the text is enlarged (seen 2026-12-14)
+
+At 360 px wide with text at 200%, the labels in the floating nav run into each other ("Requests", "Availability", "Sessions"). At normal text size, and with browser zoom down to 320 px wide, they fit. Related: the text sizes in the tokens are in px, so a larger default font size set in the browser has no effect; zoom does.
+
+```
+Blocked on: A design choice; not a trivial fix.
+I read: C-11, L-20, DS-01, DS-03
+Options: A) Let the labels wrap or the bar grow taller when the text is large B) Show icons only, with the label kept for screen readers, when the text is large C) Leave it, and change the text tokens to rem in DESIGN.md first
+Recommend: A, in the Phase 5 cross-device pass — it keeps the words people need.
+Meanwhile: Not changed.
+```
+
+### Loading bars are almost invisible on four screens (seen 2026-12-14)
+
+The grey loading bars use `bg-surface-container-low` (`#F6F7F9`) on the page background (`#F9FAFB`), so a sighted person sees an empty page while data loads. Screens: `/notifications` (`notifications-view.tsx:31`), `/bookings` (`sessions-section.tsx:26`), the chat list (`chat-list.tsx:22`) and the conversation (`chat-thread.tsx:72`). `/requests` and `/requests/[id]` use the darker `bg-surface-container-high`, which shows.
+
+```
+Blocked on: Nothing; it changes the look of four screens, so it is yours to approve.
+I read: C-14, DS-01, L-20
+Options: A) Use `bg-surface-container-high` in those four places, as `/requests` does B) Leave it
+Recommend: A — one existing token, four class names, no new design.
+Meanwhile: Not changed.
+```
+
+### Touch targets: two that are under 44 px (seen 2026-12-14)
+
+At 360 px wide, the days in the calendar on `/requests/[id]/book` are 42 px wide and 44 px high, because seven columns share the row. The "Guidelines & Policy" link inside the sentence in the eligibility modal is 19 px high.
+
+```
+Blocked on: Nothing.
+I read: C-11, DS-04
+Options: A) Reduce the card padding around the calendar on phones so each day reaches 44 px, and leave the link, because it sits inside a sentence B) Leave both
+Recommend: A, in Phase 5 — the link is the usual exception for links in running text.
+Meanwhile: Not changed.
+```
+
+### Code size: four components are over 150 lines (seen 2026-12-14)
+
+`availability-view.tsx` (207), `subject-combobox.tsx` (204), `requests-list.tsx` (154) and `chat-composer.tsx` (151). Every file is under 300 lines. `google-mark.tsx` is longer too, but it is only the approved artwork.
+
+```
+Blocked on: Nothing; a refactor is not a trivial fix in a closeout.
+I read: C-04
+Options: A) Split the first two in Phase 5 and accept the last two, which are within a few lines B) Split all four C) Leave them
+Recommend: A — C-04 says "about 150".
+Meanwhile: Not changed.
+```
+
+### Chat: a failed "mark as read" leaves no trace (seen 2026-12-14)
+
+`use-mark-chat-read.ts:21` has an empty `onError`. Showing the user nothing was a choice, but C-06 does not allow an error to be swallowed. `use-mark-notification-read.ts` handles the same case by logging a fixed event name.
+
+```
+Blocked on: Nothing.
+I read: C-06, CS-03, SEC-07
+Options: A) Log a fixed event name here too, with no ids B) Leave it silent
+Recommend: A — the same pattern in both places, and still nothing on screen.
+Meanwhile: Not changed.
+```
+
+### Dependencies: `npm audit` reports 10 findings under `next-pwa` (seen 2026-12-14)
+
+7 moderate and 3 high, all in tools that `next-pwa` pulls in to build the service worker (`serialize-javascript`, `rollup-plugin-terser`, `workbox`, `glob`). npm offers no safe fix. No dependency was added or changed in Phase 4. They run during the build, not in the browser.
+
+```
+Blocked on: Nothing today; the fix would be Serwist, which L-01 locks behind a next-pwa build failure and your approval.
+I read: L-01, L-04, SEC-C01, PRD Risks
+Options: A) Accept for now, and decide in Phase 5 with the PWA hardening B) Approve Serwist now
+Recommend: A — the build passes and the code at risk only handles our own files.
+Meanwhile: Not changed.
+```
+
+### Rules files: four lines that no longer match what you approved (seen 2026-12-14)
+
+The code follows your decisions; the text was not updated. Only you change these files (GIT-07).
+
+```
+Blocked on: Your edit.
+I read: L-10, DB-05, DB-17, SEC-09, L-14
+1) DB-05 and L-10 do not mention `profiles.timezone` (your 3A answer). Clients may write it.
+2) DB-05 does not mention `messages.read_at` (3B). The receiver may set it.
+3) DB-17 caps `messages.content` at 2000. The database and the app use 1,000 (3B).
+4) SEC-09 still lists `notify-matching-tutors`, which became a database function on 2026-12-03.
+Options: A) Update the four lines B) Change the code back
+Recommend: A.
+Meanwhile: Not changed. The audit test phase4_rule_audit pins what is built.
+```
