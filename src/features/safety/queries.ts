@@ -29,7 +29,7 @@ export async function sendReport({
     .from('reports')
     .insert({ reported_user_id: reportedUserId, booking_id: bookingId, reason });
 
-  if (error) throw new Error(toReportErrorMessage(error.code));
+  if (error) throw new Error(toReportErrorMessage(error));
 }
 
 /** Whether the viewer blocked this person. RLS returns only blocks the viewer made. */
