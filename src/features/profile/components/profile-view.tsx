@@ -11,6 +11,7 @@ import { ErrorState } from '@/components/ui/error-state';
 import { PageContainer } from '@/components/ui/page-container';
 import { TextLink } from '@/components/ui/text-link';
 import { useSignOut } from '@/features/auth/hooks/use-sign-out';
+import { PersonSafetyActions } from '@/features/safety/components/person-safety-actions';
 
 import { displayName } from '../display-name';
 import { useProfile } from '../hooks/use-profile';
@@ -131,7 +132,14 @@ export function ProfileView({ viewerId, userId }: ProfileViewProps) {
               </p>
             ) : null}
           </div>
-        ) : null}
+        ) : (
+          <div className="border-t border-outline-variant pt-4">
+            <PersonSafetyActions
+              viewerId={viewerId}
+              person={{ id: userId, name: displayName(profile.data.full_name) }}
+            />
+          </div>
+        )}
       </header>
 
       {profile.data.bio ? (
