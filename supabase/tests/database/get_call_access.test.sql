@@ -3,7 +3,7 @@
 -- leaves the database only in state 'ready'. now() is fixed for the whole transaction, so the
 -- boundaries below are exact.
 begin;
-select plan(21);
+select plan(23);
 
 -- Ids: e0xx users, e1xx requests, e2xx bookings, e3xx slots.
 insert into auth.users (id, email) values
@@ -215,6 +215,31 @@ select ok(
      from pg_proc p where p.oid = 'public.get_call_access(uuid)'::regprocedure),
   'sec09_definer: get_call_access is security definer with a fixed search_path'
 );
+
+-- N-01: the tutor of this booking has not confirmed eligibility. It is open and has a room.
+insert into auth.users (id, email) values
+  ('00000000-0000-0000-0000-00000000e005', 'fixture-call-ineligible-tutor@pgtap.invalid');
+insert into public.requests (id, requester_id, description, status) values
+  ('00000000-0000-0000-0000-00000000e111', '00000000-0000-0000-0000-00000000e001', 'Call 11', 'claimed');
+insert into public.bookings
+  (id, request_id, requester_id, tutor_id, status, scheduled_start_utc, scheduled_end_utc, daily_room_url)
+values
+  ('00000000-0000-0000-0000-00000000e211', '00000000-0000-0000-0000-00000000e111',
+   '00000000-0000-0000-0000-00000000e001', '00000000-0000-0000-0000-00000000e005', 'confirmed',
+   now() - interval '5 minutes', now() + interval '55 minutes', 'https://example.test/room');
+set local role authenticated;
+set local request.jwt.claims to
+  '{"sub":"00000000-0000-0000-0000-00000000e005","role":"authenticated"}';
+select throws_ok(
+  $$select * from public.get_call_access('00000000-0000-0000-0000-00000000e211')$$,
+  'P0001', 'not_allowed', 'n01_ineligible: age_eligibility_confirmed = false gets no call access'
+);
+set local request.jwt.claims to '{"role":"authenticated"}';
+select throws_ok(
+  $$select * from public.get_call_access('00000000-0000-0000-0000-00000000e211')$$,
+  'P0001', 'not_allowed', 'n05_no_user: a token without a user gets no call access'
+);
+reset role;
 
 select * from finish();
 rollback;
