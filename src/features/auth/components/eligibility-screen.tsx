@@ -1,6 +1,8 @@
 import { redirect } from 'next/navigation';
 
 import { BrandLogo } from '@/components/ui/brand-logo';
+import { SuspendedScreen } from '@/features/safety/components/suspended-screen';
+import { readSuspension } from '@/features/safety/read-suspension';
 import { createClient } from '@/lib/supabase/server';
 
 import { EligibilityModal } from './eligibility-modal';
@@ -19,6 +21,9 @@ export async function EligibilityScreen() {
   if (!user) {
     redirect('/login');
   }
+
+  // A suspended person cannot save the confirmation, so the dialog would never let them out.
+  if (await readSuspension(user.id)) return <SuspendedScreen />;
 
   const { data: eligibility, error } = await supabase.rpc('get_own_eligibility');
   if (error) {
