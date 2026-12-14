@@ -506,6 +506,8 @@ The PRD was silent or contradictory on these seven points. Dave decided each one
   - The alert is best effort: if the webhook fails, the report is still saved and only a fixed warning is raised, as with the video-room trigger.
   - No other outbound message of any kind (N-19).
 
+- **R-14. Notification timestamp (Dave, 2026-12-14).** Amends PRD §15 and L-10. The PRD lists `notifications` as `id`, `user_id`, `type`, `payload`, `read_at`, which leaves no way to order or date the `/notifications` list. Dave approved one extra column: `created_at timestamptz not null default now()`, added in a new migration (L-12). Existing rows get the migration time. Nothing else about the table changes: same type CHECK, ids-only payloads, and clients still read their own rows and update only `read_at`.
+
 ### Resolved item
 
 - **O-01. Resolved 2026-12-04.** Dave confirmed that `pg_cron` and `pg_net` are enabled on the hosted PeerConnect Free project (Database, Extensions: `pg_cron` in `pg_catalog`, `pg_net` in `extensions`). Phase 2 scheduler work (R-03) may go ahead.
