@@ -5,6 +5,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { notificationKeys } from '@/features/notifications/keys';
 
 import { chatKeys } from '../keys';
+import { logMarkChatReadFailure } from '../log-mark-chat-read-failure';
 import { markBookingMessagesRead } from '../queries';
 
 /**
@@ -21,6 +22,6 @@ export function useMarkChatRead(viewerId: string, bookingId: string) {
         queryClient.invalidateQueries({ queryKey: chatKeys.list(viewerId) }),
         queryClient.invalidateQueries({ queryKey: notificationKeys.all(viewerId) }),
       ]),
-    onError: () => console.error('mark_chat_read_failed'),
+    onError: () => logMarkChatReadFailure(),
   });
 }
