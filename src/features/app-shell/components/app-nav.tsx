@@ -29,9 +29,13 @@ type NavLinkProps = {
  * the icon above a short label, and the current cell is a pill inside it. From `sm` it is the top row, and from `lg` the sidebar.
  * While a text field has focus (an on-screen keyboard is likely open) the bar steps aside;
  * `group/shell` is on the shell's outer element.
+ *
+ * Pressing a button takes focus from the field, so the bar is back before the finger lifts. If
+ * the button is under it, the bar would take the rest of the tap and nothing would happen. So it
+ * lets the pointer through while something in the page is pressed.
  */
 const NAV_CLASS =
-  'fixed inset-x-4 bottom-floating-nav z-40 rounded-button-pill border border-outline-variant bg-surface-container-lowest p-1 shadow-modal max-sm:group-has-[textarea:focus,input:not([type=checkbox]):not([type=radio]):focus]/shell:hidden sm:static sm:min-w-0 sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none';
+  'fixed inset-x-4 bottom-floating-nav z-40 rounded-button-pill border border-outline-variant bg-surface-container-lowest p-1 shadow-modal max-sm:group-has-[textarea:focus,input:not([type=checkbox]):not([type=radio]):focus]/shell:hidden max-sm:group-has-[main_:active]/shell:pointer-events-none sm:static sm:min-w-0 sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none';
 
 const LINK_CLASS =
   'flex min-h-14 min-w-11 flex-col items-center justify-center gap-0.5 rounded-button-pill px-1 text-xs transition-colors duration-instant active:bg-surface-container-highest focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:min-h-11 sm:min-w-0 sm:flex-row sm:justify-start sm:gap-1 sm:rounded-button sm:px-3 sm:text-sm';

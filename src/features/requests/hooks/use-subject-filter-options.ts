@@ -8,17 +8,6 @@ import { toRequestUserMessage } from '../error-messages';
 import { requestKeys } from '../keys';
 import type { RequestSubjectTag } from '../queries';
 
-type RawRow = {
-  request_subjects:
-    | {
-        subjects:
-          | { id: string; name: string; normalized_name: string }
-          | { id: string; name: string; normalized_name: string }[]
-          | null;
-      }[]
-    | null;
-};
-
 /**
  * Subjects appearing on currently visible open requests (RLS-filtered, excluding viewer's own),
  * deduplicated and sorted by display name.
@@ -37,9 +26,9 @@ export function useSubjectFilterOptions(viewerId: string) {
       if (error) throw new Error(toRequestUserMessage(error.message));
 
       const byNormalized = new Map<string, RequestSubjectTag>();
-      for (const row of (data ?? []) as unknown as RawRow[]) {
+      for (const row of data ?? []) {
         for (const rs of row.request_subjects ?? []) {
-          const subject = Array.isArray(rs.subjects) ? rs.subjects[0] : rs.subjects;
+          const subject = rs.subjects;
           if (subject && !byNormalized.has(subject.normalized_name)) {
             byNormalized.set(subject.normalized_name, {
               id: subject.id,

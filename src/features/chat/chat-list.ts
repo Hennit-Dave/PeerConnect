@@ -1,4 +1,5 @@
 import { displayName } from '@/features/profile/display-name';
+import { toEpochMs } from '@/lib/time/countdown';
 import type { Enums } from '@/types/database.types';
 
 import { CHAT_OWN_PREFIX } from './constants';
@@ -45,14 +46,9 @@ export function lastMessageLine(message: ChatListLastMessage, viewerId: string):
   return message.senderId === viewerId ? `${CHAT_OWN_PREFIX}${oneLine}` : oneLine;
 }
 
-function timeValue(iso: string): number {
-  const value = Date.parse(iso);
-  return Number.isNaN(value) ? 0 : value;
-}
-
 /** Last message time, or the booking's creation time when the chat is still empty. */
 function activityTime(row: ChatListRow): number {
-  return timeValue(row.lastMessage?.createdAt ?? row.createdAt);
+  return toEpochMs(row.lastMessage?.createdAt ?? row.createdAt);
 }
 
 /**

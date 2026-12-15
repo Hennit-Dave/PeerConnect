@@ -2,7 +2,7 @@
 -- is stamped by the database clock, a person reads only their own rows, and read_at on their own
 -- row is the only thing a client can change.
 begin;
-select plan(41);
+select plan(43);
 
 -- Ids: c0xx users, c1xx requests, c2xx bookings, c3xx notifications.
 insert into auth.users (id, email) values
@@ -247,6 +247,18 @@ select is(
   (select right(min(id::text), 2) from page_one), '05',
   'css14_split_tie: the page break falls inside a group that shares one time'
 );
+
+-- SEC-C02: a token without a user, with rows in the table.
+set local role authenticated;
+set local request.jwt.claims to '{"role":"authenticated"}';
+select is_empty(
+  $$select id from public.notifications$$, 'n05_no_user: a token without a user reads none'
+);
+select is_empty(
+  $$update public.notifications set read_at = now() returning id$$,
+  'n05_no_user_update: and marks none read'
+);
+reset role;
 
 select * from finish();
 rollback;

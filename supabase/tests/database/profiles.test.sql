@@ -1,6 +1,6 @@
 -- PRD §1, §2. Proves N-04, N-05, DB-08, DB-09, DB-10 for profiles and get_own_eligibility.
 begin;
-select plan(17);
+select plan(22);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000000a1', 'fixture-alice@pgtap.invalid'),
@@ -168,6 +168,41 @@ select lives_ok(
     from public.profiles
     where id = '00000000-0000-0000-0000-0000000000b1'$$,
   'allowed_path: public columns selectable'
+);
+reset role;
+
+-- PRD §12: the suspended screen rests on this pair. The own profile reads back empty (above,
+-- suspended_denied) while the eligibility gate still answers, so the two never send a person in
+-- circles.
+set local role authenticated;
+set local request.jwt.claims to
+  '{"sub":"00000000-0000-0000-0000-0000000000c1","role":"authenticated"}';
+select results_eq(
+  $$select age_eligibility_confirmed, policy_accepted_at is not null
+      from public.get_own_eligibility()$$,
+  $$values (true, true)$$,
+  'signal_gate: a suspended user still gets their own eligibility answer, and one row only'
+);
+select is_empty(
+  $$update public.profiles set full_name = 'Changed'
+     where id = '00000000-0000-0000-0000-0000000000c1' returning id$$,
+  'signal_update: a suspended user cannot change their own profile'
+);
+set local request.jwt.claims to
+  '{"sub":"00000000-0000-0000-0000-0000000000a1","role":"authenticated"}';
+select isnt_empty(
+  $$select id from public.profiles where id = '00000000-0000-0000-0000-0000000000a1'$$,
+  'signal_active: an active user always reads their own row, so an empty answer means suspended'
+);
+select is_empty(
+  $$update public.profiles set full_name = 'Forged'
+     where id = '00000000-0000-0000-0000-0000000000b1' returning id$$,
+  'forged_id: a user cannot change someone else''s profile'
+);
+set local request.jwt.claims to '{"role":"authenticated"}';
+select is_empty(
+  $$select * from public.get_own_eligibility()$$,
+  'signal_no_user: a token without a user gets no eligibility row'
 );
 reset role;
 

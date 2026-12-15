@@ -2,7 +2,7 @@
 -- only a confirmed booking whose start has passed by the server clock, never 'no_show', and a
 -- second call changes nothing. Chat turns read-only once the booking is completed.
 begin;
-select plan(21);
+select plan(24);
 
 -- Ids: f0xx users, f1xx requests, f2xx bookings, f4xx messages.
 insert into auth.users (id, email) values
@@ -188,6 +188,35 @@ select ok(
   (select p.prosecdef and p.proconfig = array['search_path=public, pg_temp']
      from pg_proc p where p.oid = 'public.complete_booking(uuid)'::regprocedure),
   'sec09_definer: complete_booking is security definer with a fixed search_path'
+);
+
+-- N-01: the tutor of this booking has not confirmed eligibility.
+insert into auth.users (id, email) values
+  ('00000000-0000-0000-0000-00000000f005', 'fixture-done-ineligible-tutor@pgtap.invalid');
+insert into public.requests (id, requester_id, description, status) values
+  ('00000000-0000-0000-0000-00000000f109', '00000000-0000-0000-0000-00000000f001', 'Done 9', 'claimed');
+insert into public.bookings
+  (id, request_id, requester_id, tutor_id, status, scheduled_start_utc, scheduled_end_utc)
+values
+  ('00000000-0000-0000-0000-00000000f209', '00000000-0000-0000-0000-00000000f109',
+   '00000000-0000-0000-0000-00000000f001', '00000000-0000-0000-0000-00000000f005', 'confirmed',
+   now() - interval '5 minutes', now() + interval '55 minutes');
+set local role authenticated;
+set local request.jwt.claims to
+  '{"sub":"00000000-0000-0000-0000-00000000f005","role":"authenticated"}';
+select throws_ok(
+  $$select public.complete_booking('00000000-0000-0000-0000-00000000f209')$$,
+  'P0001', 'not_allowed', 'n01_ineligible: age_eligibility_confirmed = false cannot complete'
+);
+set local request.jwt.claims to '{"role":"authenticated"}';
+select throws_ok(
+  $$select public.complete_booking('00000000-0000-0000-0000-00000000f209')$$,
+  'P0001', 'not_allowed', 'n05_no_user: a token without a user cannot complete'
+);
+reset role;
+select is(
+  (select status::text from public.bookings where id = '00000000-0000-0000-0000-00000000f209'),
+  'confirmed', 'n01_unchanged: the booking is still confirmed'
 );
 
 select * from finish();

@@ -1,6 +1,6 @@
 -- PRD §12 (Phase 2). Proves N-01, N-05, L-13, DB-03 for blocks.
 begin;
-select plan(10);
+select plan(15);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-000000000201', 'fixture-blocker@pgtap.invalid'),
@@ -98,6 +98,47 @@ set local request.jwt.claims to
 select is_empty(
   $$select id from public.blocks$$,
   'privacy: blocked user cannot see blocks targeting them'
+);
+reset role;
+
+-- SEC-C02: the remaining wrong callers.
+set local role anon;
+select throws_ok(
+  $$insert into public.blocks (blocker_id, blocked_id)
+    values ('00000000-0000-0000-0000-000000000201', '00000000-0000-0000-0000-000000000202')$$,
+  '42501', null, 'anon_insert: a signed-out visitor cannot block'
+);
+reset role;
+
+set local role authenticated;
+set local request.jwt.claims to '{"role":"authenticated"}';
+select throws_ok(
+  $$insert into public.blocks (blocker_id, blocked_id)
+    values ('00000000-0000-0000-0000-000000000201', '00000000-0000-0000-0000-000000000204')$$,
+  '42501', null, 'n05_no_user: a token without a user cannot block'
+);
+set local request.jwt.claims to
+  '{"sub":"00000000-0000-0000-0000-000000000201","role":"authenticated"}';
+select throws_ok(
+  $$insert into public.blocks (blocker_id, blocked_id)
+    values ('00000000-0000-0000-0000-000000000201', '00000000-0000-0000-0000-0000000002ff')$$,
+  '23503', null, 'unknown_person: the blocked person must exist'
+);
+reset role;
+
+insert into public.blocks (blocker_id, blocked_id) values
+  ('00000000-0000-0000-0000-000000000203', '00000000-0000-0000-0000-000000000202');
+set local role authenticated;
+set local request.jwt.claims to
+  '{"sub":"00000000-0000-0000-0000-000000000203","role":"authenticated"}';
+select is_empty(
+  $$select id from public.blocks$$,
+  'n05_suspended_reads: a suspended blocker reads no block row, not even their own'
+);
+set local request.jwt.claims to
+  '{"sub":"00000000-0000-0000-0000-000000000204","role":"authenticated"}';
+select is_empty(
+  $$select id from public.blocks$$, 'privacy_stranger: a third person sees no block row'
 );
 reset role;
 
