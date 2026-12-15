@@ -1124,3 +1124,5 @@ Options: A) Approve dev-only Vitest, @testing-library/react and jsdom, and test 
 Recommend: B. It stays inside "no dependency", and the hook adds no UI in its code, which review can see.
 Meanwhile: The log line is committed and build, typecheck, lint and the 215 node:test tests pass. The test is not written.
 ```
+
+**Answered (Dave, 2026-12-15): B.** No new package. The log call lives in `src/features/chat/log-mark-chat-read-failure.ts` (plain `.ts`, no React imports), and the hook calls it from `onError`. `log-mark-chat-read-failure.test.ts` (node:test) checks that `console.error` is called once, with exactly one argument, `'mark_chat_read_failed'`. It failed first because the module did not exist, then passed once the function was added.
