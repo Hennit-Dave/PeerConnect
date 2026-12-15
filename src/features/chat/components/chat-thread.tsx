@@ -69,8 +69,8 @@ export function ChatThread({ bookingId, bookingStatus, viewerId, partnerName }: 
           role="status"
           aria-label="Loading messages"
         >
-          <div className="h-12 w-3/4 animate-pulse rounded-card bg-surface-container-low motion-reduce:animate-none" />
-          <div className="h-12 w-2/3 self-end animate-pulse rounded-card bg-surface-container-low motion-reduce:animate-none" />
+          <div className="h-12 w-3/4 animate-pulse rounded-card bg-surface-container-high motion-reduce:animate-none" />
+          <div className="h-12 w-2/3 self-end animate-pulse rounded-card bg-surface-container-high motion-reduce:animate-none" />
         </div>
       );
     }

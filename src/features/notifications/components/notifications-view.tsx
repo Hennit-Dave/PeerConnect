@@ -28,7 +28,7 @@ function NotificationsSkeleton() {
       {[0, 1, 2, 3].map((key) => (
         <div
           key={key}
-          className="h-18 animate-pulse rounded-card bg-surface-container-low motion-reduce:animate-none"
+          className="h-18 animate-pulse rounded-card bg-surface-container-high motion-reduce:animate-none"
         />
       ))}
     </div>
