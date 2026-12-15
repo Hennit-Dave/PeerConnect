@@ -1112,3 +1112,15 @@ Options: A) Update the four lines B) Change the code back
 Recommend: A.
 Meanwhile: Not changed. The audit test phase4_rule_audit pins what is built.
 ```
+
+### Tests: the chat "mark as read" test asks for Vitest, which the repo does not have (seen 2026-12-15)
+
+The Phase 4 small-fixes brief asks for a Vitest test beside the notification hook test, proving `console.error` is called once with `'mark_chat_read_failed'` and nothing is rendered. The repo has no Vitest, Testing Library or jsdom. `npm test` runs Node's built-in `node:test` over `src/**/*.test.ts`. There is also no notification hook test to copy: `mark_notification_read_failed` appears only in the hook and in `queries.ts`. The hook change itself is done and committed.
+
+```
+Blocked on: How to test a React Query hook when the brief also says to add no dependency.
+I read: L-04, C-10, CS-03, CS-S04, U-03; the brief's "adds no ... dependency"
+Options: A) Approve dev-only Vitest, @testing-library/react and jsdom, and test the hook as written, including "nothing rendered" B) No new package: move the hook's onError into a small exported function and test it with node:test (proves the exact log line, not "nothing rendered") C) No test now; mark it unverified and decide in Phase 5
+Recommend: B. It stays inside "no dependency", and the hook adds no UI in its code, which review can see.
+Meanwhile: The log line is committed and build, typecheck, lint and the 215 node:test tests pass. The test is not written.
+```
