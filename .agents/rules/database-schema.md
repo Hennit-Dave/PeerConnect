@@ -20,14 +20,14 @@
 
   | Table | Direct client writes |
   |---|---|
-  | `profiles` | `UPDATE` own row: `full_name`, `school_name`, `bio`, `age_eligibility_confirmed` |
+  | `profiles` | `UPDATE` own row: `full_name`, `school_name`, `bio`, `age_eligibility_confirmed`, `timezone` |
   | `subjects` | `INSERT` (after the normalization check, N-21) |
   | `user_subjects` | `INSERT` and `DELETE` own rows (PRD §2 lets users edit their lists) |
   | `requests` | `INSERT` own row. `UPDATE` own row only from `open` to `cancelled` (R-02) |
   | `request_subjects` | `INSERT` for own request |
   | `availability_templates` | `INSERT`, `UPDATE`, `DELETE` own rows (PRD §7) |
   | `notifications` | `UPDATE` own row's `read_at` only |
-  | `messages` | `INSERT` as a participant of a booking that is not `completed` or `cancelled` (N-12) |
+  | `messages` | `INSERT` as a participant of a booking that is not `completed` or `cancelled` (N-12). `UPDATE` of `read_at` only, on messages the other participant sent |
   | `ratings` | `INSERT` as a participant (N-14) |
   | `reports` | `INSERT` own row |
   | `blocks` | `INSERT` and `DELETE` own row (R-12) |
@@ -69,7 +69,7 @@
 - **DB-17.** Constraints:
   - `bookings`: `requester_id <> tutor_id`. `scheduled_start_utc` and `scheduled_end_utc` are both NULL or both set (R-01), and `scheduled_end_utc > scheduled_start_utc`. `reschedule_count BETWEEN 0 AND 2`.
   - `requests.expires_at` defaults to `created_at + interval '7 days'`.
-  - Every free-text column has a length `CHECK` and cannot be blank after trimming. Caps: `full_name` 100, `school_name` 100, `bio` 500 (PRD), `requests.description` 2000, `messages.content` 2000, `ratings.comment` 1000, `reports.reason` 1000. Each cap protects the 500 MB free database.
+  - Every free-text column has a length `CHECK` and cannot be blank after trimming. Caps: `full_name` 100, `school_name` 100, `bio` 500 (PRD), `requests.description` 2000, `messages.content` 1000, `ratings.comment` 1000, `reports.reason` 1000. Each cap protects the 500 MB free database.
   - `notifications.type` is `text` with a `CHECK` limited to: `matching_request`, `request_claimed`, `booking_scheduled`, `booking_rescheduled`, `booking_cancelled`, `new_message`, `rating_received`. There is no `account_suspended` type (R-05).
   - `notifications.created_at` is `timestamptz not null default now()` (R-14).
   - `notifications.payload` holds ids and nothing else (`{"request_id": "..."}`). Never message text, names or emails.
