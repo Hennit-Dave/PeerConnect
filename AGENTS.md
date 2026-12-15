@@ -34,7 +34,7 @@ Read this whole file before every task. It tells you **how to behave**. The PRD 
   | `.agents/skills/task-closeout/SKILL.md` | you finish any task: checks, scan, commit and report |
 - **Rules marked "set by this file"** are not in the PRD. This file adds them. Treat them as binding like every other rule.
 
-**Current phase: 4**
+**Current phase: 5**
 
 Only Dave edits the line above. Never change it yourself.
 
@@ -426,7 +426,7 @@ Dark mode. Push, email or SMS notifications. Payments. Chat attachments, images,
 
 ### Dave's decisions that fill PRD gaps (locked 2026-12-01)
 
-The PRD was silent or contradictory on these seven points. Dave decided each one. Follow them as written. Do not reopen them.
+The PRD was silent or contradictory on the points below. Dave decided each one. Follow them as written. Do not reopen them.
 
 - **R-01. Booking lifecycle (gap in §6, §7, §9).**
   - `claim_request` creates the `bookings` row with `scheduled_start_utc` and `scheduled_end_utc` both NULL and `status = 'confirmed'`. Both columns are nullable. NULL times mean "waiting for a time". Add no new status value (L-11).
