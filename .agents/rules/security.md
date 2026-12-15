@@ -30,7 +30,7 @@
 
 - **SEC-09.** No Edge Function is open to the public internet. Every function authenticates its caller:
   - A function called by users keeps JWT verification on and also checks `auth.uid()` inside.
-  - A function called by `pg_cron` or `pg_net` (`materialize-availability`, `expire-requests`, `sweep-no-shows`, `notify-matching-tutors`, `create-video-room`, `notify-report`) requires a shared secret in a request header, kept in Supabase secrets and compared in constant time. The public anon key is never enough.
+  - A function called by `pg_cron` or `pg_net` (`materialize-availability`, `expire-requests`, `sweep-no-shows`, `create-video-room`, `notify-report`) requires a shared secret in a request header, kept in Supabase secrets and compared in constant time. The public anon key is never enough.
   - A function that receives a webhook verifies the sender's signature before acting (AGENTS.md N-17). The MVP has no inbound video-provider webhook (R-06). Do not add one.
 - **SEC-10.** Edge Functions use the service-role key only for the work AGENTS.md L-14 names, and they validate their input as strictly as a public endpoint would.
 
