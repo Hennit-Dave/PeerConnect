@@ -2,48 +2,48 @@
 
 import Link from 'next/link';
 
+import { CollapsibleSection } from '@/components/ui/collapsible-section';
+import { countLabel } from '@/components/ui/count-label';
 import { ErrorState } from '@/components/ui/error-state';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { SubjectChip } from '@/components/ui/subject-chip';
 import { formatTimeAgo } from '@/lib/time/format';
 
+import { OWN_REQUESTS_LIMIT } from '../constants';
 import { useOwnRequests } from '../hooks/use-own-requests';
 
 type YourRequestsSectionProps = {
   viewerId: string;
 };
 
+const SECTION_TITLE = 'Your requests';
+const REQUEST_NOUN = { one: 'request', other: 'requests' };
+
 export function YourRequestsSection({ viewerId }: YourRequestsSectionProps) {
   const ownQuery = useOwnRequests(viewerId);
 
   if (ownQuery.isPending) {
     return (
-      <section aria-labelledby="your-requests-heading" className="flex flex-col gap-3">
-        <h2 id="your-requests-heading" className="text-lg font-semibold text-on-surface">
-          Your requests
-        </h2>
+      <CollapsibleSection sectionKey="requests-own" title={SECTION_TITLE} defaultOpen>
         <div
           aria-busy="true"
           aria-label="Loading your requests"
           className="h-24 animate-pulse rounded-card border border-outline-variant bg-surface-container-low"
         />
-      </section>
+      </CollapsibleSection>
     );
   }
 
   if (ownQuery.isError) {
     return (
-      <section aria-labelledby="your-requests-heading" className="flex flex-col gap-3">
-        <h2 id="your-requests-heading" className="text-lg font-semibold text-on-surface">
-          Your requests
-        </h2>
+      <CollapsibleSection sectionKey="requests-own" title={SECTION_TITLE} defaultOpen>
         <ErrorState
           message={ownQuery.error.message}
           onRetry={() => {
             void ownQuery.refetch();
           }}
         />
-      </section>
+      </CollapsibleSection>
     );
   }
 
@@ -53,13 +53,14 @@ export function YourRequestsSection({ viewerId }: YourRequestsSectionProps) {
   }
 
   return (
-    <section
-      aria-labelledby="your-requests-heading"
-      className="flex flex-col gap-3 border-b border-outline-variant pb-6"
+    <CollapsibleSection
+      sectionKey="requests-own"
+      title={SECTION_TITLE}
+      defaultOpen
+      // The merged list stops at the cap, so a full list may hide more (PRD §5).
+      count={countLabel(items.length, items.length >= OWN_REQUESTS_LIMIT, REQUEST_NOUN)}
+      className="border-b border-outline-variant pb-6"
     >
-      <h2 id="your-requests-heading" className="text-lg font-semibold text-on-surface">
-        Your requests
-      </h2>
       <ul className="flex flex-col gap-3" aria-label="Your requests">
         {items.map((item) => {
           const firstSubject = item.subjects[0]?.name ?? 'Tutoring';
@@ -102,6 +103,6 @@ export function YourRequestsSection({ viewerId }: YourRequestsSectionProps) {
           );
         })}
       </ul>
-    </section>
+    </CollapsibleSection>
   );
 }
