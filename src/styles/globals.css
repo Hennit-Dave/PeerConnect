@@ -117,10 +117,12 @@
 }
 /*
  * In a conversation while the message box has focus the nav steps aside and the keyboard is
- * up, so the message bar keeps only a 4 px step above the safe area.
+ * up, so the message bar keeps only a 4 px step above the keyboard. No safe-area inset here:
+ * the keyboard covers the home indicator, yet iOS still reports the inset (about 34 px), which
+ * would leave a gap. When focus ends the page goes back to `pb-floating-nav`, inset included.
  */
 @utility pb-typing-gap {
-  padding-bottom: calc(--spacing(1) + env(safe-area-inset-bottom, 0px));
+  padding-bottom: --spacing(1);
 }
 
 html {
