@@ -46,12 +46,13 @@ export function SessionsView({ viewerId }: SessionsViewProps) {
       );
     }
 
-    // One scroll, two headed sections (R-11). Each shows its own skeleton while loading.
+    // One scroll, two collapsible sections (R-11). Each shows its own skeleton while loading.
     return (
       <>
         <SessionsSection
           section="upcoming"
           title="Upcoming"
+          defaultOpen
           items={data?.upcoming}
           isCapped={data?.isUpcomingCapped ?? false}
           emptyCopy={SESSIONS_UPCOMING_EMPTY_COPY}
@@ -60,6 +61,7 @@ export function SessionsView({ viewerId }: SessionsViewProps) {
         <SessionsSection
           section="past"
           title="Past"
+          defaultOpen={false}
           items={data?.past}
           isCapped={data?.isPastCapped ?? false}
           emptyCopy={SESSIONS_PAST_EMPTY_COPY}

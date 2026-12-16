@@ -1,3 +1,5 @@
+import { CollapsibleSection } from '@/components/ui/collapsible-section';
+import { countLabel } from '@/components/ui/count-label';
 import { EmptyState } from '@/components/ui/empty-state';
 
 import type { SessionListItem, SessionSection } from '../sessions-list';
@@ -6,12 +8,15 @@ import { SessionCard } from './session-card';
 type SessionsSectionProps = {
   section: SessionSection;
   title: string;
+  defaultOpen: boolean;
   /** Undefined while the list loads. */
   items: SessionListItem[] | undefined;
   isCapped: boolean;
   emptyCopy: string;
   capCopy: string;
 };
+
+const SESSION_NOUN = { one: 'session', other: 'sessions' };
 
 function SectionSkeleton({ title }: { title: string }) {
   return (
@@ -33,13 +38,12 @@ function SectionSkeleton({ title }: { title: string }) {
 export function SessionsSection({
   section,
   title,
+  defaultOpen,
   items,
   isCapped,
   emptyCopy,
   capCopy,
 }: SessionsSectionProps) {
-  const headingId = `sessions-${section}-heading`;
-
   function renderItems() {
     if (!items) return <SectionSkeleton title={title} />;
     if (items.length === 0) return <EmptyState message={emptyCopy} />;
@@ -59,11 +63,13 @@ export function SessionsSection({
   }
 
   return (
-    <section aria-labelledby={headingId} className="flex flex-col gap-3">
-      <h2 id={headingId} className="text-lg font-semibold text-on-surface">
-        {title}
-      </h2>
+    <CollapsibleSection
+      sectionKey={`sessions-${section}`}
+      title={title}
+      defaultOpen={defaultOpen}
+      count={items ? countLabel(items.length, isCapped, SESSION_NOUN) : undefined}
+    >
       {renderItems()}
-    </section>
+    </CollapsibleSection>
   );
 }
