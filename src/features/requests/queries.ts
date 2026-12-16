@@ -5,6 +5,7 @@ import type { Enums } from '@/types/database.types';
 
 import { OWN_REQUESTS_LIMIT, REQUEST_PAGE_SIZE } from './constants';
 import { toRequestUserMessage } from './error-messages';
+import { mergeOwnRequests } from './own-requests';
 import { parsePreferredTimesJson } from './schemas';
 
 export type RequestStatus = Enums<'request_status'>;
@@ -186,32 +187,64 @@ export async function listOpenRequests({
   return (data ?? []).map(mapOpenRequestRow);
 }
 
-/**
- * Separate query for the viewer's own `open` and `claimed` requests on `/requests`
- * (2026-12-04 decision). Never mixed into `listOpenRequests`.
- */
-export async function listOwnRequests(viewerId: string): Promise<OwnRequestListItem[]> {
-  const supabase = createClient();
-  const { data, error } = await supabase
-    .from('requests')
-    .select(
-      'id, description, status, created_at, expires_at, request_subjects(subjects(id, name, normalized_name))',
-    )
-    .eq('requester_id', viewerId)
-    .in('status', ['open', 'claimed'])
-    .order('created_at', { ascending: false })
-    .limit(OWN_REQUESTS_LIMIT);
+const OWN_REQUEST_COLUMNS =
+  'id, description, status, created_at, expires_at, request_subjects(subjects(id, name, normalized_name))';
 
-  if (error) throw new Error(toRequestUserMessage(error.message));
+type RawOwnRequestRow = {
+  id: string;
+  description: string;
+  status: RequestStatus;
+  created_at: string;
+  expires_at: string;
+  request_subjects: RawRequestSubject[] | null;
+};
 
-  return (data ?? []).map((row) => ({
+function mapOwnRequestRow(row: RawOwnRequestRow): OwnRequestListItem {
+  return {
     id: row.id,
     description: row.description,
     status: row.status,
     createdAt: row.created_at,
     expiresAt: row.expires_at,
     subjects: mapSubjectTags(row.request_subjects),
-  }));
+  };
+}
+
+/**
+ * The viewer's own requests that still need them on `/requests` (2026-12-04 decision; PRD §5,
+ * R-11). Never mixed into `listOpenRequests`. A claimed request stays `claimed` forever (R-02), so
+ * it is listed only while its session is still `confirmed`; a finished one lives in Sessions under
+ * Past. Two capped queries, merged and cut, so finished sessions can never push a live request out
+ * of the cap.
+ */
+export async function listOwnRequests(viewerId: string): Promise<OwnRequestListItem[]> {
+  const supabase = createClient();
+  const [openResult, liveResult] = await Promise.all([
+    supabase
+      .from('requests')
+      .select(OWN_REQUEST_COLUMNS)
+      .eq('requester_id', viewerId)
+      .eq('status', 'open')
+      .order('created_at', { ascending: false })
+      .limit(OWN_REQUESTS_LIMIT),
+    supabase
+      .from('requests')
+      .select(`${OWN_REQUEST_COLUMNS}, bookings!inner(status)`)
+      .eq('requester_id', viewerId)
+      .eq('status', 'claimed')
+      .eq('bookings.status', 'confirmed')
+      .order('created_at', { ascending: false })
+      .limit(OWN_REQUESTS_LIMIT),
+  ]);
+
+  if (openResult.error) throw new Error(toRequestUserMessage(openResult.error.message));
+  if (liveResult.error) throw new Error(toRequestUserMessage(liveResult.error.message));
+
+  return mergeOwnRequests(
+    openResult.data.map(mapOwnRequestRow),
+    liveResult.data.map(mapOwnRequestRow),
+    OWN_REQUESTS_LIMIT,
+  );
 }
 
 export type GetRequestDetailParams = {

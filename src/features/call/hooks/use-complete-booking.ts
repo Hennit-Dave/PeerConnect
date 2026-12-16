@@ -3,6 +3,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { bookingKeys } from '@/features/bookings/keys';
+import { requestKeys } from '@/features/requests/keys';
 
 import { callKeys } from '../keys';
 import { completeBooking } from '../queries';
@@ -18,6 +19,8 @@ export function useCompleteBooking(viewerId: string, bookingId: string) {
         queryClient.invalidateQueries({ queryKey: bookingKeys.detail(viewerId, bookingId) }),
         queryClient.invalidateQueries({ queryKey: bookingKeys.sessions(viewerId) }),
         queryClient.invalidateQueries({ queryKey: callKeys.access(viewerId, bookingId) }),
+        // A finished session leaves "Your requests" on /requests (R-11).
+        queryClient.invalidateQueries({ queryKey: requestKeys.ownList(viewerId) }),
       ]),
   });
 }
