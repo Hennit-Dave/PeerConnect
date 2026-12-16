@@ -124,6 +124,13 @@
 @utility pb-typing-gap {
   padding-bottom: --spacing(1);
 }
+/*
+ * An open conversation's height. iOS does not shrink `dvh` for the keyboard, so while one is
+ * up the chat sets `--chat-viewport-height` to the visible height; otherwise `100dvh`.
+ */
+@utility h-chat-viewport {
+  height: var(--chat-viewport-height, 100dvh);
+}
 
 html {
   color-scheme: light;

@@ -4,6 +4,7 @@ import { ErrorState } from '@/components/ui/error-state';
 import { useBooking } from '@/features/bookings/hooks/use-booking';
 import { displayName } from '@/features/profile/display-name';
 
+import { useVisualViewportHeight } from '../hooks/use-visual-viewport-height';
 import { ChatHeader } from './chat-header';
 import { ChatThread } from './chat-thread';
 import { ChatUnavailable } from './chat-unavailable';
@@ -16,13 +17,15 @@ type ChatConversationProps = {
 };
 
 /*
- * `data-chat-view` tells the shell to hold the page to the screen height (`h-dvh`), so only
- * the message list scrolls and the message bar stays put above the phone nav. No bottom
+ * `data-chat-view` tells the shell to hold the page to the screen height (`h-chat-viewport`:
+ * the part above an iOS keyboard, else `100dvh`), so only the message list scrolls and the
+ * message bar stays put above the phone nav or the keyboard. No bottom
  * padding here: the shell's own padding is the only gap between the hint line and the nav.
  */
 const FRAME_CLASS = 'mx-auto flex min-h-0 w-full max-w-2xl flex-1 flex-col gap-3 px-4 pt-3';
 
 export function ChatConversation({ viewerId, bookingId, onBack }: ChatConversationProps) {
+  useVisualViewportHeight();
   // getBooking returns null for an id that is malformed, missing or not the viewer's.
   const bookingQuery = useBooking(viewerId, bookingId ?? '');
 
