@@ -1140,3 +1140,35 @@ Meanwhile: Built with the existing flag (A), as the brief says. Nothing else wai
 ```
 
 **Answered (Dave, 2026-12-16): B.** `buildChatList` now sets `isClosed` to "status is not `confirmed`", so a `no_show` chat moves to "Closed" and gets the "Closed" chip, matching the database (N-12) and the conversation screen. `chat-list.test.ts` covers `no_show`. The change is in the web app, so the installed phone app gets it with the next deploy.
+
+### PWA: a webpack build makes the service worker but loses all Tailwind styles (seen 2026-12-16)
+
+Option A of the service-worker question (`next build --webpack`) was tried locally. The build exits 0 and `next-pwa` 5.6.0 writes `public/sw.js` and `public/workbox-86a8e45e.js` (`[PWA] Service worker: …/public/sw.js, url: /sw.js, scope: /`). But the CSS is broken: the largest stylesheet (22.7 KB) holds no Tailwind utility at all (`.flex`, `.bg-primary`, `.min-h-11`, `.rounded-card`, `.pb-floating-nav`: 0 matches), and the raw at-rules from `tailwindcss/index.css` (`@theme default …`, `@tailwind utilities`) pass through unprocessed. Only the `next/font` `@font-face` rules survive. Cause: Tailwind v4 is wired only through the Turbopack loader (`turbopack.rules` → `@tailwindcss/turbopack` in `next.config.ts`). The repo has no `postcss.config.*` and no `@tailwindcss/postcss`, which is how the Next.js 16 docs (`01-getting-started/11-css.md`) wire Tailwind for a webpack build. Nothing was committed; the build script is still `next build`.
+
+```
+Blocked on: A webpack build (the only way next-pwa runs) ships the app without its Tailwind styles.
+I read: L-01, L-04, P-04, B-10; next/dist/docs 02-guides/upgrading/version-16.md ("--webpack") and 01-getting-started/11-css.md (Tailwind via @tailwindcss/postcss)
+Options: A) Another fix inside next-pwa: add Tailwind's official PostCSS plugin `@tailwindcss/postcss` (dev dependency, same version as `tailwindcss`) and a `postcss.config.mjs`, then build with `--webpack`. Turbopack dev keeps its loader. Needs your OK under L-04, then a side-by-side visual check. B) Serwist (needs your approval, L-01) C) Skip: no service worker for the MVP; the PWA installs from the manifest without one
+Recommend: A. It keeps next-pwa as L-01 asks, and the plugin is Tailwind's own, documented by Next.js for exactly this.
+Meanwhile: Nothing changed. Production keeps building with Turbopack, styled, with no service worker, as before.
+```
+
+**Answered (Dave, 2026-12-16): A.** Add `@tailwindcss/postcss` (one dev dependency, approved under L-04) and a `postcss.config.mjs`, build production with `--webpack`, keep `next-pwa` (L-01). The plugin (4.3.3, matching `tailwindcss` 4.3.3) and the config are in. A clean `next build --webpack` now ships the full Tailwind stylesheet, rule for rule equal to the Turbopack one, and ten screenshots (login, requests, sessions, chat, a dialog; 390 px and 1280 px) render the same in both builds. The build script was not switched: see the next entry.
+
+### PWA: next-pwa 5.6.0 never registers the service worker in an App Router app (seen 2026-12-16)
+
+With the webpack build, `public/sw.js` is produced and precaches static assets only (53 JS chunks, 1 CSS file, 6 fonts, 2 build manifests, the 3 icons, the manifest). But nothing registers it: after signing in on `next start`, `navigator.serviceWorker.getRegistrations()` is empty and Cache Storage is empty. Cause: next-pwa adds its `register.js` to webpack's `main.js` entry (`node_modules/next-pwa/index.js`, the `config.entry` patch), which only the Pages Router loads. App Router pages load `main-app-*.js`, which holds no service-worker code. So `register: true` does nothing here.
+
+Two more findings that matter for any fix:
+- Signed out, `/sw.js` gets `307` to `/login?next=%2Fsw.js` from the proxy; the matcher must skip `sw.js` and `workbox-*.js` (root level).
+- next-pwa's defaults `cacheStartUrl: true` and `dynamicStartUrl: true` add a `start-url` cache for `/`. Its `register.js` would `fetch('/')` on install, follow the signed-in redirect and store the server-rendered `/requests` page, which carries the viewer's name in the nav (B-10, CS-01). Any working setup needs `cacheStartUrl: false` and `dynamicStartUrl: false`.
+
+```
+Blocked on: Nothing registers next-pwa's service worker in this App Router app.
+I read: L-01, L-04, B-10, CS-01, N-01, P-04; next-pwa 5.6.0 index.js and register.js
+Options: A) Stay on next-pwa and register it from the app: one small client component in the app shell calls navigator.serviceWorker.register('/sw.js') in an effect (application code, about 15 lines, no dependency); plus build with --webpack, cacheStartUrl and dynamicStartUrl false, and the proxy matcher change B) Serwist (needs your approval, L-01; it supports the App Router) C) Skip the service worker for the MVP: the app installs from the manifest without one, and keep production on Turbopack
+Recommend: A if you want the worker for the demo (it stays inside next-pwa and caches only the static shell); otherwise C, which is the current state.
+Meanwhile: Committed only the approved PostCSS plugin and config, which change nothing visible. Production still builds with Turbopack and has no service worker. The build script, the proxy matcher and next-pwa's options are unchanged.
+```
+
+**Answered (Dave, 2026-12-16): C.** Skip the service worker for now. Production keeps building with Turbopack, styled, with no service worker; the app still installs from the manifest. Reasons: `next-pwa` 5.6.0 does not register in an App Router app, and with B-10 (no signed-in pages cached) and no offline route a worker that holds only JS, CSS and fonts gives no visible offline behavior. The PostCSS plugin and `postcss.config.mjs` from the "Answered: A" entry above are **not** in `main`: they stay in commit `8c6b87f` on the unmerged local branch `phase-5/service-worker-webpack`, as groundwork. To revisit as PWA learning work: either register by hand with `cacheStartUrl` and `dynamicStartUrl` off and a proxy matcher change (option A of the last entry), or switch to Serwist, which needs Dave's written unlock of L-01.
