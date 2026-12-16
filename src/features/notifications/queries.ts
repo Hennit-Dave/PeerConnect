@@ -36,7 +36,7 @@ export async function listNotifications(
     .limit(NOTIFICATION_PAGE_SIZE + 1);
 
   if (error) throw new Error(NOTIFICATIONS_LOAD_ERROR);
-  return toNotificationPage(data);
+  return toNotificationPage(data, viewerId);
 }
 
 /** A count only: no row is sent. */

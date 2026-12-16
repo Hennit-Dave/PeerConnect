@@ -10,8 +10,13 @@ export type NotificationPage = {
 };
 
 /** Takes up to one row more than a page. The extra row is only the sign that there is more. */
-export function toNotificationPage(rows: readonly NotificationRow[]): NotificationPage {
-  const items = rows.slice(0, NOTIFICATION_PAGE_SIZE).map(parseNotificationRow);
+export function toNotificationPage(
+  rows: readonly NotificationRow[],
+  viewerId: string,
+): NotificationPage {
+  const items = rows
+    .slice(0, NOTIFICATION_PAGE_SIZE)
+    .map((row) => parseNotificationRow(row, viewerId));
   const last = items.at(-1);
   const hasMore = rows.length > NOTIFICATION_PAGE_SIZE;
   return {
