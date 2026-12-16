@@ -132,18 +132,19 @@ test('marks unread only for bookings in the unread set', () => {
   assert.deepEqual(byId, { a: false, b: true });
 });
 
-test('marks completed and cancelled chats closed, and a confirmed one open', () => {
+test('marks every chat closed except a confirmed one, no-show included', () => {
   const items = buildChatList(
     [
       makeRow({ bookingId: 'a', status: 'confirmed' }),
       makeRow({ bookingId: 'b', status: 'completed' }),
       makeRow({ bookingId: 'c', status: 'cancelled' }),
+      makeRow({ bookingId: 'd', status: 'no_show' }),
     ],
     NONE,
     VIEWER,
   );
   const byId = Object.fromEntries(items.map((item) => [item.bookingId, item.isClosed]));
-  assert.deepEqual(byId, { a: false, b: true, c: true });
+  assert.deepEqual(byId, { a: false, b: true, c: true, d: true });
 });
 
 function makeItem(bookingId: string, isClosed: boolean): ChatListItem {

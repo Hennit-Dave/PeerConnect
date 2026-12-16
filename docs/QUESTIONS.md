@@ -1138,3 +1138,5 @@ Options: A) Keep isClosed as it is: no_show stays under "Active" B) Set isClosed
 Recommend: B. The list then says the same thing as the database: you cannot write in a no-show chat.
 Meanwhile: Built with the existing flag (A), as the brief says. Nothing else waits on this.
 ```
+
+**Answered (Dave, 2026-12-16): B.** `buildChatList` now sets `isClosed` to "status is not `confirmed`", so a `no_show` chat moves to "Closed" and gets the "Closed" chip, matching the database (N-12) and the conversation screen. `chat-list.test.ts` covers `no_show`. The change is in the web app, so the installed phone app gets it with the next deploy.

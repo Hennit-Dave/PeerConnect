@@ -73,7 +73,8 @@ export function buildChatList(
       partnerId: partner.id,
       partnerName: displayName(partner.fullName),
       status: row.status,
-      isClosed: row.status === 'completed' || row.status === 'cancelled',
+      // Only a confirmed booking takes messages (N-12); completed, cancelled and no_show are read-only.
+      isClosed: row.status !== 'confirmed',
       lastLine: row.lastMessage ? lastMessageLine(row.lastMessage, viewerId) : null,
       lastMessageAt: row.lastMessage?.createdAt ?? null,
       hasUnread: unreadBookingIds.has(row.bookingId),
