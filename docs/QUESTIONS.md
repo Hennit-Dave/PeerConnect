@@ -1126,3 +1126,15 @@ Meanwhile: The log line is committed and build, typecheck, lint and the 215 node
 ```
 
 **Answered (Dave, 2026-12-15): B.** No new package. The log call lives in `src/features/chat/log-mark-chat-read-failure.ts` (plain `.ts`, no React imports), and the hook calls it from `onError`. `log-mark-chat-read-failure.test.ts` (node:test) checks that `console.error` is called once, with exactly one argument, `'mark_chat_read_failed'`. It failed first because the module did not exist, then passed once the function was added.
+
+### Chats: a no-show chat sits under "Active" although it takes no messages (seen 2026-12-16)
+
+The collapsible-sections brief splits `/chat` into "Active" (booking still `confirmed`) and "Closed", using each item's `isClosed` flag. Today that flag is true only for `completed` and `cancelled` (`src/features/chat/chat-list.ts`, `buildChatList`). A `no_show` booking therefore lands in "Active" and shows no "Closed" chip. The database is stricter: `private.messages_before_insert` rejects any message unless the booking is `confirmed`, and the conversation screen (`chat-thread.tsx`) already treats every status other than `confirmed` as read-only. So the chat opens read-only, but the list calls it active.
+
+```
+Blocked on: Which group a no-show chat belongs in.
+I read: PRD §8, §10; N-10, N-12; the brief's "Active (booking still confirmed)" and "use each item's existing isClosed flag"
+Options: A) Keep isClosed as it is: no_show stays under "Active" B) Set isClosed to "status is not confirmed" in buildChatList, so no_show moves to "Closed" and gets the "Closed" chip, matching the database and the conversation screen (one line, plus a test)
+Recommend: B. The list then says the same thing as the database: you cannot write in a no-show chat.
+Meanwhile: Built with the existing flag (A), as the brief says. Nothing else waits on this.
+```
