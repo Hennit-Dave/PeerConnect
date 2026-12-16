@@ -16,11 +16,13 @@ const MAIN_ID = 'main-content';
 
 /*
  * An open conversation (`data-chat-view`, `/chat?booking=`) holds the shell to the screen
- * height, so only its message list scrolls and the page never grows long. `dvh` follows the
- * phone browser's own bars. Every other screen scrolls as a normal page.
+ * height, so only its message list scrolls and the page never grows long. `h-chat-viewport` is
+ * `100dvh`, which follows the phone browser's own bars, or the height above an iOS keyboard
+ * while one is up (useVisualViewportHeight); `min-h-0` lets it go below `min-h-dvh` then.
+ * Every other screen scrolls as a normal page.
  */
 const SHELL_CLASS =
-  'group/shell flex min-h-dvh flex-col lg:flex-row has-[[data-chat-view]]:h-dvh has-[[data-chat-view]]:overflow-hidden';
+  'group/shell flex min-h-dvh flex-col lg:flex-row has-[[data-chat-view]]:h-chat-viewport has-[[data-chat-view]]:min-h-0 has-[[data-chat-view]]:overflow-hidden';
 
 /*
  * Below `sm` the page keeps room for the floating nav. In a conversation, while the message

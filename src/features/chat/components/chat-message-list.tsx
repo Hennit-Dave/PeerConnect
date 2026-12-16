@@ -53,6 +53,19 @@ export function ChatMessageList({
     }
   }, [isNearBottomRef, messages, viewerId]);
 
+  // When the list gets shorter (a keyboard opens), keep the newest message in view for a
+  // reader who was at the bottom. A reader scrolled up into history stays where they were.
+  const hasMessages = messages.length > 0;
+  useEffect(() => {
+    const container = scrollRef.current;
+    if (!container || typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(() => {
+      if (isNearBottomRef.current) container.scrollTop = container.scrollHeight;
+    });
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, [hasMessages, isNearBottomRef]);
+
   function handleScroll() {
     const container = scrollRef.current;
     if (!container) return;
