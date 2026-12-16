@@ -1,7 +1,7 @@
 -- PRD §3, §7, §10. Proves R-03, N-17, SEC-05, SEC-07, SEC-09, DB-12 for the three scheduled jobs and
 -- the one function they call.
 begin;
-select plan(42);
+select plan(44);
 
 create temporary view scheduled as
   select jobname, schedule, active, command, username
@@ -329,6 +329,18 @@ select is(
     where url = 'http://edge.invalid/functions/v1/sweep-no-shows'),
   1::bigint,
   'r03_sweep_call: the hourly command queues one call to sweep-no-shows'
+);
+
+-- pg_net's default 5 s wait recorded hosted sweeps as timed out although they ran (R-03).
+select ok(
+  (select definition like '%timeout_milliseconds := 30000%' from invoker),
+  'r03_timeout_definition: the function sets a 30 second wait on the call'
+);
+select is(
+  (select timeout_milliseconds from net.http_request_queue
+    where url = 'http://edge.invalid/functions/v1/sweep-no-shows'),
+  30000,
+  'r03_timeout_queue: the queued sweep call waits 30 seconds'
 );
 
 select * from finish();
