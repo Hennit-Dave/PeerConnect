@@ -3,7 +3,14 @@ import test from 'node:test';
 
 import { UNNAMED_STUDENT } from '@/features/profile/display-name';
 
-import { buildChatList, lastMessageLine, type ChatListRow } from './chat-list';
+import {
+  buildChatList,
+  lastMessageLine,
+  splitChatList,
+  type ChatListItem,
+  type ChatListRow,
+} from './chat-list';
+import { CHAT_LIST_LIMIT } from './constants';
 
 const VIEWER = 'viewer';
 const NONE = new Set<string>();
@@ -125,16 +132,87 @@ test('marks unread only for bookings in the unread set', () => {
   assert.deepEqual(byId, { a: false, b: true });
 });
 
-test('marks completed and cancelled chats closed, and a confirmed one open', () => {
+test('marks every chat closed except a confirmed one, no-show included', () => {
   const items = buildChatList(
     [
       makeRow({ bookingId: 'a', status: 'confirmed' }),
       makeRow({ bookingId: 'b', status: 'completed' }),
       makeRow({ bookingId: 'c', status: 'cancelled' }),
+      makeRow({ bookingId: 'd', status: 'no_show' }),
     ],
     NONE,
     VIEWER,
   );
   const byId = Object.fromEntries(items.map((item) => [item.bookingId, item.isClosed]));
-  assert.deepEqual(byId, { a: false, b: true, c: true });
+  assert.deepEqual(byId, { a: false, b: true, c: true, d: true });
+});
+
+function makeItem(bookingId: string, isClosed: boolean): ChatListItem {
+  return {
+    bookingId,
+    partnerId: 'tutor',
+    partnerName: 'Tia Tutor',
+    status: isClosed ? 'completed' : 'confirmed',
+    isClosed,
+    lastLine: null,
+    lastMessageAt: null,
+    hasUnread: false,
+  };
+}
+
+test('splits open chats from closed ones and keeps the order inside each group', () => {
+  const items = [
+    makeItem('a', false),
+    makeItem('b', true),
+    makeItem('c', false),
+    makeItem('d', true),
+    makeItem('e', false),
+  ];
+  const groups = splitChatList(items);
+  assert.deepEqual(
+    groups.active.map((item) => item.bookingId),
+    ['a', 'c', 'e'],
+  );
+  assert.deepEqual(
+    groups.closed.map((item) => item.bookingId),
+    ['b', 'd'],
+  );
+});
+
+test('a closed chat goes to the closed group whatever its activity', () => {
+  const items = buildChatList(
+    [
+      makeRow({ bookingId: 'done', status: 'completed', createdAt: '2026-12-09T10:00:00+00:00' }),
+      makeRow({ bookingId: 'live', status: 'confirmed', createdAt: '2026-12-01T10:00:00+00:00' }),
+      makeRow({ bookingId: 'off', status: 'cancelled', createdAt: '2026-12-05T10:00:00+00:00' }),
+    ],
+    NONE,
+    VIEWER,
+  );
+  const groups = splitChatList(items);
+  assert.deepEqual(
+    groups.active.map((item) => item.bookingId),
+    ['live'],
+  );
+  assert.deepEqual(
+    groups.closed.map((item) => item.bookingId),
+    ['done', 'off'],
+  );
+});
+
+test('a full, capped list splits without losing or adding a chat', () => {
+  const items = Array.from({ length: CHAT_LIST_LIMIT }, (_, index) =>
+    makeItem(`chat-${index}`, index % 3 === 0),
+  );
+  const { active, closed } = splitChatList(items);
+  assert.equal(active.length + closed.length, CHAT_LIST_LIMIT);
+  assert.equal(closed.length, 34);
+  assert.deepEqual(
+    [...active, ...closed].map((item) => item.bookingId).sort(),
+    items.map((item) => item.bookingId).sort(),
+  );
+});
+
+test('an empty list gives two empty groups', () => {
+  assert.deepEqual(splitChatList([]), { active: [], closed: [] });
 });
