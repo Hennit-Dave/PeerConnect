@@ -23,6 +23,9 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   colorScheme: 'light',
+  // iOS reports the safe-area insets only with `cover`; the phone nav and the chat bar use
+  // env(safe-area-inset-bottom) to clear the home indicator (globals.css).
+  viewportFit: 'cover',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
