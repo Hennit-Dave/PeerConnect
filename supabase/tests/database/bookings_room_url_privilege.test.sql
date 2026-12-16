@@ -1,7 +1,8 @@
 -- PRD §9. Proves N-15 and N-11: no client reads bookings.daily_room_url directly. The URL leaves
 -- the database only through get_call_access in state 'ready'. The other columns stay readable.
+-- Also proves R-10 and DB-13: service_role holds the column privileges create-video-room needs.
 begin;
-select plan(10);
+select plan(14);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000d001', 'fixture-url-requester@pgtap.invalid'),
@@ -72,6 +73,37 @@ select throws_ok(
 select throws_ok(
   $$select daily_room_url from public.bookings$$,
   '42501', null, 'n15_anon: anon cannot read the room URL'
+);
+reset role;
+
+-- Positive only: the local stack grants service_role more by default than hosted does, so a
+-- check of what service_role lacks would fail here for the wrong reason.
+select ok(
+  has_column_privilege('service_role', 'public.bookings', 'id', 'select')
+  and has_column_privilege('service_role', 'public.bookings', 'status', 'select')
+  and has_column_privilege('service_role', 'public.bookings', 'scheduled_start_utc', 'select')
+  and has_column_privilege('service_role', 'public.bookings', 'scheduled_end_utc', 'select')
+  and has_column_privilege('service_role', 'public.bookings', 'daily_room_url', 'select'),
+  'r10_service_role_select: service_role reads the columns create-video-room loads and filters on'
+);
+select ok(
+  has_column_privilege('service_role', 'public.bookings', 'daily_room_url', 'update'),
+  'r10_service_role_update: service_role can store the room URL'
+);
+
+update public.bookings set daily_room_url = null
+ where id = '00000000-0000-0000-0000-00000000d201';
+set local role service_role;
+select lives_ok(
+  $$update public.bookings set daily_room_url = 'https://example.test/new-room'
+     where id = '00000000-0000-0000-0000-00000000d201' and daily_room_url is null
+    returning id$$,
+  'r10_service_role_store: the function''s store-if-empty update runs as service_role'
+);
+select is(
+  (select daily_room_url from public.bookings where id = '00000000-0000-0000-0000-00000000d201'),
+  'https://example.test/new-room',
+  'r10_service_role_load: service_role reads back the stored room URL'
 );
 reset role;
 
