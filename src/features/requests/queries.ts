@@ -1,131 +1,18 @@
 import { createClient } from '@/lib/supabase/browser';
 import { isUuid } from '@/lib/text/is-uuid';
-import type { UtcTimeRange } from '@/lib/time/format';
-import type { Enums } from '@/types/database.types';
 
 import { OWN_REQUESTS_LIMIT, REQUEST_PAGE_SIZE } from './constants';
 import { toRequestUserMessage } from './error-messages';
+import { mapOpenRequestRow, mapOwnRequestRow, mapSubjectTags, unwrapOne } from './mappers';
 import { mergeOwnRequests } from './own-requests';
 import { parsePreferredTimesJson } from './schemas';
-
-export type RequestStatus = Enums<'request_status'>;
-export type BookingStatus = Enums<'booking_status'>;
-
-export type RequestSubjectTag = {
-  id: string;
-  name: string;
-  normalizedName: string;
-};
-
-export type OpenRequestListItem = {
-  id: string;
-  description: string;
-  createdAt: string;
-  expiresAt: string;
-  requesterAvgRating: number | null;
-  requesterRatingCount: number;
-  subjects: RequestSubjectTag[];
-};
-
-export type OwnRequestListItem = {
-  id: string;
-  description: string;
-  status: RequestStatus;
-  createdAt: string;
-  expiresAt: string;
-  subjects: RequestSubjectTag[];
-};
-
-export type RequestViewerBooking = {
-  id: string;
-  tutorId: string;
-  requesterId: string;
-  status: BookingStatus;
-  scheduledStartUtc: string | null;
-  scheduledEndUtc: string | null;
-};
-
-export type RequestDetail = {
-  id: string;
-  requesterId: string;
-  description: string;
-  status: RequestStatus;
-  preferredTimes: UtcTimeRange[];
-  createdAt: string;
-  expiresAt: string;
-  requesterAvgRating: number | null;
-  requesterRatingCount: number;
-  subjects: RequestSubjectTag[];
-  booking: RequestViewerBooking | null;
-};
-
-type RawSubject = {
-  id: string;
-  name: string;
-  normalized_name: string;
-};
-
-type RawRequestSubject = {
-  subjects: RawSubject | RawSubject[] | null;
-};
-
-type RawProfile = {
-  avg_rating: number | null;
-  rating_count: number;
-};
-
-type RawBooking = {
-  id: string;
-  tutor_id: string;
-  requester_id: string;
-  status: BookingStatus;
-  scheduled_start_utc: string | null;
-  scheduled_end_utc: string | null;
-};
-
-type RawOpenRequestRow = {
-  id: string;
-  description: string;
-  created_at: string;
-  expires_at: string;
-  profiles: RawProfile | RawProfile[] | null;
-  request_subjects: RawRequestSubject[] | null;
-};
-
-function unwrapOne<T>(value: T | T[] | null | undefined): T | null {
-  if (!value) return null;
-  return Array.isArray(value) ? (value[0] ?? null) : value;
-}
-
-export function mapSubjectTags(
-  requestSubjects: RawRequestSubject[] | null | undefined,
-): RequestSubjectTag[] {
-  const subjects: RequestSubjectTag[] = [];
-  for (const rs of requestSubjects ?? []) {
-    const subject = unwrapOne(rs.subjects);
-    if (subject) {
-      subjects.push({
-        id: subject.id,
-        name: subject.name,
-        normalizedName: subject.normalized_name,
-      });
-    }
-  }
-  return subjects;
-}
-
-function mapOpenRequestRow(row: RawOpenRequestRow): OpenRequestListItem {
-  const profile = unwrapOne(row.profiles);
-  return {
-    id: row.id,
-    description: row.description,
-    createdAt: row.created_at,
-    expiresAt: row.expires_at,
-    requesterAvgRating: profile?.avg_rating ?? null,
-    requesterRatingCount: profile?.rating_count ?? 0,
-    subjects: mapSubjectTags(row.request_subjects),
-  };
-}
+import type {
+  OpenRequestListItem,
+  OwnRequestListItem,
+  RawBooking,
+  RequestDetail,
+  RequestViewerBooking,
+} from './types';
 
 export type ListOpenRequestsParams = {
   viewerId: string;
@@ -189,26 +76,6 @@ export async function listOpenRequests({
 
 const OWN_REQUEST_COLUMNS =
   'id, description, status, created_at, expires_at, request_subjects(subjects(id, name, normalized_name))';
-
-type RawOwnRequestRow = {
-  id: string;
-  description: string;
-  status: RequestStatus;
-  created_at: string;
-  expires_at: string;
-  request_subjects: RawRequestSubject[] | null;
-};
-
-function mapOwnRequestRow(row: RawOwnRequestRow): OwnRequestListItem {
-  return {
-    id: row.id,
-    description: row.description,
-    status: row.status,
-    createdAt: row.created_at,
-    expiresAt: row.expires_at,
-    subjects: mapSubjectTags(row.request_subjects),
-  };
-}
 
 /**
  * The viewer's own requests that still need them on `/requests` (2026-12-04 decision; PRD §5,

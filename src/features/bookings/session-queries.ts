@@ -1,4 +1,4 @@
-import { mapSubjectTags } from '@/features/requests/queries';
+import { mapSubjectTags } from '@/features/requests/mappers';
 import { createClient } from '@/lib/supabase/browser';
 
 import { SESSIONS_PAST_LIMIT, SESSIONS_UPCOMING_LIMIT } from './constants';

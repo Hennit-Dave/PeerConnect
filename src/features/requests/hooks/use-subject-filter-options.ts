@@ -6,7 +6,7 @@ import { createClient } from '@/lib/supabase/browser';
 
 import { toRequestUserMessage } from '../error-messages';
 import { requestKeys } from '../keys';
-import type { RequestSubjectTag } from '../queries';
+import type { RequestSubjectTag } from '../types';
 
 /**
  * Subjects appearing on currently visible open requests (RLS-filtered, excluding viewer's own),

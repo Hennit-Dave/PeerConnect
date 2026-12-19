@@ -9,7 +9,7 @@ import { formatLocalDateTime, formatTimeAgo, formatUtcRangeInLocalTime } from '@
 import { useCancelRequest } from '../hooks/use-cancel-request';
 import { useClaimRequest } from '../hooks/use-claim-request';
 import { useRequestDetail } from '../hooks/use-request-detail';
-import type { RequestDetail } from '../queries';
+import type { RequestDetail } from '../types';
 
 import { RequestActionPanel } from './request-action-panel';
 import { RequestTopic } from './request-topic';

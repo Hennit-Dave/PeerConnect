@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { bookingSummaryLine } from '@/features/bookings/booking-summary-line';
 import { getBrowserTimeZone } from '@/lib/time/format';
 
-import type { RequestViewerBooking } from '../queries';
+import type { RequestViewerBooking } from '../types';
 
 type BookingSummaryProps = {
   booking: RequestViewerBooking | null;

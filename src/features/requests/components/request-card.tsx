@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { SubjectChip } from '@/components/ui/subject-chip';
 import { formatTimeAgo } from '@/lib/time/format';
 
-import type { OpenRequestListItem } from '../queries';
+import type { OpenRequestListItem } from '../types';
 
 type RequestCardProps = {
   item: OpenRequestListItem;

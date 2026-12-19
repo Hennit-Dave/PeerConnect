@@ -1,6 +1,6 @@
 import { SubjectChip } from '@/components/ui/subject-chip';
 
-import type { RequestSubjectTag } from '../queries';
+import type { RequestSubjectTag } from '../types';
 
 type RequestTopicProps = {
   subjects: readonly RequestSubjectTag[];
