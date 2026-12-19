@@ -1,5 +1,5 @@
 import { displayName } from '@/features/profile/display-name';
-import type { RequestSubjectTag } from '@/features/requests/queries';
+import type { RequestSubjectTag } from '@/features/requests/types';
 import { formatLocalSession } from '@/lib/time/format';
 import { formatTimeZoneName } from '@/lib/time/zone-name';
 import type { Enums } from '@/types/database.types';

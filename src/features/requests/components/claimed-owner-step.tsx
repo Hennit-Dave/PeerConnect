@@ -1,6 +1,6 @@
 import { ButtonLink } from '@/components/ui/button-link';
 
-import type { RequestViewerBooking } from '../queries';
+import type { RequestViewerBooking } from '../types';
 
 import { BookingSummary } from './booking-summary';
 

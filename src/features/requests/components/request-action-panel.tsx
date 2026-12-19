@@ -8,7 +8,7 @@ import { ButtonLink } from '@/components/ui/button-link';
 import { StatusBadge } from '@/components/ui/status-badge';
 
 import { ClaimRequestError } from '../error-messages';
-import type { RequestDetail } from '../queries';
+import type { RequestDetail } from '../types';
 
 import { BookingSummary } from './booking-summary';
 import { ClaimedOwnerStep } from './claimed-owner-step';
