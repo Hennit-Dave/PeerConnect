@@ -35,3 +35,15 @@ Paste each item under the section named. They match AGENTS.md rules R-01 to R-06
 
 **§7 Scheduling and Booking: Sessions list** (R-11, Dave, 2026-12-10)
 - Add the screen `/bookings` ("Sessions" in the nav). It lists the viewer's bookings, as tutor or requester, in two sections: Upcoming and Past. Each card shows the other person, the subject, the time in the viewer's zone, the status, and the reschedule state ("N reschedules left" with a Reschedule action, or "No reschedules left" once the limit is used). Reason: a tutor had no way back to a claimed booking.
+
+**§7 Scheduling and Booking: Sessions list** (Dave, 2026-12-16)
+- The Upcoming and Past sections on `/bookings` collapse and show their count. Upcoming starts open, Past starts closed. A count that hits the list cap shows a plus (for example `25+`). The open or closed choice is kept in memory while the app stays open, moves with the person between pages and resets on a full reload. Reason: a long Past list pushed everything else off the screen.
+
+**§8 Chat: chat list** (Dave, 2026-12-16)
+- `/chat` splits into two collapsible groups, each with a count: Active (the booking is `confirmed`) and Closed (the booking is `completed`, `cancelled` or `no_show`). Active starts open, Closed starts closed. A Closed chat opens read-only, matching the database rule that only a `confirmed` booking takes messages. A `no_show` chat counts as Closed.
+
+**§5 Browse / own requests** (Dave, 2026-12-16)
+- "Your requests" on `/requests` shows the viewer's `open` requests and their `claimed` requests whose booking is still `confirmed`. A request whose booking is `completed`, `cancelled` or `no_show` no longer shows there; its session is in the Sessions Past list. The section collapses and shows its count (`10+` when the merged list is full).
+
+**§11 Ratings / §15 Notifications** (Dave, 2026-12-16)
+- Ratings stay blind. A `rating_received` notification opens the viewer's own profile (aggregate average and count only), not the session, so the other person's individual rating is never shown to the viewer.
